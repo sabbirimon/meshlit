@@ -27,6 +27,25 @@ Choose a package from the **v2.0.49-studio.2 preview**. The release includes a S
 2. Open **Chat** and send a short prompt. The reply can show elapsed time, token count and decode speed when the engine reports them.
 3. To try another model, open the Hugging Face catalog, select a repository and inspect the available files. Public, ungated downloads work as a guest. For a gated model, sign in and check access on the publisher’s model page.
 
+## Choose a model format and runtime
+
+GGUF is the quickest first chat because Meshlit bundles a compatible local runner. Desktop Studio 2.0.50 also ships five optional Python adapters. Use the format your model publisher supplies when its architecture, tokenizer and runtime match a supported route.
+
+| Desktop model package | Local generation route | What to provide |
+| --- | --- | --- |
+| GGUF | Bundled llama.cpp runner | A supported GGUF model and enough local memory. |
+| Transformers SafeTensors | Transformers + PyTorch | A trusted local causal LM folder with config, tokenizer, and all weights referenced by its shard index. |
+| Flax MessagePack | Flax Transformers + JAX | A supported folder containing `flax_model.msgpack`, config and tokenizer. The Python environment must expose the Flax Transformers API. |
+| ONNX GenAI | ONNX Runtime GenAI | A model directory with `genai_config.json`, its ONNX graph and the accompanying tokenizer and model files. |
+| OpenVINO IR | OpenVINO GenAI on CPU | A compatible export with its model, tokenizer and detokenizer IR files. |
+| MLX checkpoint | MLX-LM on Apple Silicon | A supported MLX model folder and a native ARM64 Python environment on macOS. |
+
+**To use an optional adapter**, open **Models & providers → Import model folder…**, register the trusted directory, then select its saved entry. Choose **Choose runtime** and point Studio to the Python executable in an environment with the matching libraries installed. Send a short prompt to check actual generation. The worker loads the model per request, so load time contributes to reply latency. [Adapter selection](companions/native-studio/extension/model-adapters.cjs) · [Generation workers](companions/native-studio/extension/model_worker.py)
+
+**Other formats and devices.** The catalog can identify additional formats, including LiteRT, MLC and TensorRT artifacts. For a package without a local generation adapter, connect a compatible model-serving endpoint under **Models & providers**. That endpoint receives the prompts. On Android, GGUF is the documented first-chat path. ONNX availability depends on the Android runtime and the model’s input schema. The desktop Python adapters require their own host environment. [Desktop model guide](docs/desktop/FULL_STUDIO.md) · [Android inference implementation](core-inference/src/main/kotlin/com/meshlit/core/inference/OnnxOrtInferenceEngine.kt)
+
+**Future applications.** An evaluation team could compare the same held-out labels across a Transformers export and an ONNX deployment, then use Meshlit’s paired-score sandbox to count improvements and regressions. A field team could summarize instrument readings offline after exporting them as numeric arrays. Routing larger jobs across a mixed fleet would also need workload-specific placement, recovery and end-to-end tests. [Use cases and measured sandbox timings](https://imon.com.bd/meshlit/)
+
 ## What you can do
 
 | From the workspace | Try it |
