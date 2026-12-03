@@ -52,7 +52,7 @@ def package_extension(suite):
     subprocess.run([npm, "ci", "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund"], cwd=pdf_viewer, check=True)
     name = "meshlit-native.vsix"
     manifest = """<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
-    <Metadata><Identity Language="en-US" Id="native-studio" Version="2.0.49" Publisher="meshlit"/>
+    <Metadata><Identity Language="en-US" Id="native-studio" Version="2.0.50" Publisher="meshlit"/>
     <DisplayName>Meshlit Studio</DisplayName><Description>Offline model studio</Description>
     <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.95.0"/></Properties></Metadata>
     <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>

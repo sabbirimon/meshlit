@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Task sandbox</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.45 system-ui;background:Canvas;color:CanvasText}
+main{max-width:42rem;margin:auto;padding:12px}label{display:block;font-weight:600;margin-top:12px}select,textarea,button{font:inherit;padding:10px;border:1px solid GrayText;border-radius:8px}select,textarea{width:100%;box-sizing:border-box}textarea{min-height:9rem}button{margin:10px 8px 0 0}output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1rem}
+</style></head><body><main><label for="task">Task</label>
+<select id="task"><option value="text-stats">Count text</option><option value="numeric-stats">Summarize numbers</option><option value="paired-scores">Compare predictions</option></select>
+<p id="hint">Enter the text you want to count.</p>
+<label for="data">Input</label><textarea id="data" aria-describedby="hint"></textarea>
+<button id="run">Run locally</button><button id="cancel" disabled>Cancel</button>
+<output id="result" role="status"></output>
+</main><script src="task-sandbox-core.js"></script><script src="task-sandbox-browser.js"></script><script src="page.js"></script></body></html>

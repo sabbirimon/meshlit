@@ -1,5 +1,22 @@
 # Meshlit full app guide and configuration tutorial
 
+## Run a local sandbox task in Studio 2.0.50
+
+On Android, install the ARM64 debug preview from the release on a compatible device. Open the chat composer, choose **+ → Task sandbox**, select **Summarize numbers**, enter `[3,5,7]`, and tap **Run locally**. The count is 3 and the median is 5. **Cancel** stops an active task. The Android package is a debug preview. Installing over an existing app requires a compatible signing certificate. Keep your existing installation if Android rejects the update.
+
+In desktop Studio, open **Extensions → … → Install from VSIX**, select **Meshlit-Studio.vsix**, then reload the window. General Chat opens on first launch. Type `/sandbox [3,5,7]` and choose **Numeric statistics**. You can also use **+ → Run a sandbox task** or the **Meshlit: Run a sandbox task** command. The result returns to chat.
+
+| Choose this task | Supply | Use the result to |
+| --- | --- | --- |
+| Text statistics | A draft or log excerpt | Count words, lines, Unicode characters and UTF-8 bytes. |
+| Numeric statistics | A JSON array of finite numbers | Compare ranges, means, medians and 95th percentiles. |
+| Compare predictions | Rows such as `[{"expected":"yes","baseline":"no","candidate":"yes"}]` | Count improvements and regressions on the same labelled examples. |
+
+[Public package verification](releases/studio-2.0.50-sandbox.json) records the actual worker results and SHA-256 digests for both downloads.
+
+The worker accepts at most 256 KiB of input and runs a built-in WebAssembly guest with 320 KiB of fixed memory and no host imports. [Downloads and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.50-studio.1)
+
+
 [Desktop and Android GUI guide](GUI_WORKFLOWS.md) · [Meshlit operating rules](RULEBOOK.md)
 
 ## Current Chat settings and remaining features — 2026-11-06

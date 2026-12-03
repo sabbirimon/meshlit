@@ -91,8 +91,8 @@ android {
             applicationIdSuffix = ".v2"
             // Keep this preview version in step with the release evidence.
             // so Play Store and F-Droid see a fresh artifact.
-            versionName = "2.0.48"
-            versionCode = 48
+            versionName = "2.0.50"
+            versionCode = 50
             buildConfigField("boolean", "USE_NEW_UI", "true")
             resValue("string", "app_name", "Meshlit")
         }
@@ -506,3 +506,24 @@ androidComponents.beforeVariants(androidComponents.selector().withBuildType("pro
 }
 
 android.sourceSets.getByName("main").assets.srcDir(rootProject.file("shared-workspace/src/jvmMain/resources"))
+
+abstract class GenerateTaskSandboxAssets : DefaultTask() {
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val scripts: ConfigurableFileCollection
+    @get:OutputDirectory abstract val destination: DirectoryProperty
+
+    @TaskAction fun generate() {
+        val folder = destination.dir("task-sandbox").get().asFile
+        folder.mkdirs()
+        scripts.files.forEach { it.copyTo(folder.resolve(it.nameWithoutExtension + ".js"), overwrite = true) }
+    }
+}
+val generateTaskSandboxAssets by tasks.registering(GenerateTaskSandboxAssets::class) {
+    scripts.from(listOf("core", "worker", "payload", "browser").map {
+        rootProject.file("companions/native-studio/extension/task-sandbox-$it.cjs")
+    })
+    destination.set(layout.buildDirectory.dir("generated/taskSandboxAssets"))
+}
+androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(generateTaskSandboxAssets, GenerateTaskSandboxAssets::destination)
+}

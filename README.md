@@ -8,6 +8,10 @@ Run a local model on your phone, open a coding workspace on your desktop, or ask
 
 ## Download Studio
 
+**Studio 2.0.50** adds offline sandbox tasks in Android chat and the desktop composer. Download the ARM64 Android debug preview or install the desktop VSIX over an existing Studio desktop installation. [Latest public release and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.50-studio.1) · [User guide and examples](docs/USER_GUIDE.md#run-a-local-sandbox-task-in-studio-2050)
+
+The earlier full desktop installers below provide the base application. For Android, choose the 2.0.50 APK above.
+
 Choose a package from the **v2.0.49-studio.2 preview**. The release includes a SHA-256 checksum for each download. [Release notes and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.49-studio.2)
 
 | Platform | Download | Package |

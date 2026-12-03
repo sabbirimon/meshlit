@@ -115,6 +115,7 @@ private fun ByteArray.hasPrefix(prefix:ByteArray)=size>=prefix.size && prefix.in
                 ListItem(modifier=Modifier.clickable{menu=false;onTool(id)},headlineContent={Text(label)})
             }
             ListItem(modifier=Modifier.clickable{menu=false;onTool("reset-model-autosend")},headlineContent={Text("Reset model auto-send")},supportingContent={Text("Ask before sending to named models in this chat")})
+            if(com.meshlit.BuildProfile.routeAllowed("task-sandbox")) ListItem(modifier=Modifier.clickable{menu=false;onTool("task-sandbox")},headlineContent={Text("Task sandbox")},supportingContent={Text("Count text, summarize numbers or compare predictions offline")})
             for(pin in pins)ListItem(modifier=Modifier.clickable{menu=false;onCustomize(pin)},headlineContent={Text(pin.title)},supportingContent={Text("/tool "+pin.command)})
             ListItem(modifier=Modifier.clickable{menu=false;onCustomize(null)},headlineContent={Text("All tools and services")},leadingContent={Icon(Icons.Default.Tune,null)})
             for((id,label) in listOf("models" to "Models and providers","files" to "Browse device files","devices" to "Devices and pairing","ssh" to "SSH connections","ide" to "Coding workspace","agents" to "Agent management","mcp-catalog" to "MCP tools","gateway" to "Allow model clients","providers" to "External model providers","shirudo" to "Shirudo shields")){

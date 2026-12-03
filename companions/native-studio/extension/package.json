@@ -3,7 +3,7 @@
   "publisher": "meshlit",
   "displayName": "Meshlit Studio",
   "icon": "media/meshlit.png",
-  "version": "2.0.49",
+  "version": "2.0.50",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -55,6 +55,7 @@
       }
     ],
     "commands": [
+      {"command": "meshlit.studio.sandboxTask", "title": "Meshlit: Run a sandbox task"},
       {
         "command": "meshlit.studio.chat",
         "title": "Meshlit: General Chat"

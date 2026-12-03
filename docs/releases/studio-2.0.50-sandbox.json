@@ -1,0 +1,29 @@
+{
+  "scope": "Packaged VSIX and APK assets in desktop Node and Chromium",
+  "node": "v24.18.0",
+  "chromium": "158.0.8127.107",
+  "verifiedGuestFiles": 4,
+  "freshComposerVisible": true,
+  "slashCommandDispatched": true,
+  "numeric": {
+    "count": 3,
+    "min": 3,
+    "mean": 5,
+    "median": 5,
+    "p95": 7,
+    "max": 7
+  },
+  "oneLabelImproved": true,
+  "twoWordsCounted": true,
+  "artifacts": {
+    "Meshlit-Studio.vsix": {
+      "sizeBytes": 2696232,
+      "sha256": "f0475967002bc42d49c5d157abaefa0bead7ab9910ad7b64f7e3f7fb528aae56"
+    },
+    "Meshlit-Android-arm64-debug.apk": {
+      "sizeBytes": 563119014,
+      "sha256": "7a0b1da600c185bbe508419fef8dadc1ffbeaf72120102fb29977828b09bdc4e"
+    }
+  },
+  "androidPackage": "ARM64 V2 debug preview, APK Signature Scheme v2 verified"
+}

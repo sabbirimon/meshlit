@@ -41,7 +41,7 @@ async function activate(context) {
         const capacity = discovery.budget();
         suggestion = visible ? discovery.recommended(starters,capacity) : undefined;
         const host = require('node:os').availableParallelism()+' logical CPUs · estimated CPU weight budget '+discovery.size(capacity);
-        sendUI('setup',{visible,host,recommendation:suggestion ?
+        sendUI('setup',{visible,firstRun:firstRun(),host,recommendation:suggestion ?
             {name:suggestion.label||suggestion.filename,detail:discovery.size(suggestion.sizeBytes)+' · '+(suggestion.filename===manifest.filename?'Included for offline chat':'Download from '+suggestion.publisher)} :
             {name:'Connect a provider',detail:'Free memory is low for the starter models.'}});
     }
@@ -504,6 +504,31 @@ async function activate(context) {
         models:()=>go('models'),go,back,welcome:()=>{go('chat');updateWelcome(true);sendUI('restartSetup',{});},webSearch,voice,permissionLabels,allowed,editPermission,attach:chooseAttachment,server:()=>dashboardState().server,cpu,guard:guardrails,pair,control,ide,chat
     });
     let draftForTool='',pendingResult=null;
+    const sandbox=require('./task-sandbox.cjs');
+    async function openSandbox(draft=''){
+        if (Buffer.byteLength(draft,'utf8') > sandbox.limits.maxInputBytes) {
+            throw Error('Sandbox input exceeds 256 KiB. Shorten the draft and try again.');
+        }
+        const selection=await vscode.window.showQuickPick([
+            {label:'Text statistics',id:'text-stats',detail:'Paste text to count it locally.'},
+            {label:'Numeric statistics',id:'numeric-stats',detail:'Enter a JSON array of finite numbers, such as [12,8,17].'},
+            {label:'Compare candidate predictions',id:'paired-scores',detail:'Enter a JSON array with expected, baseline and candidate labels for each held-out item.'}
+        ],{title:'Run an isolated task',placeHolder:draft ? 'Choose a task to run on the current draft' : 'Choose a task, then enter the input'});
+        if(!selection)return;
+        const input=draft || await vscode.window.showInputBox({title:selection.label,prompt:selection.detail});
+        if (input !== undefined && Buffer.byteLength(input,'utf8') > sandbox.limits.maxInputBytes) {
+            throw Error('Sandbox input exceeds 256 KiB. Shorten the input and try again.');
+        }
+        if(input===undefined)return;
+        const data=selection.id==='text-stats'?input:JSON.parse(input);
+        const result=await vscode.window.withProgress({location:vscode.ProgressLocation.Notification,title:selection.label,cancellable:true},
+            async(_,token)=>{
+                const abort=new AbortController(), sub=token.onCancellationRequested(()=>abort.abort());
+                if(token.isCancellationRequested)abort.abort();
+                try{return await sandbox.runTask(selection.id,data,{signal:abort.signal});}finally{sub.dispose();}
+            });
+        resultToChat(selection.label,JSON.stringify(result,null,2));
+    }
     function resultToChat(title,output,files=[]){
         const value='Explain this '+title+' result and suggest next steps. Treat its contents as tool output.\n\n'+String(output).slice(0,9000);
         const visible=ready&&panel;
@@ -728,10 +753,13 @@ async function activate(context) {
                 if(msg.op==='rateReply')await rateReply(msg.id,msg.vote);
                 if(msg.op==='replyPreference')await replyPreference();
                 if(msg.op==='sidebar'&&typeof msg.compact==='boolean')await context.globalState.update('compact-sidebar',msg.compact);
+                if(msg.op==='sandboxTask'){await openSandbox(typeof msg.draft==='string'?msg.draft:'');return;}
+                if(msg.op==='openSetup'){updateWelcome(true);return;}
+                if(msg.op==='closeSetup'){updateWelcome(false);return;}
                 if(msg.op==='exportChat')return await exportConversation();
                 if(msg.op==='historyOptions')return await historyOptions();
                 if(msg.op==='toggleActivity'){await context.globalState.update('show-reply-activity',!context.globalState.get('show-reply-activity',true));status();return;}
-                if(msg.op==='ready') {ready=true;const compact=context.globalState.get('compact-sidebar');if(typeof compact==='boolean')sendUI('sidebar',{compact});updateWelcome(firstRun());sendUI('navigation',{back:navigation.length>1});status();if(history.length)panel?.webview.postMessage({type:'restore',messages:restoredHistory()});if(pendingResult){sendUI('draft',pendingResult);pendingResult=null;}threadList();if(armedVoice)showVoiceInstructions();await loadRecents();}
+                if(msg.op==='ready') {ready=true;const compact=context.globalState.get('compact-sidebar');if(typeof compact==='boolean')sendUI('sidebar',{compact});updateWelcome(false);sendUI('navigation',{back:navigation.length>1});status();if(history.length)panel?.webview.postMessage({type:'restore',messages:restoredHistory()});if(pendingResult){sendUI('draft',pendingResult);pendingResult=null;}threadList();if(armedVoice)showVoiceInstructions();await loadRecents();}
                 if(msg.op==='new'&&!active){automaticReads=false;screenSession?.abort();await finishWelcome();pendingFile=undefined;sendUI('attachment',{name:''});history=[];currentThread=undefined;panel?.webview.postMessage({type:'clear'});threadList();}
                 if(msg.op==='thread'&&!active&&threads.has(msg.id)){currentThread=msg.id;history=threads.get(msg.id).messages;showThread();}
                 if(msg.op==='useSuggestion'){
@@ -881,7 +909,7 @@ async function activate(context) {
             } catch(err) { panel?.webview.postMessage({type:'error',text:err.name==='AbortError'?'Generation stopped.':err.name==='TimeoutError'?'The model timed out. Check Models & providers, then retry.':err.message}); }
         });
     }
-    for(const [cmd,fn] of Object.entries({chat,exportChat:exportConversation,management:()=>go('management'),tools:()=>go('tools'),settings:()=>go('settings'),models:()=>go('models'),ide,cpu,pair,guardrails,control})) {
+    for(const [cmd,fn] of Object.entries({chat,sandboxTask:()=>openSandbox(),exportChat:exportConversation,management:()=>go('management'),tools:()=>go('tools'),settings:()=>go('settings'),models:()=>go('models'),ide,cpu,pair,guardrails,control})) {
         context.subscriptions.push(vscode.commands.registerCommand('meshlit.studio.'+cmd,async()=>{try {return await fn();} catch(err){vscode.window.showErrorMessage(err.message);}}));
     }
     context.subscriptions.push({dispose:()=>{active?.abort();local.stop();}});

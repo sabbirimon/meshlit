@@ -55,7 +55,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "a10ad41c3fe31b6909a9513121713fb9888c7bf8213c649e1e41a4265bab33d1"
+      "sha256": "ca7c7dc22b74e5070e36dcf9a529b391b4d03a4d4fcccffe2d7e69e567060292"
     },
     {
       "path": "SECURITY.md",
@@ -375,7 +375,7 @@
     },
     {
       "path": "docs/USER_GUIDE.md",
-      "sha256": "ff6d77d99b62af063f75179e94d7f4e3cd7692d6b5b738685630e897ae2c2f32"
+      "sha256": "78beed9832bc278d86126f66076df20da4d81c02f3b52991a7bb45ac18b4713b"
     },
     {
       "path": "docs/USER_MANUAL.md",
