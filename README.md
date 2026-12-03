@@ -56,6 +56,26 @@ GGUF is the quickest first chat because Meshlit bundles a compatible local runne
 | **Code on desktop** | Choose **Open coding IDE**, open a folder and use the integrated terminal. The bundled Zig toolchain includes C and C++ compiler drivers. [Native Studio guide](docs/desktop/FULL_STUDIO.md) |
 | **Give an agent a tool** | Configure a tool or provider, grant access and inspect its result in chat. Permissions depend on the tool, actor and device. [Operating rules](docs/RULEBOOK.md) · [Client hub](docs/CLIENT_HUB.md) |
 
+## Hardware support and potential targets
+
+| Hardware | Status | What you can rely on |
+| --- | --- | --- |
+| Android ARM64 phones | Public preview | Install the ARM64 APK for compatible Android devices. A Sharp AQUOS R7 recorded 20.0 decode tokens/s for one Qwen2.5 0.5B Q4_K_M reply at 2,048 context. This is a chat measurement on that phone. |
+| Samsung Galaxy A20s and a Mac | Measured pairing | The phone reconnected to its paired desktop over LTE. This result verifies device identity after restart. It does not measure model sharding. |
+| Windows x64, Linux x64, macOS Intel and Apple Silicon | Packaged desktop client | Install the matching desktop base, then the Studio extension. The sandbox timing chart below was measured on the Intel Mac. |
+| Apple Silicon / Intel CPU | Optional desktop workers | MLX-LM requires native Apple Silicon Python and a compatible model. The OpenVINO GenAI worker explicitly selects CPU. Other runtimes have their own dependencies. |
+| NVIDIA GPUs, other GPUs, NPUs, TPUs and FPGAs | Provider-dependent or prospective | An approved, compatible model server can serve requests from Meshlit. The server owns its hardware and model support. Built-in placement across these accelerators would need device-specific integration and qualification. |
+
+### Productivity compared with mainstream runtimes
+
+**Where Meshlit saves work.** From the same composer, select a registered model or a configured server and repeat a prompt. For labelled comparisons, feed baseline and candidate strings to the local paired-score task. This can reduce the scripts and interfaces a reviewer has to maintain.
+
+**When to work directly with a runtime.** Use CUDA libraries for NVIDIA kernel and matrix tuning, MLX for Apple Silicon array programming, or OpenVINO device tools to profile a supported inference target. Meshlit provides the chat and evaluation interface. Its OpenVINO worker currently selects CPU even when the host has other devices.
+
+**How to compare fairly.** To assess productivity, time a new user importing a package, obtaining a verified reply and switching runtimes. To assess generation speed, hold the model, quantization, prompt, context and output length fixed. Record load time, first token and warmed decode separately. Sandbox latency measures a different task.
+
+[AQUOS R7 measurements](https://github.com/sabbirimon/meshlit/blob/v2.0.50-studio.1/docs/evidence/2026-11-24-aquos-r7/README.md) · [Desktop worker implementation](https://github.com/sabbirimon/meshlit/blob/v2.0.50-studio.1/companions/native-studio/extension/model_worker.py) · [NVIDIA cuBLAS](https://docs.nvidia.com/cuda/cublas/) · [OpenVINO device guide](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-devices-and-modes.html) · [Apple MLX](https://ml-explore.github.io/mlx/build/html/index.html)
+
 ## On real devices
 
 ![One measured AQUOS R7 reply with Qwen2.5 0.5B Instruct Q4_K_M at 2,048 active context. It generated 73 output tokens at 20.0 decode tokens per second, taking 5.7 seconds overall.](docs/assets/aquos-chat-measurement.svg)
