@@ -38,6 +38,9 @@ jobs:
           restore-keys: ${{ runner.os }}-gradle-
       - name: Prepare real pinned starter model
         run: python3 scripts/prepare-bundled-model.py
+      - name: Test Automaton adapters
+        if: matrix.flavor == 'MeshlitV2'
+        run: node --test companions/native-studio/extension/automaton.test.cjs
       - name: Validate feature references
         run: |
           python3 scripts/validate-feature-map.py

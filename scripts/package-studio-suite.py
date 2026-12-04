@@ -52,12 +52,18 @@ def package_extension(suite):
     subprocess.run([npm, "ci", "--ignore-scripts", "--omit=optional", "--no-audit", "--no-fund"], cwd=pdf_viewer, check=True)
     name = "meshlit-native.vsix"
     manifest = """<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
-    <Metadata><Identity Language="en-US" Id="native-studio" Version="2.0.50" Publisher="meshlit"/>
+    <Metadata><Identity Language="en-US" Id="native-studio" Version="2.0.51" Publisher="meshlit"/>
     <DisplayName>Meshlit Studio</DisplayName><Description>Offline model studio</Description>
     <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.95.0"/></Properties></Metadata>
     <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>
     <Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets></PackageManifest>"""
     with zipfile.ZipFile(suite / name, "w", zipfile.ZIP_DEFLATED) as bundle:
+        submodule = "companions/automaton/upstream"
+        revision = "d8f816881fd24b6f5e3d616e59edec387a447667"
+        if not (ROOT / submodule / ".git").exists():
+            subprocess.run(["git", "submodule", "update", "--init", "--depth", "1", "--", submodule], cwd=ROOT, check=True)
+        original = subprocess.check_output(["git", "archive", "--format=zip", "--prefix=automaton/", revision], cwd=ROOT / submodule)
+        bundle.writestr("extension/automaton-source.zip", original)
         bundle.writestr("extension.vsixmanifest", manifest)
         bundle.writestr("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="svg" ContentType="image/svg+xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="py" ContentType="text/x-python"/><Default Extension="json" ContentType="application/json"/><Default Extension="cjs" ContentType="application/javascript"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>')
         for file in sorted(src.iterdir()):

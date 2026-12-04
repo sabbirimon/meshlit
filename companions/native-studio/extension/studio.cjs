@@ -501,7 +501,7 @@ async function activate(context) {
     require('./legacy/voice.cjs').register(context, { requirePermission });
     const dashboards=require('./operations.cjs').operations(vscode,context,root,{
         brand,result:resultToChat,
-        models:()=>go('models'),go,back,welcome:()=>{go('chat');updateWelcome(true);sendUI('restartSetup',{});},webSearch,voice,permissionLabels,allowed,editPermission,attach:chooseAttachment,server:()=>dashboardState().server,cpu,guard:guardrails,pair,control,ide,chat
+        models:()=>go('models'),go,back,automatonSettings:()=>vscode.commands.executeCommand('workbench.action.openSettings','meshlit.automaton'),welcome:()=>{go('chat');updateWelcome(true);sendUI('restartSetup',{});},webSearch,voice,permissionLabels,allowed,editPermission,attach:chooseAttachment,server:()=>dashboardState().server,cpu,guard:guardrails,pair,control,ide,chat
     });
     let draftForTool='',pendingResult=null;
     const sandbox=require('./task-sandbox.cjs');
@@ -528,6 +528,48 @@ async function activate(context) {
                 try{return await sandbox.runTask(selection.id,data,{signal:abort.signal});}finally{sub.dispose();}
             });
         resultToChat(selection.label,JSON.stringify(result,null,2));
+    }
+    async function openAutomaton(draft, fromComposer) {
+        if(active || changing)throw Error('Finish the current operation before starting Automaton.');
+        if(pendingFile)throw Error('Remove the attachment before starting a text-only Automaton run.');
+        const owner=panel, selected=settings(), controller=new AbortController(), activity=[];
+        const policy=vscode.workspace.getConfiguration('meshlit.automaton').get('modelRoute','localOnly');
+        const route=policy==='localOnly' && !['local','import','asset'].includes(selected.kind) ? packaged : selected;
+        const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(240000)]);
+        const localRoute=['local','import','asset'].includes(route.kind);
+        const destination=localRoute?'this device':route.hostName || new URL(route.base).host;
+        const step=label=>{activity.push(label);sendUI('activity',{steps:[...activity]});};
+        active=controller;
+        sendUI('automatonStarted',{});
+        try {
+            const receipt=await require('./automaton-chat.cjs').run(vscode,context,{
+                draft,signal,step,requireFiles:()=>requirePermission('files'),id:crypto.randomUUID(),local:localRoute,route:modelName(route)+' · '+destination,
+                infer:async(messages,s,planner)=>{
+                    if(!localRoute)requirePermission('share');
+                    const options={...generationSettings(route)};
+                    if(planner && !['asset','peer'].includes(route.kind))options.maxTokens=vscode.workspace.getConfiguration('meshlit.automaton').get('plannerTokens',1024);
+                    const result=await inferMessages(route,messages,options,s,{step,
+                        progress:text=>sendUI('progress',{text}),authorize:()=>{if(!localRoute)requirePermission('share');}});
+                    return result.answer;
+                }
+            });
+            signal.throwIfAborted();
+            if(!receipt){sendUI('notice',{text:'Automaton selection closed.'});return;}
+            if(panel!==owner)return;
+            const text=displayOutput(receipt.text,context.globalState.get('filter-output',true));
+            const reply={role:'assistant',id:crypto.randomUUID(),createdAtMs:Date.now(),content:text,model:receipt.label,
+                activity:receipt.steps,metrics:[receipt.runId,receipt.revision?.slice(0,8)].filter(Boolean).join(' · ')};
+            const userText=fromComposer?('/automaton '+draft).trim():receipt.request;
+            history=[...history,{role:'user',content:userText,createdAtMs:Date.now()},reply].slice(-128);
+            replyIds.add(reply.id);
+            await recordChat(history);
+            if(!fromComposer)sendUI('automaticTurn',{request:userText,reply:{...reply,text}});
+            sendUI(fromComposer?'answer':'notice',fromComposer?{...reply,text}:{text:'Automaton run finished.'});
+            return {...receipt,text};
+        } finally {
+            if(active===controller)active=undefined;
+            scheduleUnload();management.refresh();
+        }
     }
     function resultToChat(title,output,files=[]){
         const value='Explain this '+title+' result and suggest next steps. Treat its contents as tool output.\n\n'+String(output).slice(0,9000);
@@ -624,6 +666,43 @@ async function activate(context) {
         }
         return {provider:command.name,model:route.model,text:answer};
     }
+    async function inferMessages(selected,messages,options,signal,{step,progress,partial,authorize}) {
+        let answer,count,rate,promptTokens,summary,files=[];
+        if(selected.kind==='peer'){
+            step('Contacting paired device');
+            progress('Connecting to '+selected.hostName+'…');answer='';
+            const result=await pair.chat(selected,messages,options,signal,delta=>{
+                answer+=delta;
+                if(answer.length>128000)throw Error('Response exceeds the Studio limit');
+                // Keep the unfinished word private until email/token filtering can see its end.
+                const safe=context.globalState.get('filter-output',true)?answer.replace(/\S+$/,''):answer;
+                partial?.(displayOutput(safe,context.globalState.get('filter-output',true)));
+            });
+            count=result.count;rate=result.rate;
+        }else if(selected.kind==='asset'){
+            step('Starting local model request');
+            progress('Loading local runtime and generating…');
+            answer=(await adapters.worker(selected.python,selected.adapter,selected.file,messages,signal,options.maxTokens)).text;
+        }else{
+            if(['local','import'].includes(selected.kind)&&!local.route&&!context.globalState.get('on-demand',true))throw Error('Open Models & providers and load the selected model first.');
+            if(['local','import'].includes(selected.kind)&&!local.route)step('Loading local model');
+            const route = ['local','import'].includes(selected.kind) ? await local.start(signal, context.globalState.get('threads',0), selected.kind==='import'?selected:undefined,progress) : {...selected,token:await context.secrets.get('token:'+selected.base)};
+            progress('Waiting for '+(selected.base?new URL(route.base).host:'the local model')+' to reply…');
+            step('Requesting model reply');
+            authorize?.();
+            const result=await request(route.base,'/chat/completions',route.token,{model:route.model,messages,max_tokens:options.maxTokens,temperature:options.temperature},signal);
+            promptTokens=result.usage?.prompt_tokens;count=result.usage?.completion_tokens;rate=result.timings?.predicted_per_second;
+            const message=result.choices?.[0]?.message;
+            files=composer.replyFiles(message);
+            answer=Array.isArray(message?.content)?message.content.map(part=>part.text||'').filter(Boolean).join('\n'):message?.content;
+            if(!answer && files.length)answer='Generated attachment';
+            const supplied=result.choices?.[0]?.message?.reasoning_summary;
+            if(typeof supplied==='string' && supplied.trim())summary=displayOutput(supplied.slice(0,4000),context.globalState.get('filter-output',true));
+        }
+        if (typeof answer !== 'string' || !answer.trim()) throw Error('Model returned an empty response');
+        signal.throwIfAborted();
+        return {answer,count,rate,promptTokens,summary,files};
+    }
     async function generate(prompt,file,delegated) {
         if (typeof prompt !== 'string' || !prompt.trim() || prompt.length>16000) throw Error('Enter a prompt of up to 16,000 characters');
         if (active||changing) throw Error('A model operation is already running');
@@ -637,7 +716,6 @@ async function activate(context) {
                 if(activity.at(-1)!==label && activity.length<32){activity.push(label);sendUI('activity',{steps:[...activity]});}
             }
             step(delegated?'Delegating to '+delegated.name+' · '+selected.model:'Preparing request');
-            let summary;
             const messages=handoff.inputMessages(prompt,history,delegated);
             if(['local','import'].includes(selected.kind)){
                 const preference=context.globalState.get('local-reply-preference','');
@@ -656,7 +734,6 @@ async function activate(context) {
             const sentAt=Date.now();
             const started=performance.now();
             const progress=text=>sendUI('progress',{text});
-            let answer,count,rate,promptTokens,files=[];
             const last=messages.length-1;
             if(file){
                 if(file.mime){
@@ -664,39 +741,10 @@ async function activate(context) {
                     messages[last]={role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:file.url}}]};
                 }else messages[last]={role:'user',content:prompt+'\n\nAttached file: '+file.name+'\n'+file.text};
             }
-            if(selected.kind==='peer'){
-                step('Contacting paired device');
-                progress('Connecting to '+selected.hostName+'…');answer='';
-                const result=await pair.chat(selected,messages,options,signal,delta=>{
-                    answer+=delta;
-                    if(answer.length>128000)throw Error('Response exceeds the Studio limit');
-                    // Keep the unfinished word private until email/token filtering can see its end.
-                    const safe=context.globalState.get('filter-output',true)?answer.replace(/\S+$/,''):answer;
-                    sendUI('partial',{text:displayOutput(safe,context.globalState.get('filter-output',true))});
-                });
-                count=result.count;rate=result.rate;
-            }else if(selected.kind==='asset'){
-                step('Starting local model request');
-                progress('Loading local runtime and generating…');
-                answer=(await adapters.worker(selected.python,selected.adapter,selected.file,messages,signal,options.maxTokens)).text;
-            }else{
-                if(['local','import'].includes(selected.kind)&&!local.route&&!context.globalState.get('on-demand',true))throw Error('Open Models & providers and load the selected model first.');
-                if(['local','import'].includes(selected.kind)&&!local.route)step('Loading local model');
-                const route = ['local','import'].includes(selected.kind) ? await local.start(signal, context.globalState.get('threads',0), selected.kind==='import'?selected:undefined,progress) : {...selected,token:await context.secrets.get('token:'+selected.base)};
-                progress('Waiting for '+(selected.base?new URL(route.base).host:'the local model')+' to reply…');
-                step('Requesting model reply');
-                if(delegated?.source && modelId(requireAutomatic(delegated.name,delegated.source))!==modelId(selected))throw Error('Named task permission changed; try again.');
-                const result=await request(route.base,'/chat/completions',route.token,{model:route.model,messages,max_tokens:options.maxTokens,temperature:options.temperature},signal);
-                promptTokens=result.usage?.prompt_tokens;count=result.usage?.completion_tokens;rate=result.timings?.predicted_per_second;
-                const message=result.choices?.[0]?.message;
-                files=composer.replyFiles(message);
-                answer=Array.isArray(message?.content)?message.content.map(part=>part.text||'').filter(Boolean).join('\n'):message?.content;
-                if(!answer && files.length)answer='Generated attachment';
-                const supplied=result.choices?.[0]?.message?.reasoning_summary;
-                if(typeof supplied==='string' && supplied.trim())summary=displayOutput(supplied.slice(0,4000),context.globalState.get('filter-output',true));
-            }
-            if (typeof answer !== 'string' || !answer.trim()) throw Error('Model returned an empty response');
-            signal.throwIfAborted();
+            const {answer,count,rate,promptTokens,summary,files}=await inferMessages(selected,messages,options,signal,{
+                step,progress,partial:text=>sendUI('partial',{text}),
+                authorize:()=>{if(delegated?.source && modelId(requireAutomatic(delegated.name,delegated.source))!==modelId(selected))throw Error('Named task permission changed; try again.');}
+            });
             const output=displayOutput(answer,context.globalState.get('filter-output',true));
             const seconds=(performance.now()-started)/1000;
             const usage=[seconds.toFixed(1)+' s elapsed'];
@@ -753,6 +801,7 @@ async function activate(context) {
                 if(msg.op==='rateReply')await rateReply(msg.id,msg.vote);
                 if(msg.op==='replyPreference')await replyPreference();
                 if(msg.op==='sidebar'&&typeof msg.compact==='boolean')await context.globalState.update('compact-sidebar',msg.compact);
+                if(msg.op==='automaton'){await openAutomaton(typeof msg.draft==='string'?msg.draft:'',false);return;}
                 if(msg.op==='sandboxTask'){await openSandbox(typeof msg.draft==='string'?msg.draft:'');return;}
                 if(msg.op==='openSetup'){updateWelcome(true);return;}
                 if(msg.op==='closeSetup'){updateWelcome(false);return;}
@@ -862,6 +911,8 @@ async function activate(context) {
                 if(msg.op==='moreTools'&&!active){await composer.menu();return;}
                 if(msg.op==='composerPin'&&!active&&typeof msg.command==='string'){await composer.shortcut(msg.command);return;}
                 if(msg.op==='send'&&!active&&typeof msg.text==='string'){
+                    const automaton=/^\/automaton(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
+                    if(automaton){await openAutomaton(automaton[1]||'',true);return;}
                     draftForTool=msg.text;
                     const appTask=appAutopilot.intent(msg.text);
                     if(appTask){await runAppTask(msg.text,appTask);return;}
@@ -909,7 +960,7 @@ async function activate(context) {
             } catch(err) { panel?.webview.postMessage({type:'error',text:err.name==='AbortError'?'Generation stopped.':err.name==='TimeoutError'?'The model timed out. Check Models & providers, then retry.':err.message}); }
         });
     }
-    for(const [cmd,fn] of Object.entries({chat,sandboxTask:()=>openSandbox(),exportChat:exportConversation,management:()=>go('management'),tools:()=>go('tools'),settings:()=>go('settings'),models:()=>go('models'),ide,cpu,pair,guardrails,control})) {
+    for(const [cmd,fn] of Object.entries({automaton:()=>{go('chat');return openAutomaton('',false);},chat,sandboxTask:()=>openSandbox(),exportChat:exportConversation,management:()=>go('management'),tools:()=>go('tools'),settings:()=>go('settings'),models:()=>go('models'),ide,cpu,pair,guardrails,control})) {
         context.subscriptions.push(vscode.commands.registerCommand('meshlit.studio.'+cmd,async()=>{try {return await fn();} catch(err){vscode.window.showErrorMessage(err.message);}}));
     }
     context.subscriptions.push({dispose:()=>{active?.abort();local.stop();}});

@@ -540,8 +540,11 @@ private fun ModernChatScreen(state:ChatState,runtime:CoordinatorState,controller
             onControls = { reviewApp = null; editDraft(""); onTool("openclaw") },
             onChat = { reviewApp = null; if (controller.send(draft) != null) editDraft("") })
     }
-    val canSend=!state.running && draft.length<=(if(photo!=null) 4000 else 12000) && if(photo!=null) (namedTask!=null || chosenVision!=null || chosenOffline!=null) else (hasChatModel || installedRequest!=null || nativeConnection || shieldIntent!=null || toolRequest!=null || namedTask!=null) && draft.isNotBlank()
-    val send={ if(canSend && namedTask!=null && photo!=null) {
+    val automatonCommand=photo==null && commandText.equals("/automaton", ignoreCase=true) && com.meshlit.BuildProfile.routeAllowed("automaton")
+    val canSend=!state.running && draft.length<=(if(photo!=null) 4000 else 12000) && if(photo!=null) (namedTask!=null || chosenVision!=null || chosenOffline!=null) else (automatonCommand || hasChatModel || installedRequest!=null || nativeConnection || shieldIntent!=null || toolRequest!=null || namedTask!=null) && draft.isNotBlank()
+    val send={ if(!state.running && automatonCommand) {
+        editDraft("");keyboard?.hide();onTool("automaton")
+    } else if(canSend && namedTask!=null && photo!=null) {
         controller.attachmentError(NAMED_TASK_ATTACHMENT_ERROR)
     } else if(canSend && namedTask!=null) {
         keyboard?.hide()

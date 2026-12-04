@@ -1,0 +1,3 @@
+[submodule "companions/automaton/upstream"]
+	path = companions/automaton/upstream
+	url = https://github.com/Conway-Research/automaton.git

@@ -28,6 +28,7 @@
 - [app/src/main/assets/colibri/THIRD_PARTY_NOTICES.md](<../app/src/main/assets/colibri/THIRD_PARTY_NOTICES.md>)
 - [app/src/main/assets/models/README.md](<../app/src/main/assets/models/README.md>)
 - [companions/agentgateway/README.md](<../companions/agentgateway/README.md>)
+- [companions/automaton/README.md](<../companions/automaton/README.md>)
 - [companions/colibri/README.md](<../companions/colibri/README.md>)
 - [companions/crawler/README.md](<../companions/crawler/README.md>)
 - [companions/cyber/README.md](<../companions/cyber/README.md>)

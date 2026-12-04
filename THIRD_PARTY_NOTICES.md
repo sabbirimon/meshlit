@@ -72,3 +72,7 @@ upstream server/engine implementations, models, assets, installers and global
 agent rules are not bundled by these adapters. Reviewed revisions and protocol
 sources are recorded in `docs/CONNECTED_CAPABILITIES_2026-11-02.md` and
 `shared-workspace/src/jvmMain/resources/integrations/catalog.json`.
+
+## Conway Automaton
+
+The original source package and the generated planner and skill adapter use the upstream MIT license, copyright 2026 Conway. The adapter embeds the notice and the source archive includes the original license. [Pinned source and license](https://github.com/Conway-Research/automaton/blob/d8f816881fd24b6f5e3d616e59edec387a447667/LICENSE)

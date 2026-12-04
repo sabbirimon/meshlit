@@ -3,7 +3,7 @@
   "publisher": "meshlit",
   "displayName": "Meshlit Studio",
   "icon": "media/meshlit.png",
-  "version": "2.0.50",
+  "version": "2.0.51",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -54,7 +54,54 @@
         }
       }
     ],
+    "configuration": {
+      "title": "Meshlit Automaton",
+      "properties": {
+        "meshlit.automaton.defaultMode": {
+          "type": "string",
+          "scope": "application",
+          "enum": [
+            "hybrid",
+            "meshlit",
+            "original"
+          ],
+          "default": "hybrid",
+          "description": "Preferred mode in the chat Automaton picker."
+        },
+        "meshlit.automaton.plannerTokens": {
+          "type": "integer",
+          "scope": "application",
+          "minimum": 128,
+          "maximum": 4096,
+          "default": 1024,
+          "description": "Maximum output tokens for a Conway planning request on a compatible model endpoint."
+        },
+        "meshlit.automaton.modelRoute": {
+          "type": "string",
+          "scope": "application",
+          "enum": [
+            "localOnly",
+            "selected"
+          ],
+          "default": "localOnly",
+          "description": "Allow the selected Studio model for Automaton tasks. Selected can send the task to the displayed provider or paired host."
+        },
+        "meshlit.automaton.reviewPlan": {
+          "type": "boolean",
+          "scope": "application",
+          "default": true,
+          "description": "Review a hybrid sandbox plan and optionally save an encrypted checkpoint before execution."
+        },
+        "meshlit.automaton.stateDatabase": {
+          "type": "string",
+          "scope": "application",
+          "default": "",
+          "description": "Absolute path to an existing original Conway state database. Blank uses ~/.automaton/state.db."
+        }
+      }
+    },
     "commands": [
+      {"command":"meshlit.studio.automaton","title":"Meshlit: Open Automaton"},
       {"command": "meshlit.studio.sandboxTask", "title": "Meshlit: Run a sandbox task"},
       {
         "command": "meshlit.studio.chat",

@@ -91,8 +91,8 @@ android {
             applicationIdSuffix = ".v2"
             // Keep this preview version in step with the release evidence.
             // so Play Store and F-Droid see a fresh artifact.
-            versionName = "2.0.50"
-            versionCode = 50
+            versionName = "2.0.51"
+            versionCode = 51
             buildConfigField("boolean", "USE_NEW_UI", "true")
             resValue("string", "app_name", "Meshlit")
         }
@@ -521,6 +521,9 @@ abstract class GenerateTaskSandboxAssets : DefaultTask() {
 val generateTaskSandboxAssets by tasks.registering(GenerateTaskSandboxAssets::class) {
     scripts.from(listOf("core", "worker", "payload", "browser").map {
         rootProject.file("companions/native-studio/extension/task-sandbox-$it.cjs")
+    })
+    scripts.from(listOf("automaton", "conway-automaton").map {
+        rootProject.file("companions/native-studio/extension/$it.cjs")
     })
     destination.set(layout.buildDirectory.dir("generated/taskSandboxAssets"))
 }

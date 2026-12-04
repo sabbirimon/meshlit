@@ -9,7 +9,7 @@ const groups={
  permissions:[['System permissions',['osAccessibility','osUsage','osSecurity']],['Chat tool permissions',['internet','microphone','files','share','speech']],['Model and internet access',['models','search','attach','guard']],['Device access',['voice','appAutopilot','control','stopControl','pair']]],
  management:[['Chat and permissions',['permissions','voice','liveVoice','search','attach']],['Models and compute',['models','server','cpu']],['Connections and access',['pair','ssh','mcp','guard']],['Host resources',['resources','inventory']]],
  tools:[['Network security',['shieldReport','shieldLive','shieldExport','shieldApply']],['Internet and media',['search','attach','voice']],['Desktop tools',['control','stopControl','ssh']],['Developer tools',['ide','compiler','memory']],['Community',['moltbook','hubExplore']],['Connectors and diagnostics',['mcp','toolList','resources','inventory']]],
- settings:[['Appearance',['theme']],['Chat and inference',['welcome','models','cpu','guard']],['Devices and permissions',['permissions','pair','stopControl']],['Developer',['server','inventory']]]
+ settings:[['Automaton',['automatonSettings']],['Appearance',['theme']],['Chat and inference',['welcome','models','cpu','guard']],['Devices and permissions',['permissions','pair','stopControl']],['Developer',['server','inventory']]]
 };
 const titles={cloud:'Cloud providers',permissions:'Permissions',management:'Management',tools:'Tools',settings:'Meshlit Settings'};
 function operations(vscode,context,root,hooks){
@@ -56,6 +56,7 @@ function operations(vscode,context,root,hooks){
    shieldExport:['Export Shirudo report','Save the original JSON from the last import or live scan',()=>shirudo.exportReport(vscode,lastShieldReport)],
    shieldLive:['Scan local Linux target','Inspect this Linux target with operator authorization',()=>showShield(true)],
    shieldApply:['Apply signed Shirudo shield','Review a local .upatch and authorize the verified load',()=>shirudo.applySigned(vscode)],
+   automatonSettings:['Automaton','Configure the default mode, model route, original profile and plan review',hooks.automatonSettings],
    theme:['Desktop color theme','Choose a light, dark or high-contrast theme',()=>vscode.commands.executeCommand('workbench.action.selectTheme')],
    welcome:['Welcome and setup','Choose how to start chatting',hooks.welcome],
    permissions:['Permissions','Review access by tool',()=>hooks.go('permissions')],
