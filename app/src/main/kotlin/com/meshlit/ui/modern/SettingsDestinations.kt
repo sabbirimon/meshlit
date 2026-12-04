@@ -12,7 +12,7 @@ enum class SettingsGroup(val title:String,val description:String,val destination
     MODELS("Models & voice", "Models, speech, online providers and numerical tools", setOf(
         "models","voice-settings","media","providers","huggingface","router","behavior","training","acceleration","hyperl","colibri","rag","usage")),
     AGENTS("Agents & memory", "Remember preferences, review jobs and connect approved tools", setOf(
-        "personalization","tasks","task-sandbox","connected-capabilities","agent-catalog","agent-teams","agents","moltbook","bot-connections","agent-registry","agent-logs","tools-automation","mcp-catalog","gateway","openclaw","automation","hooks","deepseek-harness")),
+        "personalization","tasks","automaton","task-sandbox","connected-capabilities","agent-catalog","agent-teams","agents","moltbook","bot-connections","agent-registry","agent-logs","tools-automation","mcp-catalog","gateway","openclaw","automation","hooks","deepseek-harness")),
     CONNECTIONS("Devices and connections", "Pair devices, manage transports and inspect real capabilities", setOf(
         "devices","network","vpn","sharding","radar","host-map","external-services","web-bridge","device-dashboard","meshchat","remotecommands","p2p","gibberlink","external","ssh","peers")),
     PRIVACY("Privacy & permissions", "Permissions, network rules, identity and data policy", setOf(
@@ -65,6 +65,7 @@ object SettingsDestinations {
         SettingsDestination("cloud","Cloud management dashboard","Vendor resources, costs, credentials and separate human/agent controls",keywords="AWS Azure DigitalOcean OpenRouter GCP custom API login SSH vault tokens auth functions cloud dashboard"),
         SettingsDestination("operations","Operations dashboard","Emergency stop, per-function switches and cluster capacity",keywords="kill switch stop all cluster limit human agent automation"),
         SettingsDestination("gateway","Agent Gateway","Built-in MCP, A2A and model endpoints; content policy",keywords="agentgateway proxy llm guardrail censored uncensored federation"),
+        SettingsDestination("automaton","Automaton","Choose Conway, Meshlit or hybrid mode and run offline tasks",keywords="Conway plan skill sandbox statistics hybrid"),
         SettingsDestination("task-sandbox","Task sandbox","Run bounded offline calculations",keywords="isolated numeric text predictions"),
         SettingsDestination("commands","Commands and instructions","Manual runtime/SSH commands and model tasks",keywords="terminal input execute stop instruction"),
         SettingsDestination("packages","Lab packages","Install, list and uninstall packages inside a ready VM",keywords="Kali Parrot Linux apt pip apk dnf pacman local web storage"),

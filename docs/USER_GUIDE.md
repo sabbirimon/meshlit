@@ -1,5 +1,8 @@
 # Meshlit full app guide and configuration tutorial
 
+Open **+ → Automaton** or type `/automaton` in General Chat. Choose Original Conway to inspect a skill or plan, Meshlit for a local task, or Hybrid to validate and execute a calculation. Desktop **Settings → Automaton** controls the default mode and model destination. On experimental Android builds, select **Review result in chat** to add a completed result to the draft. [Automaton guide](../companions/automaton/README.md)
+
+
 ## Run a local sandbox task in Studio 2.0.50
 
 On Android, install the ARM64 debug preview from the release on a compatible device. Open the chat composer, choose **+ → Task sandbox**, select **Summarize numbers**, enter `[3,5,7]`, and tap **Run locally**. The count is 3 and the median is 5. **Cancel** stops an active task. The Android package is a debug preview. Installing over an existing app requires a compatible signing certificate. Keep your existing installation if Android rejects the update.

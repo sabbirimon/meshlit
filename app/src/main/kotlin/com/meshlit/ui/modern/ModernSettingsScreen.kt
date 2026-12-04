@@ -73,6 +73,7 @@ import kotlinx.coroutines.*
     if(destination=="external-services"){ExternalServiceScreen(back){navigate(it)};return}
     if(destination=="web-bridge"){WebBridgeEnrollmentScreen(back);return}
     if(destination=="device-dashboard"){DeviceManagementScreen(back,{navigate(it)});return}
+    if(destination=="automaton"){TaskSandboxScreen(back, automaton = true);return}
     if(destination=="task-sandbox"){TaskSandboxScreen(back);return}
     if(destination=="scan"){com.meshlit.ui.v2.screens.V2ScanScreen(onOpenQrPairing={navigate("network")},onBack=back);return}
     if(destination=="meshchat"){PeerChatScreen(back);return}

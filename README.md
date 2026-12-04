@@ -6,7 +6,13 @@ Run a local model on your phone, open a coding workspace on your desktop, or ask
 
 ![Meshlit Studio chat routes. A request from the composer can use a local model, a connected provider, or a tool on an approved device.](docs/assets/studio-chat-routes.svg)
 
+## Automaton in chat
+
+Open **+ → Automaton** to inspect Conway plans and skills, run a Meshlit task or combine Conway plan validation with Meshlit compute. Desktop Hybrid runs can explain measured results using a selected local, cloud, paired or cluster-backed model. Open **Settings → Automaton** to choose the default mode and model destination. [Modes, original source and setup](companions/automaton/README.md)
+
 ## Download Studio
+
+**Automaton preview 2.0.51** includes the Studio extension and experimental ARM64 Android build. [Preview downloads and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.51-studio.1)
 
 **Studio 2.0.50** adds offline sandbox tasks in Android chat and the desktop composer. Download the ARM64 Android debug preview or install the desktop VSIX over an existing Studio desktop installation. [Latest public release and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.50-studio.1) · [User guide and examples](docs/USER_GUIDE.md#run-a-local-sandbox-task-in-studio-2050)
 

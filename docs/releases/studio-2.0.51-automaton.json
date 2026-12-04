@@ -1,0 +1,51 @@
+{
+  "version": "2.0.51",
+  "channel": "GitHub preview",
+  "conwayRevision": "d8f816881fd24b6f5e3d616e59edec387a447667",
+  "originalArchiveFilesVerified": 213,
+  "originalBuild": "Upstream runtime and creator CLI built. Runtime help executed. Planner and skill test suites passed 56 tests.",
+  "desktop": "Real Studio workbench opened the composer action and returned the hybrid numeric result. Slash commands returned a Meshlit numeric result and parsed an original Conway skill.",
+  "android": "V2 debug APK signature scheme v2 verified, signing certificate matches previous public release, version code 51. Packaged web assets matched source. The three offline modes and persistence were exercised in desktop Chromium.",
+  "cluster": {
+    "scope": "Qwen2.5-0.5B on two CPU RPC workers on one Mac. Both received model weight buffers. The model received the measured statistics for explanation.",
+    "receipt": {
+      "version": 1,
+      "runId": "loopback-cluster-test",
+      "mode": "hybrid",
+      "operation": "explain-stats",
+      "conwayRevision": "d8f816881fd24b6f5e3d616e59edec387a447667",
+      "steps": [
+        "Conway · validated 2 dependent tasks",
+        "Meshlit · local WebAssembly · numeric-stats",
+        "Meshlit · explain statistics · two RPC workers"
+      ],
+      "result": {
+        "measurements": {
+          "count": 3,
+          "min": 2,
+          "mean": 4,
+          "median": 4,
+          "p95": 6,
+          "max": 6
+        },
+        "explanation": "The calculated statistics provided are:\n\n1. **Count**: 3\n   - This indicates that there are 3 measurements"
+      }
+    }
+  },
+  "unverified": [
+    "Paid cloud inference for this feature",
+    "Physical multi-device or internet cluster run for this feature",
+    "Native Android Automaton interaction on a physical phone",
+    "Funded standalone daemon lifecycle"
+  ],
+  "artifacts": {
+    "Meshlit-Android-arm64-debug.apk": {
+      "sizeBytes": 563137518,
+      "sha256": "8d0f35838c292896edac4a3104c831e2f60151421a47797a1f1d8d61788eac0d"
+    },
+    "Meshlit-Studio.vsix": {
+      "sizeBytes": 3338720,
+      "sha256": "54b2a0b8b810646305f8c77c6ab44de2e48f2840b3d611189fc2103f7b56bb00"
+    }
+  }
+}
