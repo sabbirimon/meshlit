@@ -17,13 +17,15 @@ function endpoint(input) {
     return url.href.replace(/\/$/, '');
 }
 
-async function request(base, route, token, body, signal) {
+async function request(base, route, token, body, signal, publish) {
     const res = await fetch(endpoint(base) + route, {
         method: body ? 'POST' : 'GET', redirect: 'error', signal,
         headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})},
-        body: body ? JSON.stringify(body) : undefined
+        body: body ? JSON.stringify(publish ? {...body,stream:true,stream_options:{include_usage:true}} : body) : undefined
     });
     if (!res.ok) throw Error('Model server returned HTTP ' + res.status);
+    if (publish && res.headers.get('content-type')?.includes('text/event-stream'))
+        return require('./reply-stream.cjs').readCompletion(res.body,publish,signal);
     const chunks = [];
     let bytes = 0;
     for await (const chunk of res.body) {
@@ -41,16 +43,21 @@ async function digest(file,signal) {
 }
 
 class LocalServer {
-    constructor(root, onStateChange = () => {}, portPreference = () => 0) { this.root = root; this.onStateChange = onStateChange; this.portPreference = portPreference; }
+    constructor(root, onStateChange = () => {}, portPreference = () => 0, slots = 1) {
+        if (![1,3].includes(slots)) throw Error('Unsupported local inference slot count.');
+        this.root=root; this.onStateChange=onStateChange; this.portPreference=portPreference; this.slots=slots;
+    }
     async start(signal, configuredThreads = 0, imported, progress=()=>{}) {
         if (!this.pending) {
             const startup = new AbortController();
             this.startup = startup;
+            this.modelFile = imported?.file;
+            this.failure = undefined;
             this.pending = this.launch(AbortSignal.any([signal,startup.signal]), configuredThreads, imported, progress).then(route=>{
                 startup.signal.throwIfAborted();
                 this.route=route; this.onStateChange();
                 return route;
-            }).catch(err => { if(this.startup===startup)this.stop(); throw err; });
+            }).catch(err => { if(this.startup===startup)this.stop(err.name === 'AbortError' ? undefined : err.message); throw err; });
             this.onStateChange();
         }
         return this.pending;
@@ -81,12 +88,12 @@ class LocalServer {
         signal.throwIfAborted();
         progress('Loading model into memory…');
         const contextSize=4096;
-        const child = spawn(server, ['--host','127.0.0.1','--port',String(port),'--model',weights,'--alias','meshlit-local','--ctx-size',String(contextSize),'--parallel','1','--threads',threads,'--threads-batch',threads,
+        const child = spawn(server, ['--host','127.0.0.1','--port',String(port),'--model',weights,'--alias','meshlit-local','--ctx-size',String(contextSize*this.slots),'--parallel',String(this.slots),'--threads',threads,'--threads-batch',threads,
             '--fit','off','--device','none','--n-gpu-layers','0','--no-warmup','--no-agent','--no-webui','--offline'], {env,stdio:'ignore', windowsHide:true});
         this.child = child;
         let failed;
         child.once('error', err => { failed = err; });
-        child.once('exit', () => { if (this.child === child) { this.child = undefined; this.pending = undefined; this.route = undefined; this.onStateChange(); } });
+        child.once('exit', () => { if (this.child === child) { this.child = undefined; this.pending = undefined; if (this.route) this.failure = 'The local model server exited unexpectedly.'; this.route = undefined; this.onStateChange(); } });
         const deadline = Date.now() + 180000;
         while (Date.now() < deadline) {
             signal.throwIfAborted();
@@ -99,6 +106,6 @@ class LocalServer {
         }
         throw Error('Local model did not become ready');
     }
-    stop() { this.startup?.abort(); this.startup=undefined; this.route=undefined; this.child?.kill(); this.child = undefined; this.pending = undefined; this.onStateChange(); }
+    stop(failure) { this.failure=failure; this.startup?.abort(); this.startup=undefined; this.route=undefined; this.child?.kill(); this.child = undefined; this.pending = undefined; this.onStateChange(); }
 }
 module.exports = {LocalServer, endpoint, request, digest};
