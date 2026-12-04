@@ -2,6 +2,10 @@
 const viewHelp=require('./view-help.cjs');
 const {systemDictation}=require('./system-dictation.cjs');
 const icons={
+ clip:'<path d="m8 13 7-7a3 3 0 0 1 4 4L9 20a5 5 0 0 1-7-7L14 1"/>',screen:'<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8m-4-4v4"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/>',image:'<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 18 6-5 4 3 4-6 5 6"/>',video:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/>',down:'<path d="M12 2v13m-5-5 5 5 5-5M3 17v4h18v-4"/>',folder:'<path d="M2 7V4h7l2 3h11v13H2z"/>',
+
+ search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/>',
+ book:'<path d="M12 6c-3-2-6-3-10-2v14c4-1 7 0 10 2 3-2 6-3 10-2V4c-4-1-7 0-10 2zm0 0v14"/>',
  manage:'<path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
  cloud:'<path d="M6 18a5 5 0 0 1-.8-9.9 7 7 0 0 1 13.2.2A5 5 0 0 1 18 18z"/>',
  thumb:'<path d="M6 10v11H3V10zm3 10V10l5-7c2 0 3 1 2 4l-1 3h5c1 0 2 1 2 2l-2 7c-.3 1-1 2-3 2h-4z"/>',
@@ -19,6 +23,13 @@ const icons={
  send:'<path d="M12 19V5m-6 6 6-6 6 6"/>',menu:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>'
 };
 function icon(key){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">'+icons[key]+'</svg>';}
+const groupIcons={'Message and attachments':'book','Create and export':'compose','Models and devices':'devices','Chat preferences':'settings','This chat':'control','Studio permissions':'shield'};
+const toolIcons={attach:'clip',screenFrame:'screen',web:'search',pasteResult:'paste',copyDraft:'copy',automaton:'models',sandboxTask:'ide',newDocument:'book',makeImage:'image',makeVideo:'video',researchTopic:'search',toolDownloads:'down',saveChat:'down',composerModels:'models',composerPair:'devices',composerFiles:'folder',composerAgents:'control',moreTools:'tools',composerInternet:'cloud',composerAuto:'control',toggleTyping:'compose',toggleActivity:'history'};
+function toolSection(title,actions,open=false){
+ const key=groupIcons[title]||'tools';
+ return '<details class="toolSection" data-tone="'+key+'"'+(open?' open':'')+'><summary>'+icon(key)+'<span>'+title+'</span></summary>'+
+  actions.map(([id,label,help])=>'<div class="toolRow"><button id="'+id+'" aria-labelledby="'+id+'-name" aria-describedby="'+id+'-help">'+icon(toolIcons[id]||key)+'<span class="toolWords"><span class="toolName" id="'+id+'-name">'+label+'</span><small id="'+id+'-help">'+help+'</small></span></button></div>').join('')+'</details>';
+}
 function page(nonce,firstRun=false,brand="",pdf={}){
     const nav=(id,label,k)=>'<button class="nav" aria-label="'+label+'" title="'+label+'" id="'+id+'">'+icon(k)+'<span>'+label+'</span></button>';
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; media-src blob:; worker-src blob: ${pdf.origin||''}; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}' ${pdf.origin||''}"><style nonce="${nonce}">
@@ -34,10 +45,86 @@ function page(nonce,firstRun=false,brand="",pdf={}){
 @media(pointer:coarse){.replyActions button,.iconButton,.composerMenu button,#accessMenu,.bar .chip{min-height:48px}.iconButton{min-width:48px}}
 .railLabel{font-size:12px;color:var(--muted);padding:12px 10px 4px}.collapsed .railLabel{font-size:0;height:1px;padding:0;margin:7px;border-bottom:1px solid var(--line)}.transcript{display:flex;flex:1;min-height:0;gap:4px}.empty .transcript,.firstRun .transcript{display:none}.transcript #log{margin:0;min-width:0;overscroll-behavior:contain}#anchors{align-self:center;max-height:85%;overflow:auto;scrollbar-width:none;flex:0 0 22px}#anchors button{display:block;width:100%;padding:0;height:14px}#anchors button:before{content:'';display:block;width:6px;height:2px;background:var(--muted);opacity:.45}#anchors button[aria-current=true]:before,#anchors button:hover:before{width:12px;background:var(--ink);opacity:1}
 .activityHidden .replyActivity{display:none}.replyActivity{color:var(--muted);font-size:13px;margin:6px 0}.replyActivity summary{cursor:pointer}.replyActivity ol{padding-left:22px}.replyActivity p{white-space:pre-wrap}
-${viewHelp.styles}</style></head><body><div id="app"><aside id="rail" aria-label="Studio navigation"><div class="brand">${brand}<span>Meshlit Studio</span></div><div class="railLabel">Workspace</div>${nav('new','New chat','compose')}${nav('models','Models & providers','models')}${nav('pair','Devices','devices')}<div class="railLabel">Tools and access</div>${nav('tools','Tools','tools')}${nav('permissions','Permissions','shield')}${nav('control','Control an app','control')}<div class="railLabel">Services</div>${nav('cloud','Cloud providers','cloud')}${nav('wallet','MeshCoin','coin')}${nav('management','Management','manage')}${nav('historyToggle','Recent chats','history')}<button id="historyOptions" title="Save, pause or delete local chat history">Chat history settings</button><div id="recentTitle" hidden>Recent chats</div><div id="recent"></div><div class="bottom">${nav('ide','Open coding IDE','ide')}</div></aside><main class="main"><div class="watermark" aria-hidden="true">${brand.replaceAll('id="blue"','id="wm-blue"').replaceAll('url(#blue)','url(#wm-blue)')}</div><header class="top"><div class="headStart"><button id="menu" aria-label="Collapse sidebar" aria-controls="rail" aria-expanded="true">${icon('menu')}</button><button id="back" disabled data-reason="This is the first screen. Open another Studio page to use Back." aria-label="Go back">← Back</button></div><strong class="chatHeading">General chat</strong><div class="headEnd"><button id="findChat" title="Find a message in this chat" aria-expanded="false" aria-controls="chatFind">Find</button><button id="settings" class="topSettings">${icon('settings')}<span>Settings</span></button></div></header><div id="chatFind" hidden role="search"><input id="findText" aria-label="Find in this chat" placeholder="Find in this chat"><output id="findCount" aria-live="polite"></output><button id="findPrev" aria-label="Previous match">↑</button><button id="findNext" aria-label="Next match">↓</button><button id="findClose" aria-label="Close chat search">×</button></div><div class="content empty" id="content"><section id="setup" hidden aria-label="First-time setup"><button id="closeSandboxReleaseSetup" class="setupSkip">Return to chat</button><div id="setupIntro"><h1 class="setupTitle">Welcome to Meshlit Studio</h1><button id="getStarted" class="setupChoice">Get started →</button></div><div id="firstModel" hidden><button id="setupBack">← Back</button><h1 class="setupTitle">Your first model</h1><p class="setupIntro">Choose a model for this computer or connect a provider.</p><div class="setupChoices"><button class="setupChoice" id="useSuggestion"><span><strong id="suggestedName">Checking available memory…</strong><small id="suggestedDetail"></small></span></button><button class="setupChoice" id="startLocal">${icon('compose')}<span><strong>Chat on this device</strong><small>Use the included Qwen model offline.</small></span></button><button class="setupChoice" id="startProvider">${icon('devices')}<span><strong>Connect a model provider</strong><small>Use Ollama, LM Studio or a compatible endpoint.</small></span></button><button class="setupChoice" id="startLibrary">${icon('models')}<span><strong>Browse the model library</strong><small>Import a checkpoint or find a model to download.</small></span></button></div><div id="hostSummary"></div><button id="skipSetup" class="setupSkip">Skip model setup</button></div><div id="advancedSetup" hidden><button id="advancedBack">← Back</button><h1 class="setupTitle">Advanced settings</h1><p><label><input type="checkbox" id="loginService"> Start Studio and load the local model at login</label></p><p><label><input type="checkbox" id="openServer"> Open model management after setup</label></p><button class="setupChoice" id="finishSetup">Continue to Studio →</button></div></section><div class="welcome" id="welcome"><h1>What would you like to work on?</h1><button id="setupFromChat" ${firstRun?'':'hidden'}>Choose your first model…</button></div><div class="transcript"><nav id="anchors" aria-label="Conversation points" hidden></nav><div id="log" role="log" aria-live="polite"></div></div><div class="composer"><textarea autofocus id="prompt" rows="2" aria-label="Message Meshlit" placeholder="Message Meshlit…"></textarea><button id="attached" hidden title="Remove attachment"></button><div class="bar">
-<div class="composerGroup"><button id="addMenu" class="iconButton" aria-label="Add to chat" title="Add to chat" aria-expanded="false" aria-controls="addPanel">${icon('plus')}</button><div class="composerMenu" id="addPanel" hidden><button id="attach">Attach file or image</button><button id="screenFrame">Share screen…</button><button id="web">Internet search</button><button id="tuneChat">Generation settings</button><div id="composerPins"></div><button id="pasteResult">Paste tool result</button><button id="copyDraft">Copy draft for a tool</button><button id="composerInternet">Internet search</button><button id="toggleActivity" aria-pressed="true">Show reply activity</button><button id="composerAuto">Autopilot permission</button><button id="composerFiles">Browse device files…</button><button id="composerPair">Pair a device…</button><button id="newDocument">Create document…</button><button id="makeImage">Generate image…</button><button id="makeVideo">Generate video…</button><button id="researchTopic">Research…</button><button id="toolDownloads">Download tool output…</button><button id="composerServer">Allow local model clients…</button><button id="composerModels">Models and providers…</button><button id="composerAgents">Agents and model tools…</button><button id="moreTools">More tools…</button><button id="automaton" title="Choose Conway, Meshlit or a hybrid workflow">Automaton…</button><button id="sandboxTask" title="Count text, summarize numbers or compare predictions offline">Run a sandbox task…</button><button id="saveChat">Export this conversation…</button></div></div>
+${viewHelp.styles}
+#model{display:inline-flex;align-items:center;gap:6px}
+#modelName{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#modelState{display:inline-flex;align-items:center;gap:5px;flex:none;font-weight:600;color:var(--vscode-foreground)}
+#modelState::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lamp,#8b929b);box-shadow:inset 0 0 0 1px #0003}
+#model[data-state="ready"]{--lamp:#32bd76}
+#model[data-state="loading"]{--lamp:#e9aa38}
+#model[data-state="working"]{--lamp:#43a4f3}
+#model[data-state="error"]{--lamp:#f36363}
+#model[data-state="remote"]{--lamp:#a48adb}
+@media(prefers-reduced-motion:no-preference){#model:is([data-state="loading"],[data-state="working"]) #modelState::before{animation:modelLamp 1.4s ease-in-out infinite alternate}@keyframes modelLamp{to{opacity:.55}}}
+
+.replyActivity summary,.replyActivity li{display:flex;align-items:baseline;gap:.6em}
+.replyActivity summary{list-style:none;padding:3px 0;color:var(--vscode-descriptionForeground,var(--muted))}
+.replyActivity summary::-webkit-details-marker{display:none}
+.replyActivity summary::after{content:"›";margin-left:.25em}
+.replyActivity[open]>summary::after{transform:rotate(90deg)}
+.replyActivity svg{width:15px;height:15px;align-self:center;flex:none;opacity:.9}
+.replyActivity ol{list-style:none;padding:0 0 0 7px;margin:5px 0;border-left:1px solid var(--line)}
+.replyActivity li{padding:3px 0 3px 10px}
+.replyActivity p{margin:5px 0 5px 22px}
+article.streaming .body:empty{display:none}
+
+#addPanel{position:fixed;width:min(365px,calc(100vw - 20px));min-width:0;max-width:none;z-index:32;padding:8px;border-radius:12px;overscroll-behavior:contain}
+.toolSearch{position:sticky;top:-8px;z-index:1;background:var(--vscode-menu-background,var(--rail));padding:4px 2px 9px}
+.toolSearch input,#sideSearch,#sideFilter{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--vscode-input-background,var(--bg));color:var(--ink);font:inherit}
+.toolSection{--tint:var(--vscode-charts-blue,#4799cd);border-bottom:1px solid var(--line)}
+.toolSection[data-tone="compose"]{--tint:var(--vscode-charts-purple,#ae87d3)}.toolSection[data-tone="devices"]{--tint:var(--vscode-charts-green,#56aa8c)}.toolSection[data-tone="settings"]{--tint:var(--vscode-charts-orange,#d69258)}
+.toolSection summary{display:flex;align-items:center;gap:8px;padding:10px 6px;color:var(--tint);font-size:13px;font-weight:650;cursor:pointer;list-style:none}
+.toolSection summary::-webkit-details-marker{display:none}.toolSection summary::after{content:"›";margin-left:auto}.toolSection[open]>summary::after{transform:rotate(90deg)}
+.toolSection svg{width:17px;height:17px;flex:none;color:var(--tint)}.toolRow{padding:0}.composerMenu .toolRow button{display:flex;align-items:flex-start;gap:11px;padding:7px 9px;width:100%;min-height:36px}.toolRow svg{margin-top:3px}
+.toolWords,.toolName,.toolWords small{display:block}.toolName{font-weight:550;color:var(--ink)}.toolWords small{padding:1px 0 0;font-size:12px;color:var(--muted);line-height:1.35}
+.toolSection summary:focus-visible,.toolRow button:focus-visible{outline:2px solid var(--vscode-focusBorder);outline-offset:-2px}
+#toolEmpty{color:var(--muted);padding:8px}
+#rail .brand{padding-bottom:6px}#rail .railTools{display:flex;padding:0 6px 8px;gap:4px}#rail .railTools button{padding:5px;color:var(--muted)}#rail .railTools svg,#projectGroup svg{width:15px;height:15px}#sideSearch,#sideFilter{margin-bottom:5px;flex-shrink:0}#projectGroup{padding:6px}#projectGroup summary{cursor:pointer}#projectGroup button{padding:5px;text-align:left}#recentTitle{margin:9px 8px 3px}#recent{flex-shrink:0;min-height:24px}#recent small{padding:5px 8px;color:var(--muted)}#recent .thread{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}#recent .thread[aria-current="true"]{background:var(--vscode-list-activeSelectionBackground);color:var(--vscode-list-activeSelectionForeground)}
+.collapsed #rail .railTools,.collapsed #sideSearch,.collapsed #sideFilter,.collapsed #projectGroup{display:none}
+.swarmWorker{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:3px 0}.swarmWorker button{color:var(--vscode-textLink-foreground);padding:2px 6px}
+</style></head><body><div id="app"><aside id="rail" aria-label="Studio navigation"><div class="brand">${brand}<span>Meshlit Studio</span></div><div class="railTools"><button id="sideSearchButton" aria-label="Search sidebar" title="Search chats and projects">${icon('search')}</button><button id="sideFilterButton" aria-label="Filter recent chats" title="Filter recent chats">${icon('manage')}</button></div>
+ <input id="sideSearch" type="search" aria-label="Search chats and projects" placeholder="Search chats and projects…" hidden>
+ <select id="sideFilter" aria-label="Filter recent chats" hidden><option value="all">All recent chats</option><option value="today">Today</option><option value="week">Last 7 days</option><option value="saved">Saved on this device</option><option value="session">Session only</option></select>
+ ${nav('new','New chat','compose')}${nav('library','Library','book')}
+ <details id="projectGroup"><summary>${icon('folder')} Projects</summary><button id="browseProject">Open project folder…</button><div id="projectList"></div></details>
+ <div id="recentTitle">Recents</div><div id="recent"></div><div class="railLabel">Workspace</div>${nav('models','Models & providers','models')}${nav('pair','Devices','devices')}<div class="railLabel">Tools and access</div>${nav('tools','Tools','tools')}${nav('permissions','Permissions','shield')}${nav('control','Control an app','control')}<div class="railLabel">Services</div>${nav('cloud','Cloud providers','cloud')}${nav('wallet','MeshCoin','coin')}${nav('management','Management','manage')}${nav('historyToggle','Recent chats','history')}<button id="historyOptions" title="Save, pause or delete local chat history">Chat history settings</button><div class="bottom">${nav('ide','Open coding IDE','ide')}</div></aside><main class="main"><div class="watermark" aria-hidden="true">${brand.replaceAll('id="blue"','id="wm-blue"').replaceAll('url(#blue)','url(#wm-blue)')}</div><header class="top"><div class="headStart"><button id="menu" aria-label="Collapse sidebar" aria-controls="rail" aria-expanded="true">${icon('menu')}</button><button id="back" disabled data-reason="This is the first screen. Open another Studio page to use Back." aria-label="Go back">← Back</button></div><strong class="chatHeading">General chat</strong><div class="headEnd"><button id="findChat" title="Find a message in this chat" aria-expanded="false" aria-controls="chatFind">Find</button><button id="settings" class="topSettings">${icon('settings')}<span>Settings</span></button></div></header><div id="chatFind" hidden role="search"><input id="findText" aria-label="Find in this chat" placeholder="Find in this chat"><output id="findCount" aria-live="polite"></output><button id="findPrev" aria-label="Previous match">↑</button><button id="findNext" aria-label="Next match">↓</button><button id="findClose" aria-label="Close chat search">×</button></div><div class="content empty" id="content"><section id="setup" hidden aria-label="First-time setup"><button id="closeSandboxReleaseSetup" class="setupSkip">Return to chat</button><div id="setupIntro"><h1 class="setupTitle">Welcome to Meshlit Studio</h1><button id="getStarted" class="setupChoice">Get started →</button></div><div id="firstModel" hidden><button id="setupBack">← Back</button><h1 class="setupTitle">Your first model</h1><p class="setupIntro">Choose a model for this computer or connect a provider.</p><div class="setupChoices"><button class="setupChoice" id="useSuggestion"><span><strong id="suggestedName">Checking available memory…</strong><small id="suggestedDetail"></small></span></button><button class="setupChoice" id="startLocal">${icon('compose')}<span><strong>Chat on this device</strong><small>Use the included Qwen model offline.</small></span></button><button class="setupChoice" id="startProvider">${icon('devices')}<span><strong>Connect a model provider</strong><small>Use Ollama, LM Studio or a compatible endpoint.</small></span></button><button class="setupChoice" id="startLibrary">${icon('models')}<span><strong>Browse the model library</strong><small>Import a checkpoint or find a model to download.</small></span></button></div><div id="hostSummary"></div><button id="skipSetup" class="setupSkip">Skip model setup</button></div><div id="advancedSetup" hidden><button id="advancedBack">← Back</button><h1 class="setupTitle">Advanced settings</h1><p><label><input type="checkbox" id="loginService"> Start Studio and load the local model at login</label></p><p><label><input type="checkbox" id="openServer"> Open model management after setup</label></p><button class="setupChoice" id="finishSetup">Continue to Studio →</button></div></section><div class="welcome" id="welcome"><h1>What would you like to work on?</h1><button id="setupFromChat" ${firstRun?'':'hidden'}>Choose your first model…</button></div><div class="transcript"><nav id="anchors" aria-label="Conversation points" hidden></nav><div id="log" role="log" aria-live="polite"></div></div><div class="composer"><textarea autofocus id="prompt" rows="2" aria-label="Message Meshlit" placeholder="Message Meshlit…"></textarea><button id="attached" hidden title="Remove attachment"></button><div class="bar">
+<div class="composerGroup"><button id="addMenu" class="iconButton" aria-label="Add to chat" title="Add to chat" aria-expanded="false" aria-controls="addPanel">${icon('plus')}</button><div class="composerMenu" id="addPanel" hidden><div class="toolSearch"><input id="toolQuery" type="search" aria-label="Search chat tools" placeholder="Search tools…"></div><p id="toolEmpty" hidden>No matching tools.</p><div id="composerPins"></div>
+${toolSection('Message and attachments', [
+    ['attach','Attach file or image','Choose a local file to add to your draft.'],
+    ['screenFrame','Share a screen frame…','Select a screen capture to review for this message.'],
+    ['browser','Use browser…','Open and navigate a page in Studio or an installed browser.'],
+    ['web','Search the web…','Enter a query for an internet search.'],
+    ['pasteResult','Paste tool result','Insert clipboard text into your draft.'],
+    ['copyDraft','Copy draft','Copy this message for use in another tool.']
+], true)}
+${toolSection('Create and export', [
+    ['reviewSwarm','Review swarm…','Assign source text to three reviewers and combine their findings.'],
+    ['automaton','Automaton…','Choose Conway, Meshlit or a hybrid workflow.'],
+    ['sandboxTask','Run a sandbox task…','Count text, summarize numbers or compare predictions locally using data you review.'],
+    ['newDocument','Create document…','Create a document from your draft.'],
+    ['makeImage','Generate image…','Choose an image generator and review its input.'],
+    ['makeVideo','Generate video…','Choose a connected video generator.'],
+    ['researchTopic','Research a topic…','Use a research tool or search the web for sources.'],
+    ['toolDownloads','Save tool output…','Select a generated attachment and a destination.'],
+    ['saveChat','Export conversation…','Save a copy of this conversation.']
+])}
+${toolSection('Models and devices', [
+    ['composerServer','Local model clients…','Choose which clients may use the local server.'],
+    ['composerModels','Models and providers…','Choose a local model or a connected provider.'],
+    ['composerPair','Pair a device…','Review and verify another device before using it.'],
+    ['composerFiles','Browse files…','Select a file to attach to this message.'],
+    ['composerAgents','Agents and model tools…','Choose an agent or inspect a registered tool.'],
+    ['moreTools','Tool catalog…','Search tools, linked services and pinned shortcuts.']
+])}
+${toolSection('Chat preferences', [
+    ['composerInternet','Internet access','Manage the internet search permission.'],
+    ['composerAuto','Automatic web searches','Manage search requests in this chat.'],
+    ['tuneChat','Generation settings…','Adjust how the selected model generates replies.'],
+    ['toggleTyping','Type replies progressively','Reveal new replies as they arrive.'],
+    ['toggleActivity','Show reply activity','Show or hide progress details for replies.']
+])}<</div></div>
 <div class="composerGroup"><button id="accessMenu" aria-controls="accessPanel" aria-expanded="false" title="Model access and chat actions">Chat only</button><div class="composerMenu" id="accessPanel" hidden><button id="namedAccess">Automatic named model tasks…</button><p id="toolAccess">Model tools: none</p><button id="replyPreference">Local reply preference…</button><button id="editAccess">Manage permissions</button><button id="guard">Reply filter</button></div></div>
-<button class="chip" id="model" title="Choose model">Select model</button><button id="voice" class="iconButton" aria-label="Voice input" title="Voice input">${icon('mic')}</button><button class="submit" id="send" aria-label="Send message" title="Send message">${icon('send')}</button><button class="submit" id="stop" aria-label="Stop generating" title="Stop generating" hidden>${icon('stop')}</button></div><details id="liveActivity" class="replyActivity" hidden><summary>Activity</summary><ol></ol></details><div id="feedback" role="status"></div><div id="metrics"></div></div></div></main></div>
+<button class="chip" id="model" title="Choose model"><span id="modelState" role="status" aria-live="polite" aria-atomic="true">Checking</span><span id="modelName"></span></button><button id="voice" class="iconButton" aria-label="Voice input" title="Voice input">${icon('mic')}</button><button class="submit" id="send" aria-label="Send message" title="Send message">${icon('send')}</button><button class="submit" id="stop" aria-label="Stop generating" title="Stop generating" hidden>${icon('stop')}</button></div><details id="liveActivity" class="replyActivity" hidden><summary>Activity</summary><ol></ol><div id="swarmWorkers"></div></details><div id="feedback" role="status"></div><div id="metrics"></div></div></div></main></div>
 <script nonce="${nonce}">${viewHelp.script}const api=acquireVsCodeApi(),el=id=>document.getElementById(id);
 let pendingSince=0,phase='',lastPrompt='';
 let partial,activeModel='',access={},generating=false;
@@ -81,7 +168,7 @@ el('findNext').onclick=()=>findMessages(1);el('findPrev').onclick=()=>findMessag
 el('findText').onkeydown=e=>{if(e.key==='Enter')findMessages(e.shiftKey?-1:1);if(e.key==='Escape')toggleFind(false);};
 for(const [id,target] of [['composerInternet','internet'],['composerAuto','autopilot'],['composerFiles','files'],['composerPair','devices'],['composerModels','models'],['composerAgents','agents']])el(id).onclick=()=>api.postMessage({op:'composerBuiltin',target,draft:el('prompt').value});
 for(const id of ['pasteResult','copyDraft','moreTools'])el(id).onclick=()=>api.postMessage({op:id,draft:el('prompt').value});
-el('automaton').onclick=()=>api.postMessage({op:'automaton',draft:el('prompt').value});el('sandboxTask').onclick=()=>api.postMessage({op:'sandboxTask',draft:el('prompt').value});
+el('reviewSwarm').onclick=()=>api.postMessage({op:'reviewSwarm',draft:el('prompt').value});el('automaton').onclick=()=>api.postMessage({op:'automaton',draft:el('prompt').value});el('sandboxTask').onclick=()=>api.postMessage({op:'sandboxTask',draft:el('prompt').value});
 el('setupFromChat').onclick=()=>api.postMessage({op:'openSetup'});el('closeSandboxReleaseSetup').onclick=()=>api.postMessage({op:'closeSetup'});
 el('saveChat').onclick=()=>api.postMessage({op:'exportChat'});
 function applyAccess(){
@@ -113,8 +200,55 @@ el('log').addEventListener('scroll',()=>{const log=el('log');followEnd=log.scrol
 for(const [id,command] of [['newDocument','document'],['makeImage','image'],['makeVideo','video'],['researchTopic','research'],['toolDownloads','downloads']])el(id).onclick=()=>api.postMessage({op:'composerBuiltin',target:command,draft:el('prompt').value});
 el('namedAccess').onclick=()=>api.postMessage({op:'namedAccess'});
 el('composerServer').onclick=()=>api.postMessage({op:'modelServer'});
+el('toggleTyping').onclick=()=>api.postMessage({op:'toggleTyping'});
 el('toggleActivity').onclick=()=>api.postMessage({op:'toggleActivity'});
-function clearPartial(){partial?.remove();partial=undefined;}
+const activityHome=document.createComment('activity');
+el('liveActivity').before(activityHome);
+const activityIcons=${JSON.stringify(Object.fromEntries(['search','book','models','tools','shield','history'].map(k=>[k,icon(k)])))};
+function activityLine(target,text,key){
+ const symbol=document.createElement('span');symbol.innerHTML=activityIcons[key];
+ target.replaceChildren(symbol,document.createTextNode(text));
+}
+function activityIcon(text){
+ if(/search|find|inspect/i.test(text))return 'search';
+ if(/load|model|reply/i.test(text))return 'models';
+ if(/verif|permission|validat/i.test(text))return 'shield';
+ if(/tool|run|action|sandbox/i.test(text))return 'tools';
+ return 'book';
+}
+function activityList(list,steps){
+ list.replaceChildren(...steps.map(text=>{const li=document.createElement('li');activityLine(li,text,activityIcon(text));return li}));
+}
+function liveRow(model){
+ if(!partial){partial=row('assistant','',model||activeModel,true);partial.classList.add('streaming');partial.querySelector('.body').before(el('liveActivity'));}
+ return partial;
+}
+function clearPartial(){if(partial){activityHome.after(el('liveActivity'));partial.remove();partial=undefined;}el('liveActivity').hidden=true;}
+let typing=true;
+const reveals=new Set();
+function showAnswer(m){
+ const prior=partial?.querySelector('.body').textContent||'';
+ const expanded=el('liveActivity').open;
+ clearPartial();
+ const item=row('assistant',m.text,m.model,false,m.id,undefined,m.metrics,m.createdAtMs,m.activity,m.summary,m.files);
+ const details=item.querySelector('.stepsPanel');if(details)details.open=expanded;
+ if(!typing||matchMedia('(prefers-reduced-motion: reduce)').matches||!m.text||prior===m.text)return;
+ const body=item.querySelector('.body'),finished=document.createDocumentFragment();
+ finished.append(...body.childNodes);
+ const start=m.text.startsWith(prior)?prior:'';
+ const node=document.createTextNode(start);body.replaceChildren(node);
+ const chars=Array.from(m.text.slice(start.length));
+ let offset=0,timer;
+ function finish(){clearTimeout(timer);body.replaceChildren(finished);reveals.delete(finish);}
+ function advance(){
+  if(!item.isConnected||document.hidden){finish();return;}
+  const size=Math.max(1,Math.ceil(chars.length/55));
+  node.appendData(chars.slice(offset,offset+size).join(''));offset+=size;
+  if(followEnd)el('log').scrollTop=el('log').scrollHeight;
+  if(offset>=chars.length)finish();else timer=setTimeout(advance,24);
+ }
+ reveals.add(finish);advance();
+}
 const previews=new Map();
 function attachment(item,filename){
  const card=document.createElement('details'),label=document.createElement('summary'),slot=document.createElement('div');
@@ -181,9 +315,14 @@ function row(role,text,model=activeModel,streaming=false,replyId,vote,metrics,cr
  const item=document.createElement('article'),label=document.createElement('b'),body=document.createElement('div');
  item.className=role;label.textContent=role==='user'?'You':'Meshlit'+(model?' · '+model:'');if(Number.isFinite(createdAtMs)){const clock=document.createElement('time'),d=new Date(createdAtMs);clock.dateTime=d.toISOString();clock.title=d.toLocaleString();clock.textContent=' · '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});label.append(clock)}body.className='body';body.textContent=text;item.append(label,body);if(role==='assistant'&&!streaming){formatCode(body,text);for(const filename of files)attachment(item,filename)}
  if(role==='assistant'&&!streaming){
-  const details=document.createElement('details'),heading=document.createElement('summary');details.className='replyActivity';heading.textContent='Activity';details.append(heading);
-  const list=document.createElement('ol');for(const step of activity){const li=document.createElement('li');li.textContent=step;list.append(li)}details.append(list);
-  if(summary){const title=document.createElement('strong'),description=document.createElement('p');title.textContent='Model summary';description.textContent=summary;details.append(title,description)}
+  const details=document.createElement('details'),heading=document.createElement('summary');details.className='replyActivity stepsPanel';
+  activityLine(heading,activity.length?'Activity · '+activity.length+' steps':'Reply details','history');details.append(heading);
+  const list=document.createElement('ol');activityList(list,activity);details.append(list);
+  if(summary){
+   const reasoning=document.createElement('details'),title=document.createElement('summary'),description=document.createElement('p');
+   reasoning.className='replyActivity';activityLine(title,'Reasoning summary','book');description.textContent=summary;
+   reasoning.append(title,description);item.insertBefore(reasoning,body);
+  }
   const explain=document.createElement('button');explain.textContent='Explain answer';explain.onclick=()=>{const input=el('prompt');input.value=[input.value,'Briefly explain the assumptions and evidence behind this answer.',text.slice(0,2400)].filter(Boolean).join(String.fromCharCode(10,10));resize();input.focus()};details.append(explain);item.insertBefore(details,body);
  }
  if(role==='assistant'&&metrics){const stats=document.createElement('small');stats.className='replyStats';stats.textContent=metrics;item.append(stats);}
@@ -217,21 +356,68 @@ function busy(on){
  pendingSince=on?Date.now():0;
  if(on){phase='Preparing request…';el('metrics').textContent='';tick()}
 }
-function clear(){dictation.stop();submittedVoice=undefined;for(const group of previews.values())for(const slot of group){if(slot.dataset.url)URL.revokeObjectURL(slot.dataset.url);slot.cleanup?.()}previews.clear();el('anchors').replaceChildren();el('anchors').hidden=true;followEnd=true;el('log').replaceChildren();el('welcome').hidden=false;el('content').classList.add('empty');el('feedback').textContent='';el('prompt').value='';el('metrics').textContent='';resize();busy(false)}
-for(const id of ['useSuggestion','startLocal','startProvider','startLibrary','skipSetup','new','models','management','tools','cloud','settings','ide','pair','wallet','control','stop','back','web','voice','guard','permissions','attach','screenFrame'])el(id).onclick=()=>api.postMessage({op:id});el('model').onclick=()=>api.postMessage({op:'pickModel'});function setRail(compact){
+function clear(){clearPartial();for(const finish of reveals)finish();dictation.stop();submittedVoice=undefined;for(const group of previews.values())for(const slot of group){if(slot.dataset.url)URL.revokeObjectURL(slot.dataset.url);slot.cleanup?.()}previews.clear();el('anchors').replaceChildren();el('anchors').hidden=true;followEnd=true;el('log').replaceChildren();el('welcome').hidden=false;el('content').classList.add('empty');el('feedback').textContent='';el('prompt').value='';el('metrics').textContent='';resize();busy(false)}
+for(const id of ['useSuggestion','startLocal','startProvider','startLibrary','skipSetup','new','models','management','tools','cloud','settings','ide','pair','wallet','control','stop','back','library','web','voice','guard','permissions','attach','screenFrame'])el(id).onclick=()=>api.postMessage({op:id});el('model').onclick=()=>api.postMessage({op:'pickModel'});function setRail(compact){
  document.body.classList.toggle('collapsed',compact);
  const label=compact?'Expand sidebar':'Collapse sidebar';el('menu').title=label;el('menu').setAttribute('aria-label',label);el('menu').setAttribute('aria-expanded',String(!compact));
 }
+matchMedia('(max-width:559px)').addEventListener('change',event=>setRail(event.matches));
 function chooseRail(compact){setRail(compact);api.postMessage({op:'sidebar',compact});}
 el('menu').onclick=()=>chooseRail(!document.body.classList.contains('collapsed'));
 el('historyOptions').onclick=()=>api.postMessage({op:'historyOptions'});el('historyToggle').onclick=()=>{chooseRail(false);el('recent').querySelector('button')?.focus()};
+let toolOpenState;
+function searchTools(){
+ const term=el('toolQuery').value.trim().toLowerCase(), sections=[...el('addPanel').querySelectorAll('.toolSection')];
+ if(term && !toolOpenState)toolOpenState=sections.map(s=>s.open);
+ let count=0;
+ sections.forEach((group,i)=>{let matches=0;const category=group.querySelector('summary').textContent.toLowerCase();for(const row of group.querySelectorAll('.toolRow')){row.hidden=!!term && !(category+' '+row.textContent.toLowerCase()).includes(term);if(!row.hidden)matches++}
+ group.hidden=!matches;if(term)group.open=!!matches;else if(toolOpenState)group.open=toolOpenState[i];count+=matches});
+ for(const b of el('composerPins').children){b.hidden=!!term&&!b.textContent.toLowerCase().includes(term);if(!b.hidden)count++}
+ if(!term)toolOpenState=undefined;el('toolEmpty').hidden=!!count;
+}
+el('toolQuery').oninput=searchTools;
+el('browser').onclick=()=>api.postMessage({op:'browser',draft:el('prompt').value});
+el('browseProject').onclick=()=>api.postMessage({op:'ide'});
+let sidebarItems=[],sidebarProjects=[],sidebarCurrent;
+function renderSidebar(){
+ const q=el('sideSearch').value.trim().toLowerCase(),filter=el('sideFilter').value;
+ const since=new Date();since.setHours(0,0,0,0);if(filter==='week')since.setDate(since.getDate()-6);
+ const rows=sidebarItems.filter(x=>x.title.toLowerCase().includes(q) && (filter==='all'||(filter==='saved'?x.saved:filter==='session'?!x.saved:x.updated>=since.getTime())));
+ function links(container,items,op){
+  container.replaceChildren(...items.map(x=>{const b=document.createElement('button');b.className='thread';b.textContent=x.title||x.name;b.title=b.textContent;
+   if(op==='thread')b.setAttribute('aria-current',String(x.id===sidebarCurrent));b.onclick=()=>api.postMessage({op,id:x.id});return b;}));
+ }
+ links(el('recent'),rows,'thread');links(el('projectList'),sidebarProjects.filter(x=>x.name.toLowerCase().includes(q)),'recentProject');
+ if(!rows.length){const hint=document.createElement('small');hint.textContent=q||filter!=='all'?'No matching chats':'No recent chats for this model';el('recent').append(hint)}
+ el('rail').classList.toggle('hasRecents',!!sidebarItems.length);
+}
+el('sideSearchButton').onclick=()=>{const box=el('sideSearch');box.hidden=!box.hidden;if(box.hidden){box.value='';renderSidebar()}else box.focus()};
+el('sideFilterButton').onclick=()=>{const select=el('sideFilter');select.hidden=!select.hidden;if(!select.hidden)select.focus()};
+el('sideSearch').oninput=()=>{if(el('sideSearch').value && sidebarProjects.length)el('projectGroup').open=true;renderSidebar()};
+el('sideFilter').onchange=renderSidebar;
 const menuPairs=[['addMenu','addPanel'],['accessMenu','accessPanel']];
 function closeMenus(focus=false){for(const [id,target] of menuPairs){if(focus&&!el(target).hidden)el(id).focus();el(target).hidden=true;el(id).setAttribute('aria-expanded','false');}}
-for(const [id,target] of menuPairs){el(id).onclick=()=>{const open=el(target).hidden;closeMenus();if(open){el(target).hidden=false;el(id).setAttribute('aria-expanded','true');el(target).querySelector('button:not(:disabled)')?.focus();}};}
+function positionMenu(button,panel){
+ const anchor=button.getBoundingClientRect();
+ const above=Math.max(0,anchor.top-16),below=Math.max(0,innerHeight-anchor.bottom-16);
+ const opensUp=above>=below;
+ panel.style.left=Math.max(8,Math.min(anchor.left,innerWidth-panel.offsetWidth-8))+'px';
+ panel.style.maxHeight=(opensUp?above:below)+'px';
+ panel.style.bottom=opensUp?(innerHeight-anchor.top+6)+'px':'auto';
+ panel.style.top=opensUp?'auto':(anchor.bottom+6)+'px';
+}
+for(const [id,target] of menuPairs){
+ const button=el(id),panel=el(target);
+ button.onclick=()=>{
+  const open=panel.hidden;closeMenus();
+  if(open){panel.hidden=false;positionMenu(button,panel);button.setAttribute('aria-expanded','true');(panel.querySelector('#toolQuery')||panel.querySelector('summary,button:not(:disabled)'))?.focus({preventScroll:true});}
+ };
+ window.addEventListener('resize',()=>{if(!panel.hidden)positionMenu(button,panel);});
+}
 document.addEventListener('click',e=>{if(!e.target.closest('.composerGroup')||e.target.closest('.composerMenu button'))closeMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus(true);});
 el('replyPreference').onclick=()=>api.postMessage({op:'replyPreference'});el('editAccess').onclick=()=>api.postMessage({op:'permissions'});el('tuneChat').onclick=()=>api.postMessage({op:'tuneChat'});
-el('finishSetup').onclick=()=>api.postMessage({op:'finishSetup',login:el('loginService').checked,server:el('openServer').checked});el('advancedBack').onclick=()=>{el('advancedSetup').hidden=true;el('firstModel').hidden=false;};el('getStarted').onclick=()=>{el('setupIntro').hidden=true;el('firstModel').hidden=false};el('setupBack').onclick=()=>{el('setupIntro').hidden=false;el('firstModel').hidden=true};el('prompt').oninput=resize;el('attached').onclick=()=>api.postMessage({op:'dropAttachment'});el('send').onclick=()=>{const raw=el('prompt').value;const sandboxCommand=raw.match(/^\\/sandbox(?:\\s|$)/i);if(sandboxCommand){api.postMessage({op:'sandboxTask',draft:raw.slice(sandboxCommand[0].length)});return;}const text=raw.trim();if(!text)return;lastPrompt=text;row('user',text,activeModel,false,undefined,undefined,undefined,Date.now());el('prompt').value='';resize();busy(true);api.postMessage({op:'send',text})};el('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!el('send').disabled){e.preventDefault();el('send').click()}};
+el('finishSetup').onclick=()=>api.postMessage({op:'finishSetup',login:el('loginService').checked,server:el('openServer').checked});el('advancedBack').onclick=()=>{el('advancedSetup').hidden=true;el('firstModel').hidden=false;};el('getStarted').onclick=()=>{el('setupIntro').hidden=true;el('firstModel').hidden=false};el('setupBack').onclick=()=>{el('setupIntro').hidden=false;el('firstModel').hidden=true};el('prompt').oninput=resize;el('attached').onclick=()=>api.postMessage({op:'dropAttachment'});el('send').onclick=()=>{const raw=el('prompt').value;if(/^\\/browser(?:\\s|$)/i.test(raw.trim())){api.postMessage({op:'browser',draft:raw.trim().slice(8).trim()});return;}const sandboxCommand=raw.match(/^\\/sandbox(?:\\s|$)/i);if(sandboxCommand){api.postMessage({op:'sandboxTask',draft:raw.slice(sandboxCommand[0].length)});return;}const text=raw.trim();if(!text)return;lastPrompt=text;row('user',text,activeModel,false,undefined,undefined,undefined,Date.now());el('prompt').value='';resize();busy(true);api.postMessage({op:'send',text})};el('prompt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!el('send').disabled){e.preventDefault();el('send').click()}};
 window.addEventListener('message',({data:m})=>{if(m.type==='setup'){el('setupFromChat').hidden=!m.firstRun;el('setup').hidden=!m.visible;el('content').classList.toggle('firstRun',m.visible);el('hostSummary').textContent=m.host||'';if(m.recommendation){el('suggestedName').textContent='Recommended · '+m.recommendation.name;el('suggestedDetail').textContent=m.recommendation.detail;}if(!m.visible)el('prompt').focus()}
 if(m.type==='armVoice'){
  voiceField.focus();
@@ -250,10 +436,20 @@ if(m.type==='restartSetup'){el('setupIntro').hidden=false;el('firstModel').hidde
 if(m.type==='sidebar')setRail(m.compact);
 if(m.type==='navigation')setAvailability(el('back'),m.back?'':'This is the first screen. Open another Studio page to use Back.');
 if(m.type==='metrics')el('metrics').textContent=m.text;
-if(m.type==='activity'){const view=el('liveActivity');view.hidden=false;const list=view.querySelector('ol');list.replaceChildren(...m.steps.map(step=>{const li=document.createElement('li');li.textContent=step;return li}))}
+if(m.type==='activity' && m.steps?.length){liveRow(m.model);const view=el('liveActivity'),last=m.steps.at(-1);view.hidden=false;activityLine(view.querySelector('summary'),last,activityIcon(last));activityList(view.querySelector('ol'),m.steps)}
 if(m.type==='automaticTurn'){
- const r=m.reply;if(document.querySelector('[data-reply-id="'+r.id+'"]'))return;row('user',m.request);row('assistant',r.text,r.model,false,r.id,undefined,r.metrics,r.createdAtMs,r.activity,r.summary,r.files);
+ const r=m.reply;if(document.querySelector('[data-reply-id="'+r.id+'"]'))return;row('user',m.request);showAnswer(r);
 }
+if(m.type==='swarmWorkers'){
+  el('swarmWorkers').replaceChildren(...m.workers.map(worker=>{
+   const row=document.createElement('div');row.className='swarmWorker';
+   const label=document.createElement('span');label.textContent=worker.name+' · '+worker.state;row.append(label);
+   if(['Queued','Reviewing'].includes(worker.state)){
+    const stop=document.createElement('button');stop.textContent='Stop';stop.setAttribute('aria-label','Stop '+worker.name);
+    stop.onclick=()=>{stop.disabled=true;api.postMessage({op:'stopSwarmWorker',run:m.id,worker:worker.id})};row.append(stop);
+   }return row;
+  }));
+ }
 if(m.type==='automatonStarted')busy(true);
 if(m.type==='progress'){phase=m.text;tick()}
 if(m.type==='focus')el('prompt').focus();
@@ -266,20 +462,26 @@ if(m.type==='draft'){el('prompt').value=m.replace?m.text:[el('prompt').value,m.t
 if(m.type==='attachment'){el('attached').textContent=m.name+' ×';el('attached').hidden=!m.name}
 if(m.type==='error'&&!el('prompt').value&&lastPrompt){el('prompt').value=lastPrompt;resize()}
 if(m.type==='status'){
- document.body.classList.toggle('activityHidden',m.showActivity===false);el('toggleActivity').setAttribute('aria-pressed',String(m.showActivity!==false));el('toggleActivity').textContent='Show reply activity · '+(m.showActivity===false?'off':'on');
- activeModel=m.model;el('model').textContent=m.text;el('model').title='Choose model · '+m.text;
+ typing=m.typeReplies!==false;el('toggleTyping').setAttribute('aria-pressed',String(typing));(el('toggleTyping').querySelector('.toolName')||el('toggleTyping')).textContent='Type replies progressively · '+(typing?'on':'off');if(!typing)for(const finish of reveals)finish();
+ document.body.classList.toggle('activityHidden',m.showActivity===false);el('toggleActivity').setAttribute('aria-pressed',String(m.showActivity!==false));(el('toggleActivity').querySelector('.toolName')||el('toggleActivity')).textContent='Show reply activity · '+(m.showActivity===false?'off':'on');
+ activeModel=m.model;
+ el('model').dataset.state=m.indicator.state;
+ if(el('modelState').textContent!==m.indicator.label)el('modelState').textContent=m.indicator.label;
+ el('modelName').textContent=m.model;
+ el('model').title=m.model+' · '+m.indicator.label+'. '+m.indicator.detail;
+ el('model').setAttribute('aria-label','Choose model. '+el('model').title);
  const names={attach:'attachments',web:'internet search',voice:'dictation',speak:'read aloud'};
  voiceHelp=m.voiceHelp||voiceHelp;access=m.actions;applyAccess();
  if(m.systemDictation){el('voice').title='Dictate a named task';el('voice').setAttribute('aria-label','Dictate a named task');}
  if(!m.actions.voice)dictation.stop();
  const actions=Object.keys(names).filter(id=>m.actions[id]).map(id=>names[id]);
  el('composerPins').replaceChildren(...(m.pins||[]).map(p=>{const b=document.createElement('button');b.textContent=p.title;b.onclick=()=>api.postMessage({op:'composerPin',command:p.command,draft:el('prompt').value});return b}));
- el('composerInternet').textContent='Internet search · '+(m.actions.web?'on':'off');
- el('composerAuto').textContent='Autopilot · '+(m.automaticReads?'on':'off');
+ (el('composerInternet').querySelector('.toolName')||el('composerInternet')).textContent='Internet search · '+(m.actions.web?'on':'off');
+ (el('composerAuto').querySelector('.toolName')||el('composerAuto')).textContent='Autopilot · '+(m.automaticReads?'on':'off');
  el('accessMenu').textContent=m.automaticReads?'Autopilot · web reads':'Chat access';
  el('toolAccess').textContent='Your chat actions: '+(actions.join(', ')||'none enabled')+'.';
  el('accessMenu').title=el('toolAccess').textContent;
  el('guard').textContent='Reply filter '+(m.filter?'on':'off');
-}if(m.type==='clear')clear();if(m.type==='restore'){clear();for(const x of m.messages)row(x.role,x.content,x.model||'',false,x.id,x.vote,x.metrics,x.createdAtMs,x.activity,x.summary,x.files)}if(m.type==='threads'){el('rail').classList.toggle('hasRecents',!!m.items.length);el('recentTitle').hidden=!m.items.length;el('recent').replaceChildren();for(const x of m.items){const b=document.createElement('button');b.className='thread';b.textContent=x.title;b.setAttribute('aria-current',String(x.id===m.current));b.onclick=()=>api.postMessage({op:'thread',id:x.id});el('recent').append(b)}}if(m.type==='partial'){if(!partial)partial=row('assistant','',activeModel,true);partial.querySelector('.body').textContent=m.text;if(followEnd)el('log').scrollTop=el('log').scrollHeight;}if(['answer','error','clear','restore'].includes(m.type))clearPartial();if(m.type==='answer')row('assistant',m.text,m.model,false,m.id,undefined,m.metrics,m.createdAtMs,m.activity,m.summary,m.files);if(m.type==='rated'){for(const item of el('log').querySelectorAll('[data-reply-id]'))if(item.dataset.replyId===m.id)for(const button of item.querySelectorAll('[data-vote]'))button.setAttribute('aria-pressed',String(button.dataset.vote===m.vote));}if(['answer','notice','error'].includes(m.type)){busy(false);el('feedback').textContent=m.type==='answer'?'':m.text}});setRail(innerWidth<560);api.postMessage({op:'ready'});</script></body></html>`;
+}if(m.type==='clear')clear();if(m.type==='restore'){clear();for(const x of m.messages)row(x.role,x.content,x.model||'',false,x.id,x.vote,x.metrics,x.createdAtMs,x.activity,x.summary,x.files)}if(m.type==='threads'){sidebarItems=m.items;sidebarCurrent=m.current;renderSidebar()}if(m.type==='projects'){sidebarProjects=m.items;renderSidebar()}if(m.type==='partial' && typing){liveRow(m.model).querySelector('.body').textContent=m.text;if(followEnd)el('log').scrollTop=el('log').scrollHeight;}if(['error','notice'].includes(m.type))clearPartial();if(m.type==='answer')showAnswer(m);if(m.type==='rated'){for(const item of el('log').querySelectorAll('[data-reply-id]'))if(item.dataset.replyId===m.id)for(const button of item.querySelectorAll('[data-vote]'))button.setAttribute('aria-pressed',String(button.dataset.vote===m.vote));}if(['answer','notice','error'].includes(m.type)){busy(false);el('feedback').textContent=m.type==='answer'?'':m.text}});setRail(innerWidth<560);api.postMessage({op:'ready'});</script></body></html>`;
 }
 module.exports={page};

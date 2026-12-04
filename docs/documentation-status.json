@@ -455,7 +455,7 @@
     },
     {
       "path": "docs/desktop/FULL_STUDIO.md",
-      "sha256": "6c8e4d11d13da2ec51dea98adb60f430e2f5bd36018481d47405800d65de38b7"
+      "sha256": "3182db2cb1208bf5b8f585bd3e64c4862c726d6cb9eccc463822cb88725450a2"
     },
     {
       "path": "docs/desktop/INFERENCE_PROFILES.md",
@@ -472,6 +472,10 @@
     {
       "path": "docs/desktop/RECOVERY.md",
       "sha256": "f7ae49d0b849d40daa3921df2e260586b2504a76ab247989a508dfacfff5876b"
+    },
+    {
+      "path": "docs/desktop/REVIEW_SWARM.md",
+      "sha256": "d38e3213304dca1b1bf8b71c6a91c9019d90a14ebb296c146c49a078bf5350c2"
     },
     {
       "path": "docs/desktop/SEARCH_AND_MANAGEMENT.md",

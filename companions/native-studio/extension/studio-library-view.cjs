@@ -1,0 +1,35 @@
+'use strict';
+function page(nonce){
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'">
+<style nonce="${nonce}">
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--vscode-font-family,system-ui);color:var(--vscode-foreground);background:var(--vscode-editor-background)}main{display:grid;grid-template-columns:clamp(165px,24vw,260px) minmax(0,1fr);min-height:100vh}aside{background:var(--vscode-sideBar-background);border-right:1px solid var(--vscode-panel-border);padding:22px 12px}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:16px}header,.between,.filters,.actions{display:flex;gap:8px;align-items:center}.between,header{justify-content:space-between}header{margin-bottom:20px}.between{margin-top:17px}.caption{font-size:12px;color:var(--vscode-descriptionForeground);font-weight:600}button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:6px 9px;border-radius:6px;text-align:left}button:hover,button[aria-current="true"]{background:var(--vscode-list-hoverBackground)}button:focus-visible,input:focus-visible{outline:2px solid var(--vscode-focusBorder);outline-offset:-2px}.sideBtn{display:block;width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.sideBtn[aria-current="true"]{font-weight:650}.main{padding:clamp(16px,4vw,52px);min-width:0}.filters{flex-wrap:wrap;margin:16px 0}.filters button{color:var(--vscode-descriptionForeground);border-radius:16px}.filters button[aria-pressed="true"]{color:var(--vscode-button-foreground);background:var(--vscode-button-background)}input{width:100%;padding:9px 12px;background:var(--vscode-input-background);border:1px solid var(--vscode-input-border,var(--vscode-panel-border));border-radius:7px}.primary{background:var(--vscode-button-background);color:var(--vscode-button-foreground)}.file{display:flex;align-items:center;gap:12px;border-top:1px solid var(--vscode-panel-border);padding:11px 0}.file .open{flex:1;min-width:0}.open strong,.open small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.open small,#empty{color:var(--vscode-descriptionForeground)}.badge{font:600 10px var(--vscode-editor-font-family,monospace);width:39px;min-height:34px;border:1px solid var(--vscode-panel-border);border-radius:6px;display:grid;place-items:center;color:var(--vscode-charts-blue)}.actions{flex-wrap:wrap;font-size:12px}.empty{padding:24px 2px}#trash{margin-top:22px}@media(max-width:620px){main{grid-template-columns:1fr}aside{padding:10px 16px;border-right:0;border-bottom:1px solid var(--vscode-panel-border)}aside .sideBtn{width:auto;display:inline-block}.between,#recentSection,#trash{margin-top:6px}#recentSection{display:none}.main{padding:14px}.file{gap:4px}.actions{display:grid;gap:0}}
+</style></head><body><main><aside><button id="backChat">‹ Back to chat</button><h2>Library</h2><nav id="scopes" aria-label="Library views"></nav><div class="between"><span class="caption">Spaces</span><button id="newSpace" aria-label="New space" title="New space">＋</button></div><div id="spaces"></div><div id="recentSection"><p class="caption between">Recents</p><div id="recents"></div></div><button id="trash" class="sideBtn">Trash</button></aside><section class="main"><header><h1 id="heading">All items</h1><button class="primary" id="add">Add files…</button></header><input type="search" id="query" placeholder="Search this view…" aria-label="Search library files"><div class="filters" id="filters" role="group" aria-label="File type"></div><div id="list"></div><p class="empty" id="empty" role="status"></p></section></main><script nonce="${nonce}">
+const api=acquireVsCodeApi(),el=id=>document.getElementById(id);let items=[],spaces=[],view='all',type='All types';
+const scopes={all:'All items',mine:'Your items',received:'Shared with you',trash:'Trash'};
+function button(text,fn,cls=''){const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=fn;return b}
+function choose(id){view=id;el('query').value='';type='All types';render()}
+function side(id,name){const b=button(name,()=>choose(id),'sideBtn');b.setAttribute('aria-current',String(id===view));return b}
+function open(id){api.postMessage({op:'open',id})}
+function render(){
+ const activeSpace=spaces.find(x=>x.id===view);
+ el('scopes').replaceChildren(...['all','mine','received'].map(k=>side(k,scopes[k])));
+ el('spaces').replaceChildren(...spaces.map(x=>side(x.id,x.name)));
+ el('trash').setAttribute('aria-current',String(view==='trash'));
+ el('recents').replaceChildren(...items.filter(x=>!x.trashed).slice(0,5).map(x=>button(x.name,()=>open(x.id),'sideBtn')));
+ el('heading').textContent=activeSpace?.name||scopes[view]||'All items';
+ el('filters').replaceChildren(...['All types','Pages','Slides','Sheets','Images','Other'].map(t=>{const b=button(t,()=>{type=t;render()});b.setAttribute('aria-pressed',String(t===type));return b}));
+ el('add').hidden=view==='trash';el('add').textContent=view==='received'?'Add received files…':'Add files…';
+ const search=el('query').value.toLowerCase().trim();
+ const filtered=items.filter(x=>(view==='trash'?!!x.trashed:!x.trashed)&&(type==='All types'||x.type===type)&&x.name.toLowerCase().includes(search)&&(view!=='mine'||!x.received)&&(view!=='received'||x.received)&&(!activeSpace||x.space===view));
+ el('list').replaceChildren(...filtered.map(x=>{
+ const row=document.createElement('div'),badge=document.createElement('span'),main=button('',()=>open(x.id),'open'),title=document.createElement('strong'),meta=document.createElement('small'),actions=document.createElement('div');
+ row.className='file';badge.className='badge';badge.textContent=x.ext||'FILE';title.textContent=x.name;meta.textContent=new Date(x.updated).toLocaleDateString()+' · '+x.type;main.append(title,meta);main.disabled=!!x.trashed;
+ actions.className='actions';for(const [op,label] of x.trashed?[['restore','Restore']]:[['move','Move to space'],['trash','Remove']]){const b=button(label,()=>api.postMessage({op,id:x.id}));if(op==='trash')b.title='Move the library reference to Trash. The file stays on disk.';actions.append(b)}row.append(badge,main,actions);return row}));
+ el('empty').textContent=filtered.length?'':search||type!=='All types'?'No files match these filters.':view==='trash'?'Trash is empty.':view==='received'?'Add files you received to see them here.':'Add files to this view to get started.';
+}
+el('backChat').onclick=()=>api.postMessage({op:'chat'});el('query').oninput=render;el('newSpace').onclick=()=>api.postMessage({op:'create'});el('trash').onclick=()=>choose('trash');el('add').onclick=()=>api.postMessage({op:'add',received:view==='received',space:spaces.some(x=>x.id===view)?view:null});
+window.addEventListener('message',({data})=>{if(data.op==='state'){items=data.items;spaces=data.spaces;if(data.view)choose(data.view);else render()}});api.postMessage({op:'ready'});
+</script></body></html>`;
+}
+module.exports={page};

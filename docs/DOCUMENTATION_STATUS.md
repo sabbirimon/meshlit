@@ -120,6 +120,7 @@
 - [docs/desktop/NATIVE_MIGRATION.md](<desktop/NATIVE_MIGRATION.md>)
 - [docs/desktop/ONLINE_MODELS_AND_CODE_WORKSPACE.md](<desktop/ONLINE_MODELS_AND_CODE_WORKSPACE.md>)
 - [docs/desktop/RECOVERY.md](<desktop/RECOVERY.md>)
+- [docs/desktop/REVIEW_SWARM.md](<desktop/REVIEW_SWARM.md>)
 - [docs/desktop/SEARCH_AND_MANAGEMENT.md](<desktop/SEARCH_AND_MANAGEMENT.md>)
 - [docs/desktop/SECURITY_AND_RUNTIME.md](<desktop/SECURITY_AND_RUNTIME.md>)
 - [docs/desktop/STABILIZATION_BUILD_GUIDE.md](<desktop/STABILIZATION_BUILD_GUIDE.md>)

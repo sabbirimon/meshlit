@@ -8,6 +8,17 @@ The Rust launcher and bundled VSCodium workbench run without Java. The native ll
 
 STUDIO-CONTENTS.json lists installed model-free bytes and upstream hashes. Release qualification checks for JVM executables, libraries, modules and JARs. It runs the packaged extension, generates a local reply and compiles and executes C in the editor terminal. Earlier Compose installers and the Android Kotlin application are separate distributions. Advanced legacy management features have separate porting and qualification work.
 
+## General Chat, Library and browser
+
+General Chat shows local model replies as words arrive. Paired hosts can stream too. Studio progressively reveals replies from routes that return a complete answer. In **+ → Chat preferences**, toggle progressive replies or reply activity. Expand the current step above an answer to see the recorded background actions. A separate **Reasoning summary** disclosure appears when the provider supplies a public summary. Restored conversations display immediately.
+
+The **+** menu searches tool names, descriptions and categories. The sidebar search covers titles of recent chats on the current model route and folders opened through **Projects**. Recent-chat filters include Today, Last 7 days, Saved on this device and Session only.
+
+Open **Library** to add local file references, organize them into spaces, and search by name or file type. **Shared with you → Add received files** lets you identify files you received elsewhere. Studio indexes new chat, reply and code exports. **Remove** moves the reference to Library Trash. **Restore** brings it back; both actions preserve the original file.
+
+Choose **+ → Use browser** or enter `/browser https://example.com`. The Meshlit browser opens beside chat. On macOS, Studio also lists supported installed browsers. The Mac picker can open a page or operate the selected Safari or Chromium browser's active tab. Chromium browsers additionally support Back and Forward. macOS may ask for Automation access to control another browser.
+
+
 ## Model discovery and device pairing on the preview branch
 
 **Find a model** shows search results by publisher on the left and details for the selected repository on the right. The detail view lists reported architecture, parameter count and task when the repository supplies them. The GGUF variant selector shows the download size. Sort by relevance, likes, downloads or update date. The RAM filter uses an estimate and can be cleared to inspect larger files.
@@ -110,3 +121,5 @@ Use **Like reply** or **Dislike reply** below a completed answer. Click the acti
 Open **Models & providers** or the composer model picker and choose **Import from Hugging Face** to search by name or paste a public repository URL. Select a single-file GGUF variant and review its size before downloading. **Import from LM Studio or Bionic** lists compatible GGUFs in the local LM Studio models directory. Choose **Choose library folder…** for a custom Bionic or LM Studio library. Studio verifies and registers the selected file in place.
 
 The composer model name opens the two-pane model picker directly. Studio picks and public Hugging Face search work without an account. Open the sort menu for ranking and device-fit controls. Model cards show live repository counts, variant sizes, runtime information and a pinned publisher README. **My models** selects a registered local or remote route. **Models & providers → Model Server** shows the running local model, endpoints, logs and Server Settings. A port of 0 lets the OS choose an available local port.
+
+Open **+ → Review swarm…** in General Chat to run three independent reviews and combine their source-linked findings. See the [Review swarm guide](REVIEW_SWARM.md).
