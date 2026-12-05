@@ -120,9 +120,10 @@ class MeshlitAccessibilityService : AccessibilityService() {
                 finally {root.recycle()}
             }
             is AutomationRequest.ClickRequest -> {
-                if(listOfNotNull(request.text,request.contentDescription,request.resourceId).size!=1)
+                if(listOfNotNull(request.text,request.contentDescription,request.resourceId).size + (if(request.index!=null) 1 else 0) != 1)
                     return result(false,"Choose exactly one descriptor")
-                val node=findActive { (request.text!=null && it.text?.toString()==request.text) ||
+                val node=if(request.index!=null) nodeAtIndex(request.index)
+                else findActive { (request.text!=null && it.text?.toString()==request.text) ||
                     (request.contentDescription!=null && it.contentDescription?.toString()==request.contentDescription) ||
                     (request.resourceId!=null && it.viewIdResourceName==request.resourceId) }
                 try {result(clickObservedTarget(node,request.targetPackage),"Node unavailable or not clickable")}
@@ -186,6 +187,33 @@ class MeshlitAccessibilityService : AccessibilityService() {
         return listOf(root)
     }
 
+    /**
+     * Resolve the node behind a numbered element from the last
+     * snapshot the model was shown.
+     *
+     * The numbering is recomputed here with the same rule the
+     * snapshot used, so "tap 7" always means the same node the
+     * model was looking at. If the screen changed since that
+     * snapshot the index no longer identifies anything and the
+     * call is refused — the model must look again rather than
+     * tap an arbitrary element that has since taken that
+     * number.
+     */
+    private fun nodeAtIndex(index: Int): AccessibilityNodeInfo? {
+        if (index < 1) return null
+        val snapshot = snapshotStore.foreground() ?: return null
+        if (snapshot.packageName != foregroundPackage()) return null
+        if (snapshot.isStale(System.currentTimeMillis())) return null
+        val target = snapshot.actionable().firstOrNull { it.index == index }?.node ?: return null
+        return findActive { candidate ->
+            val text = candidate.text?.toString()
+            val description = candidate.contentDescription?.toString()
+            val resource = candidate.viewIdResourceName
+            (text != null && text == target.text) ||
+                (description != null && description == target.contentDescription) ||
+                (resource != null && resource == target.resourceId)
+        }
+    }
     private fun AccessibilityNodeInfo.toAndroidNode(depth:Int=0,budget:IntArray=intArrayOf(512)): AndroidNode {
         budget[0]--
         val bounds = android.graphics.Rect().also { getBoundsInScreen(it) }

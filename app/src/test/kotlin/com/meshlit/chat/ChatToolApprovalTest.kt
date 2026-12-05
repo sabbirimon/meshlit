@@ -29,4 +29,24 @@ class ChatToolApprovalTest {
         assertNull(gate.pending.value);assertFalse(gate.answer(id,true))
         assertFalse(ChatToolApproval(25).review(ChatApprovalMode.ASK,McpToolRequest("test"),McpToolSpec.Origin.BuiltIn))
     }
+    @Test fun aReadNeedsNoReviewButASpendingTapAlwaysDoes() {
+        val read=McpToolRequest("android_control",buildJsonObject{put("action","snapshot")})
+        val spending=McpToolRequest("android_control",buildJsonObject{put("action","click");put("text","Purchase")})
+        assertFalse(needsChatToolApproval(ChatApprovalMode.AUTO_READS,read,McpToolSpec.Origin.BuiltIn))
+        assertTrue(needsChatToolApproval(ChatApprovalMode.AUTO_READS,spending,McpToolSpec.Origin.BuiltIn))
+    }
+    @Test fun autopilotStillAsksBeforeASensitiveAction() {
+        val spending=McpToolRequest("android_control",buildJsonObject{put("action","click");put("description","Delete account")})
+        val typing=McpToolRequest("android_control",buildJsonObject{put("action","type");put("text","my password is secret")})
+        assertTrue(needsChatToolApproval(ChatApprovalMode.SELECTED_TOOLS,spending,McpToolSpec.Origin.BuiltIn))
+        assertTrue(needsChatToolApproval(ChatApprovalMode.SELECTED_TOOLS,typing,McpToolSpec.Origin.BuiltIn))
+    }
+    @Test fun autopilotLetsAnOrdinaryTapThrough() {
+        val ordinary=McpToolRequest("android_control",buildJsonObject{put("action","click");put("text","Add to basket")})
+        assertFalse(needsChatToolApproval(ChatApprovalMode.SELECTED_TOOLS,ordinary,McpToolSpec.Origin.BuiltIn))
+    }
+    @Test fun aSensitiveWordInsideALongerWordIsNotSensitive() {
+        val call=McpToolRequest("android_control",buildJsonObject{put("action","click");put("text","Undeleted items")})
+        assertFalse(needsChatToolApproval(ChatApprovalMode.SELECTED_TOOLS,call,McpToolSpec.Origin.BuiltIn))
+    }
 }
