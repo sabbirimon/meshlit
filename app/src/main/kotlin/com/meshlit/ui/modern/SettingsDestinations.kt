@@ -18,7 +18,7 @@ enum class SettingsGroup(val title:String,val description:String,val destination
     PRIVACY("Privacy & permissions", "Permissions, network rules, identity and data policy", setOf(
         "securityprivacy","guardrails","permissions","firewall","shirudo","identity-recovery","crypto","legal","search")),
     TOOLS("System & developer tools", "Files, diagnostics, optional runtimes and host services", setOf(
-        "files","ide","device","resources","power","monitor","operations","recovery","runtime","commands","packages","securitylab","termux","crawler","cloud","audit","logs","rewards")),
+        "files","ide","device","resources","power","monitor","operations","recovery","runtime","commands","packages","securitylab","strongstools","termux","crawler","cloud","audit","logs","rewards")),
     PREFERENCES("App & help", "Appearance, shortcuts, saved configuration and guidance", setOf(
         "appearance","notifications","menu-layout","configuration","help","about"))
 }
@@ -70,6 +70,7 @@ object SettingsDestinations {
         SettingsDestination("commands","Commands and instructions","Manual runtime/SSH commands and model tasks",keywords="terminal input execute stop instruction"),
         SettingsDestination("packages","Lab packages","Install, list and uninstall packages inside a ready VM",keywords="Kali Parrot Linux apt pip apk dnf pacman local web storage"),
         SettingsDestination("securitylab","Security Lab","Scoped assessments and cyber tool companions",keywords="red team blue team Androguard Quark Frida Objection Drozer Wireshark Metasploit Havoc Magisk forensics"),
+        SettingsDestination("strongstools","Strong Stools","Local-first defensive analysis toolbox with operator scope record",keywords="defensive analysis review evidence threat model config audit incident triage scope approval ARTEX local offline GGUF"),
         SettingsDestination("providers","Online providers","OpenAI, Claude, DeepSeek, Qwen, Gemini and compatible APIs",keywords="online cloud key token price cost Hugging Face"),
         SettingsDestination("power","Power and costs","Battery readings, download policies and electricity estimates",keywords="meter current energy charging expense thermal"),
         SettingsDestination("external","External devices and OTG","USB discovery, permissions and removable storage",keywords="gpu USB hardware peripherals drives NAS keyboard camera"),

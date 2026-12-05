@@ -44,6 +44,27 @@
   ],
   "features": [
     {
+      "id": "strong-stools-analysis",
+      "title": "Strong Stools local-first defensive analysis toolbox with operator scope record",
+      "status": "implemented",
+      "sources": [
+        "shared-workspace/src/commonMain/kotlin/com/meshlit/workspace/StrongStools.kt",
+        "app/src/main/kotlin/com/meshlit/ui/modern/StrongStoolsScreen.kt",
+        "app/src/main/kotlin/com/meshlit/cyber/StrongStoolsMcpTools.kt",
+        "app/src/main/kotlin/com/meshlit/cyber/StrongStoolScopeStore.kt",
+        "app/src/main/kotlin/com/meshlit/artex/ArtexCompanion.kt",
+        "desktopApp/src/main/kotlin/com/meshlit/desktop/StrongStoolsPanel.kt",
+        "docs/STRONG_STOOLS_GUIDE.md"
+      ],
+      "authority": [
+        "HUMAN"
+      ],
+      "remaining": [
+        "The ARTEX companion reaches an operator-run AGPL-3.0 instance over its documented API; Meshlit vendors none of it",
+        "Active testing is out of scope for this toolbox and belongs in the operator's own authorised environment"
+      ]
+    },
+    {
       "id": "moltbook-feed",
       "title": "Public Moltbook posts for readers and authorized agents",
       "status": "implemented",

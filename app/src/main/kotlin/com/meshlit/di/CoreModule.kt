@@ -576,6 +576,8 @@ val coreModule = module {
     single { com.meshlit.training.TrainingHost(androidContext(),get()) }
     single { com.meshlit.security.LabPackages(androidContext(),get()) }
     single { com.meshlit.security.SecurityLab(androidContext(),get()) }
+    single { com.meshlit.cyber.StrongStoolScopeStore(androidContext()) }
+    single { com.meshlit.artex.ArtexSessionStore(androidContext()) }
     single { com.meshlit.gateway.GatewayHost(androidContext(),get(),get(),get(),{get()},{get()},{get()}) }
     single { com.meshlit.recovery.ReplicaHost(androidContext(), get()) }
     single { com.meshlit.operations.OperationsControl.get(androidContext()) }
@@ -632,6 +634,10 @@ val coreModule = module {
             registerAll(com.meshlit.ssh.SshMcpTools(get()).specs())
             registerAll(com.meshlit.core.mcp.builtin.CrawlMcpTools(
                 settings = crawler::load,
+            ).specs())
+            registerAll(com.meshlit.cyber.StrongStoolsMcpTools(
+                gate = com.meshlit.operations.OperationsControl.get(androidContext()).gate,
+                scopes = get<com.meshlit.cyber.StrongStoolScopeStore>(),
             ).specs())
         }
     }
