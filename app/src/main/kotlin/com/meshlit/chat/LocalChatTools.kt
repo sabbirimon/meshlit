@@ -51,6 +51,7 @@ class LocalChatTools(private val inference:InferenceCoordinator,private val gate
             if(options.webTools) addAll(listOf("crawl_url","web_search","search_access"))
             if(options.localSearchTools) add("app_search")
             if(options.phoneTools) addAll(listOf("android_control_status","android_control","android_package_status","android_package_request"))
+            if(options.strongstools) addAll(listOf("strong_stools_list","strong_stool_prepare","strong_stool_scope_record"))
         }
         val selectedRegistry=registry()
         val tools=selectedRegistry.list().filter{it.name in names && it.origin==McpToolSpec.Origin.BuiltIn}

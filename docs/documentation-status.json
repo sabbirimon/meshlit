@@ -350,6 +350,10 @@
       "sha256": "006d4e7f83138aae80ea3f2ff22d2326f60ca17049d9c4a3006ed7522df56a0c"
     },
     {
+      "path": "docs/STRONG_STOOLS_GUIDE.md",
+      "sha256": "6df124178d81507592b5155a98d41cf88cef94094404511e600fc8bc417092ff"
+    },
+    {
       "path": "docs/STUDIO_ANDROID_SETTINGS_PARITY_2026-11-06.md",
       "sha256": "505dfe7653456dfce3e6a99791e2b23fa3818cde424f12b68fe029e504c6b06c"
     },

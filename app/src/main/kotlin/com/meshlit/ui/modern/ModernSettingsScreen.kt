@@ -133,6 +133,7 @@ import kotlinx.coroutines.*
     if(destination=="deepseek-harness"){com.meshlit.harness.HarnessScreen(back);return}
     if(destination=="ide"){com.meshlit.ide.CodeWorkspaceScreen(back);return}
     if(destination=="hyperl"){HyperLScreen(back);return}
+    if(destination=="strongstools"){StrongStoolsScreen(back);return}
     if(destination=="resources"){ResourcesScreen(back);return}
     if(destination=="permissions"){com.meshlit.permissions.PermissionSetupScreen(back);return}
     if(destination=="openclaw"){OpenClawScreen(back);return}
@@ -372,5 +373,6 @@ internal fun settingsIcon(id:String)=when(id){
     "logs","monitor","audit"->Icons.Outlined.Insights
     "permissions"->Icons.Outlined.Security
     "ide","hyperl","termux","runtime","hooks"->Icons.Outlined.Code
+    "strongstools"->Icons.Outlined.Security
     else->Icons.Outlined.Settings
 }
