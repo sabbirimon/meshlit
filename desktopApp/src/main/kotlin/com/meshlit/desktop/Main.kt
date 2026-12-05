@@ -674,6 +674,44 @@ fun main(args: Array<String>) {
                         "discover" -> HuggingFacePanel()
                         "rag" -> KnowledgePanel(knowledge)
                         "securitylab" -> SecuritySkillsPanel()
+                        "strongstools" -> {
+                            // The host tier is only offered when a host is actually
+                            // configured and the session is allowed to reach it.
+                            val strongHost = runCatching { HostEndpoint.parse(endpoint, hostProtocol) }.getOrNull()
+                            val strongHostToken = strongHost?.let { host ->
+                                runCatching { activeCredential?.let { lease -> credentials.resolve(lease, host) } ?: token }.getOrNull()
+                            } ?: ""
+                            val strongHostModel = if (network && connected && !localMode) model else ""
+                            StrongStoolsPanel(
+                                localSession = localSession,
+                                localModel = if (localMode && localSession != null) model else "",
+                                hostEndpoint = strongHost.takeIf { strongHostToken.isNotBlank() && strongHostModel.isNotBlank() },
+                                hostToken = strongHostToken,
+                                hostModel = strongHostModel,
+                                hostLabel = endpoint.ifBlank { "selected host" },
+                                hostAllowed = hostAllowed(),
+                                onRequestHostAccess = { section = "providers" },
+                            )
+                        }
+                        "artex-findings" -> {
+                            // The same host wiring as Strong Stools: the review runs
+                            // on the model the operator already configured.
+                            val artexHost = runCatching { HostEndpoint.parse(endpoint, hostProtocol) }.getOrNull()
+                            val artexHostToken = artexHost?.let { host ->
+                                runCatching { activeCredential?.let { lease -> credentials.resolve(lease, host) } ?: token }.getOrNull()
+                            } ?: ""
+                            val artexHostModel = if (network && connected && !localMode) model else ""
+                            ArtexFindingsPanel(
+                                localSession = localSession,
+                                localModel = if (localMode && localSession != null) model else "",
+                                hostEndpoint = artexHost.takeIf { artexHostToken.isNotBlank() && artexHostModel.isNotBlank() },
+                                hostToken = artexHostToken,
+                                hostModel = artexHostModel,
+                                hostLabel = endpoint.ifBlank { "selected host" },
+                                hostAllowed = hostAllowed(),
+                                onRequestHostAccess = { section = "providers" },
+                            )
+                        }
                         "behavior", "guardrails" -> {
                             Text("Local model instructions · session only")
                             ResponsePolicy.entries.forEach { policy ->

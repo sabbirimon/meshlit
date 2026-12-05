@@ -232,8 +232,16 @@
       "area": "Security management and tools",
       "requested": "Hashes/HMAC/AES-GCM, trusted SSH, TLS inspection, scoped network checks, security assessments, secret redaction, vulnerability inventory",
       "status": "Partial source",
-      "boundary": "Built-in local cryptography and SSH/TLS checks; larger diagnostic/security lab and agent access pending.",
+      "boundary": "Built-in local cryptography and SSH/TLS checks; larger diagnostic/security lab and agent access pending. Strong Stools adds a 21-tool defensive analysis catalogue that reasons over material the operator supplies and never probes a target.",
       "source": "desktopApp/src/main/kotlin/com/meshlit/desktop/DesktopTools.kt"
+    },
+    {
+      "id": "strongstools",
+      "area": "Security management and tools",
+      "requested": "A local-first defensive analysis toolbox with no account, no login and no setup, that reviews the material the operator supplies",
+      "status": "Partial source",
+      "boundary": "Twenty-one analysis tools covering evidence, configuration, dependency, log, report, threat-model, authorisation, cryptography, secret-exposure, TLS, identity, data-protection, network, supply-chain, incident-triage, secure-code, container, privacy, patch and backup review. Each analyses supplied material and reports only what that evidence supports; none scans, probes or attacks a target. Three tools that reason about a named target require a recorded operator scope, which is the operator's own statement and is never verified. The model runs on the operator's own local GGUF, a LAN server, a self-hosted gateway or a paid provider, and each tier says where the material goes. The ARTEX companion reaches an operator-run AGPL-3.0 instance over its documented API and vendors none of it. See docs/STRONG_STOOLS_GUIDE.md.",
+      "source": "desktopApp/src/main/kotlin/com/meshlit/desktop/StrongStoolsPanel.kt"
     },
     {
       "id": "firewall",
@@ -330,6 +338,14 @@
       "status": "Experimental release verified; clean-target acceptance pending",
       "boundary": "Intel Studio DMG/PKG payloads are verified; source/review pushed and all eight public release digests match; see RELEASE_EVIDENCE.md. About 5 GiB duplicate scratch reclaimed. User models and historical evidence must not be deleted as build junk.",
       "source": "docs/DESKTOP_BUILD_LOG.md"
+    },
+    {
+      "id": "artex-findings",
+      "area": "Security management and tools",
+      "requested": "Read the findings an operator-run ARTEX instance recorded and pass the selected ones to the model the operator chose",
+      "status": "Partial source",
+      "boundary": "A dedicated Studio view signs in to the operator's own ARTEX over its documented API, loads tasks, reads the individual findings of the selected task and lets the operator tick which ones to review. The review prompt carries the finding's own summary, evidence, verification note and report, asks what the evidence supports and what the owner should do next, and forbids exploit code or any claim of having tested anything. The panel discloses where the findings go for each tier before sending. The session token is held in memory only and the ARTEX admin password is never stored. Meshlit reads recorded findings; it never re-runs a test and vendors none of ARTEX.",
+      "source": "desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexFindingsPanel.kt"
     }
   ]
 }

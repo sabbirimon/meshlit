@@ -38,12 +38,24 @@ sealed class AutomationRequest {
         override val targetPackage: String,
     ) : AutomationRequest()
 
-    /** Tap a node by one of three descriptors. */
+    /**
+     * Tap a node by one of four descriptors.
+     *
+     * [index] addresses the node by the position it was given
+     * in the snapshot's numbered list of actionable elements.
+     * It is the cheapest way for a model to act: it copies a
+     * small integer instead of reproducing an exact label, so
+     * a small local model can drive the phone reliably.
+     * The index is only meaningful against the snapshot that
+     * produced it; a stale index is refused rather than
+     * guessed.
+     */
     data class ClickRequest(
         override val targetPackage: String,
         val text: String? = null,
         val contentDescription: String? = null,
         val resourceId: String? = null,
+        val index: Int? = null,
     ) : AutomationRequest()
 
     /** Inject text into the currently focused EditText. */

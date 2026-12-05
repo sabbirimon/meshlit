@@ -14,7 +14,7 @@ a='{http://schemas.android.com/apk/res/android}';m=E.parse(manifest).getroot()
 services={x.get(a+'name') for x in m.findall('application/service')}
 allowed_services={'com.meshlit.models.ModelDownloadService','com.meshlit.chat.ChatInferenceService','androidx.room.MultiInstanceInvalidationService'}
 permissions={x.get(a+'name') for x in m.findall('uses-permission')}
-forbidden={'android.permission.SEND_SMS','android.permission.REQUEST_INSTALL_PACKAGES','android.permission.REQUEST_DELETE_PACKAGES','android.permission.MANAGE_EXTERNAL_STORAGE','com.termux.permission.RUN_COMMAND'}
+forbidden={'android.permission.SEND_SMS','android.permission.READ_SMS','android.permission.REQUEST_INSTALL_PACKAGES','android.permission.REQUEST_DELETE_PACKAGES','android.permission.MANAGE_EXTERNAL_STORAGE','com.termux.permission.RUN_COMMAND'}
 sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
 aapt = Path(sdk) / "build-tools/37.0.0" / ("aapt.exe" if os.name == "nt" else "aapt") if sdk else shutil.which("aapt")
 if not aapt:

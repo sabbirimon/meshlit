@@ -568,6 +568,7 @@ val coreModule = module {
     single { com.meshlit.openclaw.OpenClawHost(androidContext(),get()) }
     single { com.meshlit.openclaw.OpenClawNode(androidContext(),get(),get(),get()) }
     single { com.meshlit.openclaw.AndroidControl(androidContext(),get()) }
+    single { com.meshlit.openclaw.SmsInbox(androidContext()) }
     single { com.meshlit.openclaw.PhoneAdministration(androidContext(),get(),get(),com.meshlit.operations.OperationsControl.get(androidContext()).gate) }
     single { com.meshlit.pipeline.PipelineHost(androidContext(), get(), get()) }
     single { com.meshlit.resources.ResourceSnapshotReader(androidContext(), get(), get(), get()) }
@@ -576,6 +577,8 @@ val coreModule = module {
     single { com.meshlit.training.TrainingHost(androidContext(),get()) }
     single { com.meshlit.security.LabPackages(androidContext(),get()) }
     single { com.meshlit.security.SecurityLab(androidContext(),get()) }
+    single { com.meshlit.cyber.StrongStoolScopeStore(androidContext()) }
+    single { com.meshlit.artex.ArtexSessionStore(androidContext()) }
     single { com.meshlit.gateway.GatewayHost(androidContext(),get(),get(),get(),{get()},{get()},{get()}) }
     single { com.meshlit.recovery.ReplicaHost(androidContext(), get()) }
     single { com.meshlit.operations.OperationsControl.get(androidContext()) }
@@ -626,12 +629,17 @@ val coreModule = module {
             registerAll(com.meshlit.routing.RouterTools(get(),get()).specs())
             registerAll(com.meshlit.colibri.ColibriTools({ get<com.meshlit.chat.ChatController>() },get()).specs())
             registerAll(get<com.meshlit.openclaw.AndroidControl>().specs())
+            registerAll(get<com.meshlit.openclaw.SmsInbox>().specs())
             registerAll(get<com.meshlit.openclaw.PhoneAdministration>().specs())
             registerAll(com.meshlit.pipeline.PipelineMcpTools(get(),get()).specs())
             registerAll(com.meshlit.sandbox.RuntimeMcpTools(get()).specs())
             registerAll(com.meshlit.ssh.SshMcpTools(get()).specs())
             registerAll(com.meshlit.core.mcp.builtin.CrawlMcpTools(
                 settings = crawler::load,
+            ).specs())
+            registerAll(com.meshlit.cyber.StrongStoolsMcpTools(
+                gate = com.meshlit.operations.OperationsControl.get(androidContext()).gate,
+                scopes = get<com.meshlit.cyber.StrongStoolScopeStore>(),
             ).specs())
         }
     }

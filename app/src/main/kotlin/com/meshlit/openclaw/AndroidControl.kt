@@ -33,13 +33,15 @@ class AndroidControl(private val context:Context,private val settings:SettingsRe
             McpToolResult.Json(buildJsonObject{put("enabled",enabled());put("service_bound",MeshlitAccessibilityService.instance!=null)
                 put("all_apps",allApps());put("packages",buildJsonArray{packages().sorted().forEach{add(it)}})})
         },
-        McpToolSpec("android_control","Perform a delegated Android accessibility action: snapshot, click, type, open, back, home. For open, supply an exact app label or package in package. Scope is checked against the real foreground app. Passwords and high-risk system apps are refused.",
+        McpToolSpec("android_control","Perform a delegated Android accessibility action: snapshot, click, type, open, back, home. For open, supply an exact app label or package in package. A snapshot lists the screen's elements with a number, a label and its bounds; to click, pass that number as index. Scope is checked against the real foreground app. Passwords and high-risk system apps are refused.",
             objectSchema(mapOf("action" to stringProp(enumValues=listOf("snapshot","click","type","open","back","home")),
-                "package" to stringProp(),"text" to stringProp(),"resource_id" to stringProp(),"description" to stringProp()),listOf("action"))) {arguments ->
+                "package" to stringProp(),"text" to stringProp(),"resource_id" to stringProp(),"description" to stringProp(),
+                "index" to integerProp(description="The element number from the last snapshot. Prefer this over copying a label.")),listOf("action"))) {arguments ->
             if(!enabled() || !settings.androidAutomationEnabledFlow.first()) return@McpToolSpec denied("Enable Android automation and autonomous delegation first")
             val service=MeshlitAccessibilityService.instance ?: return@McpToolSpec denied("Enable Meshlit in Android accessibility settings")
             val args=arguments as? JsonObject ?: return@McpToolSpec denied("Arguments required")
             fun value(key:String)=args[key]?.jsonPrimitive?.contentOrNull
+            val index=args["index"]?.jsonPrimitive?.intOrNull
             val action=value("action")
             val target=if(action=="open") {
                 val name=value("package")?.trim().orEmpty()
@@ -56,7 +58,7 @@ class AndroidControl(private val context:Context,private val settings:SettingsRe
             if(!allApps() && target !in packages()) return@McpToolSpec denied("Target is outside saved delegation")
             val request=when(action){
                 "snapshot" -> AutomationRequest.Snapshot(target)
-                "click" -> AutomationRequest.ClickRequest(target,value("text"),value("description"),value("resource_id"))
+                "click" -> AutomationRequest.ClickRequest(target,value("text"),value("description"),value("resource_id"),index)
                 "type" -> AutomationRequest.TypeRequest(target,value("text")?.takeIf{it.length<=8192} ?: return@McpToolSpec denied("Text is missing or too long"))
                 "open" -> AutomationRequest.OpenApp(target,target)
                 "back" -> AutomationRequest.BackRequest(target)
@@ -72,6 +74,23 @@ class AndroidControl(private val context:Context,private val settings:SettingsRe
                 if(action=="open")put("package",target)
                 if(response is AutomationResponse.SnapshotResponse){
                     put("package",response.snapshot.packageName)
+                    // The numbered list is what the model acts on. Every entry carries
+                    // the number to click, a label it can read, and the screen bounds so
+                    // a tap can be grounded even when the label is missing.
+                    put("elements",buildJsonArray{response.snapshot.actionable().forEach{entry ->
+                        val node=entry.node
+                        add(buildJsonObject{
+                            put("index",entry.index)
+                            node.text?.let{put("text",it)}
+                            node.contentDescription?.let{put("description",it)}
+                            node.resourceId?.let{put("resource_id",it)}
+                            put("clickable",node.isClickable);put("editable",node.isEditable)
+                            put("bounds",buildJsonObject{
+                                put("left",node.bounds.left);put("top",node.bounds.top)
+                                put("right",node.bounds.right);put("bottom",node.bounds.bottom)
+                            })
+                        })
+                    }})
                     put("nodes",buildJsonArray{response.snapshot.flatten().take(512).forEach{node ->add(buildJsonObject{
                         node.text?.let{put("text",it)};node.contentDescription?.let{put("description",it)};node.resourceId?.let{put("resource_id",it)}
                         put("clickable",node.isClickable);put("editable",node.isEditable);put("password",node.isPassword)

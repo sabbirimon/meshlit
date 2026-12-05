@@ -50,7 +50,8 @@ class LocalChatTools(private val inference:InferenceCoordinator,private val gate
             if(options.memoryTools) add("personal_memory")
             if(options.webTools) addAll(listOf("crawl_url","web_search","search_access"))
             if(options.localSearchTools) add("app_search")
-            if(options.phoneTools) addAll(listOf("android_control_status","android_control","android_package_status","android_package_request"))
+            if(options.phoneTools) addAll(listOf("android_control_status","android_control","android_package_status","android_package_request","sms_read"))
+            if(options.strongstools) addAll(listOf("strong_stools_list","strong_stool_prepare","strong_stool_scope_record"))
         }
         val selectedRegistry=registry()
         val tools=selectedRegistry.list().filter{it.name in names && it.origin==McpToolSpec.Origin.BuiltIn}
@@ -93,7 +94,13 @@ class LocalChatTools(private val inference:InferenceCoordinator,private val gate
                 it.open(task.name)
             }
         }
-        val plannerPrompt=appTask?.let{"The selected Android app is already open. Start with android_control snapshot. Use only snapshot, click and type. Inspect the result after each action. User task: ${it.instruction}"} ?: prompt
+        val plannerPrompt=appTask?.let{
+            "The selected Android app is already open. Start with android_control snapshot. Use only snapshot, click and type. "+
+            "Inspect the result after each action. "+
+            "A snapshot lists the screen's elements with a number. To click, pass that number as the click's index — "+
+            "do not copy the element's text, and do not guess a number you have not seen. "+
+            "User task: ${it.instruction}"
+        } ?: prompt
         val plannerTools=if(appTask==null) tools else listOf(selectedTools.getValue("android_control"))
         LocalToolLoop(complete={planningPrompt->
             gate.run(ManagedFeature.INFERENCE,true) {

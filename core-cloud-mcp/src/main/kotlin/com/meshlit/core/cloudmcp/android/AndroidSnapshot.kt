@@ -67,6 +67,40 @@ data class AndroidSnapshot(
     }
 
     /**
+     * The actionable elements of this snapshot, in a stable
+     * order, each paired with the 1-based number the model
+     * uses to refer to it.
+     *
+     * A node is actionable when it can be clicked, edited, or
+     * carries a label worth reading. The list is deliberately
+     * short and deterministic: the same screen always yields
+     * the same numbering, so a model can say "tap 7" and mean
+     * one specific thing.
+     */
+    fun actionable(): List<IndexedNode> = buildList {
+        var next = 1
+        fun visit(n: AndroidNode) {
+            if (isActionable(n)) add(IndexedNode(next++, n))
+            n.children.forEach(::visit)
+        }
+        nodes.forEach(::visit)
+    }
+
+    /**
+     * The node behind [index] in [actionable], or null when
+     * the index is out of range or names no actionable node.
+     */
+    fun actionableAt(index: Int): AndroidNode? =
+        actionable().firstOrNull { it.index == index }?.node
+
+    private fun isActionable(n: AndroidNode): Boolean {
+        if (n.isPassword) return false
+        if (n.isClickable || n.isEditable) return true
+        val labelled = !n.text.isNullOrBlank() || !n.contentDescription.isNullOrBlank()
+        return labelled && n.children.isEmpty()
+    }
+
+    /**
      * Find the first node matching [predicate]. Walks the tree
      * depth-first.
      */
@@ -90,3 +124,9 @@ data class AndroidSnapshot(
     fun isStale(nowMs: Long, maxAgeMs: Long = 3_000L): Boolean =
         (nowMs - capturedAtMs) > maxAgeMs
 }
+
+/**
+ * One actionable element and the number the model refers to
+ * it by.
+ */
+data class IndexedNode(val index: Int, val node: AndroidNode)

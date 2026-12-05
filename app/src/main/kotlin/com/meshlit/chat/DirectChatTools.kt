@@ -20,6 +20,9 @@ internal fun directChatToolIntent(message:String,options:ChatOptions,available:S
     if(options.phoneTools && Regex("^(check|show|read|get|what is|what's|is)\\b").containsMatchIn(lower) &&
         Regex("\\b(phone control|accessibility|phone agent status)\\b").containsMatchIn(lower) &&
         !Regex("\\b(enable|disable|turn|open|click|tap|type|install|delete|send)\\b").containsMatchIn(lower))return intent("android_control_status")
+    if(options.phoneTools && Regex("\\b(sms|text message|messages|inbox)\\b").containsMatchIn(lower) &&
+        Regex("^(check|show|read|get|list|what is|what's|any)\\b").containsMatchIn(lower) &&
+        !Regex("\\b(send|reply|write|delete|forward)\\b").containsMatchIn(lower))return intent("sms_read")
     if(options.teamTools) {
         if(Regex("^(check|show|list) (the )?(agent )?teams?( status| progress| results)?[?.!]*$").matches(lower))return intent("agent_team_status")
         val task=Regex("^(?:(?:start|run)(?: the| an?| my)? (?:agent )?team(?: to| for|:)?|ask (?:the )?agents to)\\s+(.+)$",RegexOption.IGNORE_CASE)
@@ -102,11 +105,24 @@ internal suspend fun executeDirectChatTool(intent:DirectChatToolIntent,invoke:su
             val runs=checkNotNull(root["runs"] as? JsonArray){"Team status was not returned"}.mapNotNull{it as? JsonObject}
             LocalToolAnswer(if(runs.isEmpty())"No agent-initiated team runs are recorded." else runs.takeLast(3).asReversed().joinToString("\n"){"${literal(string(it,"id").take(8))}: ${literal(string(it,"phase"))}"},1,emptyList())
         }
+        "sms_read" -> {
+            val rows=checkNotNull(root["messages"] as? JsonArray){"Messages were not returned"}.mapNotNull{it as? JsonObject}
+            if(rows.isEmpty())return LocalToolAnswer("No messages were found in the inbox.",1,emptyList())
+            val text=buildString {
+                append("${rows.size} message(s) in the inbox:\n\n")
+                rows.take(10).forEach{row->
+                    append(string(row,"from").ifBlank{"unknown sender"}).append(" · ").append(string(row,"date")).append('\n')
+                    append(literal(string(row,"body")).take(400)).append("\n\n")
+                }
+                if(rows.size>10)append("Showing 10 of ${rows.size} messages.\n")
+            }.trim()
+            LocalToolAnswer(text,1,emptyList())
+        }
         else -> error("Unsupported direct chat request")
     }
 }
 
 /** Only clear phone-operation requests require an actual tool attempt. */
 internal fun requiresPhoneToolCall(message:String):Boolean = Regex(
-    "^(?:(?:open|launch) (?:the )?.*(?:app|browser)\\b|(?:click|tap)\\b|go (?:back|home)\\b|type .+ (?:into|in) (?:the )?(?:field|input|search)\\b)",RegexOption.IGNORE_CASE
+    "^(?:(?:open|launch) (?:the )?.*(?:app|browser)\\b|(?:click|tap)\\b|go (?:back|home)\\b|type .+ (?:into|in) (?:the )?(?:field|input|search)\\b|.*\\b(?:sms|text message|messages|inbox)\\b.*)",RegexOption.IGNORE_CASE
 ).containsMatchIn(message.trim())

@@ -91,6 +91,10 @@
          capabilities AND grant the runtime permission). -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Reading the inbox. Separate from SEND_SMS because reading is a
+         read of data already on the device; the user still grants it
+         explicitly in App permissions. -->
+    <uses-permission android:name="android.permission.READ_SMS" />
 
     <!-- Battery-optimization whitelist. Required so the
          ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS intent (fired by the
