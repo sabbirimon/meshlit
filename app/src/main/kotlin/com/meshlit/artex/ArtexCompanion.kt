@@ -1,5 +1,7 @@
 package com.meshlit.artex
 
+import com.meshlit.workspace.ArtexFindingParser
+import com.meshlit.workspace.ArtexFindingSet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
@@ -116,6 +118,48 @@ class ArtexCompanion(
             } },
             activeTaskId = root["active"]?.jsonPrimitive?.contentOrNull.orEmpty(),
         )
+    }
+
+    /**
+     * The individual findings of one task.
+     *
+     * ARTEX serves these from `GET /api/exploration/findings?task={id}`, which
+     * answers with a bare array of findings for that task. The per-task branch
+     * reads the task's own exploration nodes, so a finding keeps the evidence
+     * ARTEX captured against it.
+     *
+     * The severity counts on a task object are a summary only; the findings
+     * themselves are what a reviewer needs, so they are fetched separately.
+     */
+    suspend fun findings(taskId: String): ArtexFindingSet = withContext(Dispatchers.IO) {
+        val query = if (taskId.isBlank()) "" else "?task=${encode(taskId)}"
+        val body = request("/api/exploration/findings$query", "GET")
+        ArtexFindingParser.parse(body, source = if (taskId.isBlank()) "ARTEX" else "ARTEX task $taskId")
+    }
+
+    /**
+     * The findings of one task, filtered and sorted by ARTEX itself.
+     *
+     * The filter names are ARTEX's own query parameters: `severity`, `status`,
+     * `report_state`, `verification_status`, `vulnclass`, `q` and `sort`.
+     */
+    suspend fun findings(
+        taskId: String,
+        severity: String = "",
+        status: String = "",
+        verificationStatus: String = "",
+        query: String = "",
+    ): ArtexFindingSet = withContext(Dispatchers.IO) {
+        val params = buildList {
+            if (taskId.isNotBlank()) add("task=${encode(taskId)}")
+            if (severity.isNotBlank()) add("severity=${encode(severity)}")
+            if (status.isNotBlank()) add("status=${encode(status)}")
+            if (verificationStatus.isNotBlank()) add("verification_status=${encode(verificationStatus)}")
+            if (query.isNotBlank()) add("q=${encode(query)}")
+        }
+        val suffix = if (params.isEmpty()) "" else "?" + params.joinToString("&")
+        val body = request("/api/exploration/findings$suffix", "GET")
+        ArtexFindingParser.parse(body, source = if (taskId.isBlank()) "ARTEX" else "ARTEX task $taskId")
     }
 
     /**

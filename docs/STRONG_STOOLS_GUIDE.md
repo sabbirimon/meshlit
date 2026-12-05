@@ -303,17 +303,69 @@ ARTEX instance; Meshlit reaches it over its documented HTTP API. The sign-in
 password is exchanged for a session token that is held **in memory only** — only
 the base address is written to disk.
 
-**Scope note:** the ARTEX companion is currently available in the Android app.
-The desktop Strong Stools panel runs the analysis catalogue but does not yet
-carry the ARTEX controls.
-
 **Licence:** ARTEX is AGPL-3.0 and runs as a separate service. Meshlit
 implements ARTEX's API independently and vendors none of its source, dashboard
 or assets.
 
 ---
 
-## 9. If something doesn't work
+## 9. Reading ARTEX findings into a model review
+
+A task summary only gives severity **counts**. To review the actual findings —
+the ones with their evidence — you need the findings themselves. Meshlit reads
+them over the same API and never re-runs the test.
+
+### Procedure E — Review ARTEX findings with the model you choose
+
+**On Android** — *Settings → Strong Stools → ARTEX findings*:
+
+1. Sign in to ARTEX (above), then press **Refresh tasks**.
+2. Press **Read findings**. Meshlit asks ARTEX for the individual findings of
+   the selected task and shows each one with its severity, class, status,
+   verification state and assets.
+3. Tick the findings you want reviewed. **Select all** and **Clear selection**
+   are there when the list is long.
+4. Press **Review N finding(s) with the local model**. The findings and the
+   evidence ARTEX captured go to the model loaded on this device.
+
+**On desktop** — *Studio → Security & access → ARTEX findings*:
+
+1. Enter the ARTEX base address and admin password, press **Sign in**.
+2. Press **Load tasks** and pick the task.
+3. Press **Read findings**, then tick the findings you want.
+4. Choose a tier under **Review with**, then press **Review N finding(s)**.
+
+The panel tells you, for the tier you picked, exactly where the findings are
+going before you send them.
+
+### What you can also do with a findings file
+
+If you exported findings from ARTEX (or received a JSON export), you can import
+the file instead of connecting to ARTEX. The importer accepts the shapes ARTEX
+itself writes: a bare array of findings, a paginated envelope, or a single
+finding object. Anything it cannot read is **reported as unreadable** rather
+than dropped silently — a count you can see, not a silent loss.
+
+### What to do and what not to do
+
+| Do | Don't |
+| --- | --- |
+| Review findings with the local tier when the evidence is sensitive | Don't paste findings into a paid provider without deciding that first — the tier panel says where they go |
+| Judge a finding by its evidence, not its severity label | Don't let a review become a request for exploit code; Meshlit asks the model not to produce any |
+| Treat "unreadable: N" as a reason to fix the export | Don't assume a finding you cannot see is a finding that does not exist |
+| Re-run the test in ARTEX when you want a fresh result | Don't expect Meshlit to re-test anything — it only reads what ARTEX recorded |
+
+### The review prompt
+
+The material handed to the model is the finding's own summary, evidence,
+verification note and report. The fixed system instruction asks the model to
+report what the evidence supports, what it does not establish, and what the
+owner should do next — and explicitly not to produce exploit code or to claim
+it tested anything. The model reviews a record; it does not become a tester.
+
+---
+
+## 10. If something doesn't work
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
@@ -324,6 +376,9 @@ or assets.
 | "The file could not be read as UTF-8 text within 4 MiB" | Wrong file type or too large | Convert to UTF-8 text under 4 MiB |
 | "The analysis timed out" | Model still loading, or material too large | Wait for the model to finish loading, or trim the material |
 | "ARTEX is not connected" | No signed-in ARTEX session | Sign in from the Strong Stools screen |
+| "ARTEX reports no findings for this task" | The task has no findings yet, or the wrong task is selected | Pick another task, or wait for ARTEX to finish |
+| "N entry(s) could not be read" | The export contains entries Meshlit could not parse | Export again from ARTEX, or check the file by hand |
+| "Read findings" is disabled | Not signed in to ARTEX | Sign in first; an import from a file works without a connection |
 | "This local model did not return a valid tool plan" | Model not trained for tool use | Use the dedicated Strong Stools screen instead of chat |
 
 The last one matters: **not every small local model can drive the chat tool
@@ -333,7 +388,7 @@ instructions.
 
 ---
 
-## 10. Where it lives
+## 11. Where it lives
 
 | Piece | Location |
 | --- | --- |
@@ -343,7 +398,13 @@ instructions.
 | MCP tools for the local model | `app/src/main/kotlin/com/meshlit/cyber/StrongStoolsMcpTools.kt` |
 | ARTEX HTTP client | `app/src/main/kotlin/com/meshlit/artex/ArtexCompanion.kt` |
 | ARTEX session store | `app/src/main/kotlin/com/meshlit/artex/ArtexSessionStore.kt` |
+| ARTEX findings model | `shared-workspace/src/commonMain/kotlin/com/meshlit/workspace/ArtexFindings.kt` |
+| ARTEX findings parser | `shared-workspace/src/commonMain/kotlin/com/meshlit/workspace/ArtexFindingParser.kt` |
+| ARTEX findings importer (Android) | `app/src/main/kotlin/com/meshlit/artex/ArtexFindingImporter.kt` |
 | Desktop panel | `desktopApp/src/main/kotlin/com/meshlit/desktop/StrongStoolsPanel.kt` |
+| Desktop ARTEX client | `desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexDesktopClient.kt` |
+| Desktop ARTEX session | `desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexDesktopSession.kt` |
+| Desktop ARTEX findings view | `desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexFindingsPanel.kt` |
 | Capability descriptions reviewed from | `https://github.com/SnailSploit/Claude-Red/tree/a8de813edc9f66f60d44cfe42d47750e89d9930b` |
 
 ---

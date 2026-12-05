@@ -48,6 +48,7 @@ object DesktopDestinations {
         DesktopDestination("packages", "Lab packages", "Install, list and uninstall packages inside a ready VM", false),
         DesktopDestination("securitylab", "Security Lab", "Defensive skill references; execution companions remain unavailable", true),
         DesktopDestination("strongstools", "Strong Stools", "Local-first defensive analysis toolbox; analyses material you supply and never probes a target", true),
+        DesktopDestination("artex-findings", "ARTEX findings", "Read findings from your own ARTEX instance and review them with the model you choose", true),
         DesktopDestination("providers", "Online models & gateways", "OpenRouter, Hugging Face, OmniRoute, FreeLLMAPI and compatible services", true),
         DesktopDestination("power", "Power and costs", "Local battery readings when OS reports them; cost accounting pending", true),
         DesktopDestination("external", "External devices and OTG", "USB discovery, permissions and removable storage", false),

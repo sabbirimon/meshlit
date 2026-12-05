@@ -54,7 +54,7 @@ internal fun desktopGroup(id: String) = when (id) {
     "usage", "discover", "models", "providers", "tokens", "guardrails", "dolphin", "behavior", "router", "training", "media", "colibri", "acceleration", "personalization", "engine" -> "Models & inference"
     "vpn", "nodes", "device-dashboard", "radar", "meshchat", "device", "health", "memory", "monitor", "power", "external", "network", "p2p", "peers", "remotecommands", "sharding" -> "Devices & clusters"
     "agents", "hooks", "gateway", "runners", "gibberlink", "openclaw", "automation" -> "Agents & integrations"
-    "ssh", "crypto", "securityprivacy", "securitylab", "strongstools", "firewall", "packets", "permissions", "audit" -> "Security & access"
+    "ssh", "crypto", "securityprivacy", "securitylab", "strongstools", "artex-findings", "firewall", "packets", "permissions", "audit" -> "Security & access"
     "terminal", "commands", "containers", "kubernetes", "hyperl", "runtime", "packages", "operations", "recovery", "logs", "termux" -> "Runtime & operations"
     "files", "ide", "tasks", "configuration", "search", "cloud", "crawler" -> "Workspace & services"
     else -> "Preferences & help"

@@ -338,6 +338,14 @@
       "status": "Experimental release verified; clean-target acceptance pending",
       "boundary": "Intel Studio DMG/PKG payloads are verified; source/review pushed and all eight public release digests match; see RELEASE_EVIDENCE.md. About 5 GiB duplicate scratch reclaimed. User models and historical evidence must not be deleted as build junk.",
       "source": "docs/DESKTOP_BUILD_LOG.md"
+    },
+    {
+      "id": "artex-findings",
+      "area": "Security management and tools",
+      "requested": "Read the findings an operator-run ARTEX instance recorded and pass the selected ones to the model the operator chose",
+      "status": "Partial source",
+      "boundary": "A dedicated Studio view signs in to the operator's own ARTEX over its documented API, loads tasks, reads the individual findings of the selected task and lets the operator tick which ones to review. The review prompt carries the finding's own summary, evidence, verification note and report, asks what the evidence supports and what the owner should do next, and forbids exploit code or any claim of having tested anything. The panel discloses where the findings go for each tier before sending. The session token is held in memory only and the ARTEX admin password is never stored. Meshlit reads recorded findings; it never re-runs a test and vendors none of ARTEX.",
+      "source": "desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexFindingsPanel.kt"
     }
   ]
 }

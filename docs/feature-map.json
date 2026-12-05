@@ -1475,6 +1475,31 @@
       "limitations": [
         "The original daemon is managed separately. Android runs the offline operations and can return results to chat. Remote cluster topology is owned by the selected model coordinator."
       ]
+    },
+    {
+      "id": "artex-findings-review",
+      "title": "ARTEX findings importer and dedicated findings-to-model review view on Android and desktop",
+      "status": "implemented",
+      "sources": [
+        "shared-workspace/src/commonMain/kotlin/com/meshlit/workspace/ArtexFindings.kt",
+        "shared-workspace/src/commonMain/kotlin/com/meshlit/workspace/ArtexFindingParser.kt",
+        "app/src/main/kotlin/com/meshlit/artex/ArtexFindingImporter.kt",
+        "app/src/main/kotlin/com/meshlit/artex/ArtexCompanion.kt",
+        "app/src/main/kotlin/com/meshlit/ui/modern/StrongStoolsScreen.kt",
+        "desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexDesktopClient.kt",
+        "desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexDesktopSession.kt",
+        "desktopApp/src/main/kotlin/com/meshlit/desktop/ArtexFindingsPanel.kt",
+        "docs/STRONG_STOOLS_GUIDE.md"
+      ],
+      "authority": [
+        "HUMAN"
+      ],
+      "remaining": [
+        "ARTEX findings are read from the operator's own instance or imported from an exported file; Meshlit never re-runs the test",
+        "The review prompt asks for no exploit code and for no claim of having tested anything",
+        "A remote ARTEX must be reached over HTTPS; only a loopback instance may use plain HTTP",
+        "The session token is held in memory only; the ARTEX admin password is never stored"
+      ]
     }
   ],
   "modules": [

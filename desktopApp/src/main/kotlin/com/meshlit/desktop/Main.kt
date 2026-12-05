@@ -693,6 +693,25 @@ fun main(args: Array<String>) {
                                 onRequestHostAccess = { section = "providers" },
                             )
                         }
+                        "artex-findings" -> {
+                            // The same host wiring as Strong Stools: the review runs
+                            // on the model the operator already configured.
+                            val artexHost = runCatching { HostEndpoint.parse(endpoint, hostProtocol) }.getOrNull()
+                            val artexHostToken = artexHost?.let { host ->
+                                runCatching { activeCredential?.let { lease -> credentials.resolve(lease, host) } ?: token }.getOrNull()
+                            } ?: ""
+                            val artexHostModel = if (network && connected && !localMode) model else ""
+                            ArtexFindingsPanel(
+                                localSession = localSession,
+                                localModel = if (localMode && localSession != null) model else "",
+                                hostEndpoint = artexHost.takeIf { artexHostToken.isNotBlank() && artexHostModel.isNotBlank() },
+                                hostToken = artexHostToken,
+                                hostModel = artexHostModel,
+                                hostLabel = endpoint.ifBlank { "selected host" },
+                                hostAllowed = hostAllowed(),
+                                onRequestHostAccess = { section = "providers" },
+                            )
+                        }
                         "behavior", "guardrails" -> {
                             Text("Local model instructions · session only")
                             ResponsePolicy.entries.forEach { policy ->

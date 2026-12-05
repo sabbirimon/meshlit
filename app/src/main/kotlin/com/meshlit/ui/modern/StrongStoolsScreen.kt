@@ -13,6 +13,8 @@ import com.meshlit.artex.ArtexAction
 import com.meshlit.artex.ArtexCompanion
 import com.meshlit.artex.ArtexSessionStore
 import com.meshlit.artex.ArtexTask
+import com.meshlit.workspace.ArtexFindingSet
+import com.meshlit.workspace.artexReviewMaterial
 import com.meshlit.chat.qwen3AnswerText
 import com.meshlit.chat.qwen3ChatPrompt
 import com.meshlit.chat.usesChatMlPrompt
@@ -58,6 +60,11 @@ import kotlinx.coroutines.*
     var artexTasks by remember { mutableStateOf(emptyList<ArtexTask>()) }
     var artexStatus by remember { mutableStateOf("") }
     var artexMessage by remember { mutableStateOf("") }
+    var artexFindings by remember { mutableStateOf(ArtexFindingSet()) }
+    var artexSelectedIds by remember { mutableStateOf(emptySet<String>()) }
+    var artexTaskId by remember { mutableStateOf(artexStore.activeTaskId) }
+    var artexReview by remember { mutableStateOf("") }
+    var artexReviewFailure by remember { mutableStateOf("") }
 
     val tool = StrongStools.find(selectedToolId) ?: StrongStools.all.first()
     val loadedModel = coordinator.loadedModel()
@@ -427,6 +434,179 @@ import kotlinx.coroutines.*
                         }
                     },
                 ) { Text("Send to ARTEX") }
+            }
+
+            item { HorizontalDivider() }
+            item { Text("ARTEX findings", style = MaterialTheme.typography.titleMedium) }
+            item {
+                Text(
+                    "Read the findings your own ARTEX instance recorded and review them with the model loaded on this device. Importing a finding runs nothing: ARTEX already did the work, and Meshlit only reads the result.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        enabled = !busy && artexStore.connected,
+                        onClick = {
+                            busy = true
+                            scope.launch {
+                                try {
+                                    val client = ArtexCompanion(artexStore.baseUrl, artexStore.token.orEmpty())
+                                    val set = client.findings(artexTaskId)
+                                    artexFindings = set
+                                    artexSelectedIds = emptySet()
+                                    artexReview = ""
+                                    artexReviewFailure = ""
+                                    artexStatus = if (set.findings.isEmpty()) {
+                                        if (set.unreadable > 0) {
+                                            "ARTEX returned ${set.unreadable} entry(s) Meshlit could not read, and no readable findings."
+                                        } else {
+                                            "ARTEX reports no findings for this task."
+                                        }
+                                    } else {
+                                        "Read ${set.findings.size} finding(s) from ARTEX."
+                                    }
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (error: Exception) {
+                                    artexStatus = error.message ?: "ARTEX could not be reached."
+                                } finally {
+                                    busy = false
+                                }
+                            }
+                        },
+                    ) { Text("Read findings") }
+                    OutlinedButton(
+                        enabled = !busy && artexFindings.findings.isNotEmpty(),
+                        onClick = {
+                            artexSelectedIds = artexFindings.findings.map { it.id }.toSet()
+                        },
+                    ) { Text("Select all") }
+                    OutlinedButton(
+                        enabled = !busy && artexSelectedIds.isNotEmpty(),
+                        onClick = { artexSelectedIds = emptySet() },
+                    ) { Text("Clear selection") }
+                }
+            }
+            item {
+                Text(
+                    if (artexFindings.findings.isEmpty()) {
+                        "No findings loaded."
+                    } else {
+                        "${artexFindings.findings.size} finding(s) read from ${artexFindings.source.ifBlank { "ARTEX" }}." +
+                            if (artexFindings.unreadable > 0) " ${artexFindings.unreadable} entry(s) could not be read." else ""
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            artexFindings.bySeverity().forEach { finding ->
+                item {
+                    Card { Row(
+                        Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Checkbox(
+                            checked = finding.id in artexSelectedIds,
+                            onCheckedChange = { checked ->
+                                artexSelectedIds = if (checked) artexSelectedIds + finding.id else artexSelectedIds - finding.id
+                            },
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(finding.label, style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                listOfNotNull(
+                                    finding.severity.name.lowercase().takeIf { finding.severity != ArtexSeverity.UNKNOWN },
+                                    finding.vulnClass.takeIf { it.isNotBlank() },
+                                    finding.status.takeIf { it.isNotBlank() },
+                                    finding.verificationStatus.takeIf { it.isNotBlank() },
+                                ).joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                            if (finding.assetLabels.isNotEmpty()) {
+                                Text("Assets: ${finding.assetLabels.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (finding.summary.isNotBlank()) {
+                                Text(finding.summary.take(600), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    } }
+                }
+            }
+            item {
+                Button(
+                    enabled = !busy && artexSelectedIds.isNotEmpty() && modelReady,
+                    onClick = {
+                        val selected = artexFindings.findings.filter { it.id in artexSelectedIds }
+                        val material = artexReviewMaterial(selected)
+                        if (material.isBlank()) {
+                            artexReviewFailure = "No findings were selected."
+                            artexReview = ""
+                            return@Button
+                        }
+                        val model = coordinator.loadedModel()
+                        if (model == null) {
+                            artexReviewFailure = "No model is loaded. Load one in Models, then return here."
+                            artexReview = ""
+                            return@Button
+                        }
+                        val engine = coordinator.engineTag
+                        val chatMl = usesChatMlPrompt(engine, model.modelName)
+                        val qwen3 = model.modelName.contains("Qwen3", ignoreCase = true)
+                        val system = "You are reviewing penetration-test findings recorded by the operator's own ARTEX instance. " +
+                            "Each finding includes the evidence ARTEX captured. Report what the evidence supports, what it does not establish, " +
+                            "and what the owner of the system should do next. Do not propose or produce exploit code, and do not claim to have " +
+                            "tested anything yourself."
+                        val request = InferenceRequest(
+                            prompt = if (chatMl) {
+                                if (qwen3) qwen3ChatPrompt(system, emptyList(), material)
+                                else com.meshlit.chat.smolLmChatPrompt(system, emptyList(), material)
+                            } else {
+                                system + "\n\n" + material
+                            },
+                            maxTokens = 2048,
+                            temperature = 0.2f,
+                            stopSequences = if (chatMl) listOf("<|im_end|>") else emptyList(),
+                            expectedModelPath = model.modelPath,
+                            onDeviceOnly = true,
+                            publishEvents = false,
+                            onToken = { token -> artexReview += token },
+                        )
+                        artexReviewFailure = ""
+                        artexReview = ""
+                        busy = true
+                        scope.launch {
+                            try {
+                                val result = withTimeout(180_000) { coordinator.infer(request) }
+                                when (result) {
+                                    is MeshlitResult.Success -> {
+                                        val text = result.value.finalText
+                                        artexReview = if (qwen3) qwen3AnswerText(text, text.trimStart().startsWith("<think>", ignoreCase = true)) else text
+                                        if (artexReview.isBlank()) artexReviewFailure = "The model returned no text."
+                                    }
+                                    is MeshlitResult.Failure -> {
+                                        artexReviewFailure = "The review did not run: ${result.error.tag}"
+                                        artexReview = ""
+                                    }
+                                }
+                            } catch (timeout: TimeoutCancellationException) {
+                                artexReviewFailure = "The review timed out. The local model may still be loading, or the selected findings are too large for it."
+                                artexReview = ""
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                artexReviewFailure = error.message ?: "The review did not run."
+                                artexReview = ""
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                ) { Text("Review ${artexSelectedIds.size} finding(s) with the local model") }
+            }
+            if (artexReviewFailure.isNotBlank()) { item { Text(artexReviewFailure, color = MaterialTheme.colorScheme.error) } }
+            if (artexReview.isNotBlank()) {
+                item { Text(artexReview.take(65536), style = MaterialTheme.typography.bodySmall) }
             }
 
             item { HorizontalDivider() }
