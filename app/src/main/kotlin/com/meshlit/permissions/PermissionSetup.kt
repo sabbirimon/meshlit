@@ -26,7 +26,11 @@ fun permissionFeatures()=listOf(
     PermissionFeature("Nearby devices","Bluetooth discovery and pairing",if(Build.VERSION.SDK_INT>=31) listOf(Manifest.permission.BLUETOOTH_SCAN,Manifest.permission.BLUETOOTH_CONNECT,Manifest.permission.BLUETOOTH_ADVERTISE) else listOf(Manifest.permission.ACCESS_FINE_LOCATION)),
     PermissionFeature("Microphone","Optional voice input",listOf(Manifest.permission.RECORD_AUDIO)),
     PermissionFeature("Camera","Optional camera tools",listOf(Manifest.permission.CAMERA)),
-    PermissionFeature("Location","Optional location tools",listOf(Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION))
+    PermissionFeature("Location","Optional location tools",listOf(Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION)),
+    // Only in builds that declare it; the review and core-candidate builds
+    // strip READ_SMS, so asking for it there would be a prompt that can
+    // never be granted.
+    PermissionFeature("SMS","Read the messages on this phone",if(com.meshlit.BuildConfig.PLAY_REVIEW||com.meshlit.BuildProfile.coreCandidate) emptyList() else listOf(Manifest.permission.READ_SMS))
 )
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun PermissionSetupScreen(onBack:()->Unit){

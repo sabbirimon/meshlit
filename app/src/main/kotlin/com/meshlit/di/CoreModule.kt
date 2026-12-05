@@ -568,6 +568,7 @@ val coreModule = module {
     single { com.meshlit.openclaw.OpenClawHost(androidContext(),get()) }
     single { com.meshlit.openclaw.OpenClawNode(androidContext(),get(),get(),get()) }
     single { com.meshlit.openclaw.AndroidControl(androidContext(),get()) }
+    single { com.meshlit.openclaw.SmsInbox(androidContext()) }
     single { com.meshlit.openclaw.PhoneAdministration(androidContext(),get(),get(),com.meshlit.operations.OperationsControl.get(androidContext()).gate) }
     single { com.meshlit.pipeline.PipelineHost(androidContext(), get(), get()) }
     single { com.meshlit.resources.ResourceSnapshotReader(androidContext(), get(), get(), get()) }
@@ -628,6 +629,7 @@ val coreModule = module {
             registerAll(com.meshlit.routing.RouterTools(get(),get()).specs())
             registerAll(com.meshlit.colibri.ColibriTools({ get<com.meshlit.chat.ChatController>() },get()).specs())
             registerAll(get<com.meshlit.openclaw.AndroidControl>().specs())
+            registerAll(get<com.meshlit.openclaw.SmsInbox>().specs())
             registerAll(get<com.meshlit.openclaw.PhoneAdministration>().specs())
             registerAll(com.meshlit.pipeline.PipelineMcpTools(get(),get()).specs())
             registerAll(com.meshlit.sandbox.RuntimeMcpTools(get()).specs())

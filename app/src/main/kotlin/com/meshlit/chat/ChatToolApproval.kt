@@ -27,7 +27,7 @@ internal fun needsChatToolApproval(mode:ChatApprovalMode,request:McpToolRequest,
     if(mode==ChatApprovalMode.SELECTED_TOOLS)return false
     fun action()=(args?.get("action") as? JsonPrimitive)?.content
     val readOnly=when(request.name) {
-        "android_control_status","android_package_status","app_search","web_search","crawl_url","vm_status","ssh_nodes","remote_nodes","agent_team_status","cyber_skills_list","cyber_skill_read","peer_chat_read" -> true
+        "android_control_status","android_package_status","sms_read","app_search","web_search","crawl_url","vm_status","ssh_nodes","remote_nodes","agent_team_status","cyber_skills_list","cyber_skill_read","peer_chat_read" -> true
         "android_control" -> action()=="snapshot"
         "device_connection" -> action() in setOf("list","request","connect","status")
         "personal_memory" -> action() in setOf("list","read","status")
