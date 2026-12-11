@@ -1,0 +1,26 @@
+[package]
+name = "meshlit-native"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["Sabbir Hassan Imon <sabbirimon@gmail.com>"]
+description = "Rust host for the Meshlit native engines — replaces the JNI boundary"
+license = "Apache-2.0"
+repository = "https://github.com/sabbirimon/meshlit-v2.git"
+keywords = ["llm", "inference", "ffi", "native", "edge-ai"]
+categories = ["science", "hardware-support", "external-ffi-bindings"]
+
+[dependencies]
+memmap2 = "0.9"
+
+[build-dependencies]
+cc = "1.0"
+
+[lib]
+name = "meshlit_native"
+path = "src/lib.rs"
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "meshlit-native"
+path = "src/main.rs"

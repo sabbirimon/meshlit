@@ -12,22 +12,16 @@ typedef char hl_float_must_be_4_bytes[sizeof(float) == 4 ? 1 : -1];
 
 const char *hl_version(void) { return HL_RUNTIME_REVISION; }
 
-enum hl_status hl_execute(const struct hl_vector *inputs, size_t input_count,
-                          const struct hl_step *steps, size_t step_count, size_t output_index,
-                          float *output, size_t output_capacity, size_t *output_length,
-                          hl_cancel_fn cancelled, void *cancel_context) {
-    size_t lengths[HL_MAX_VALUES] = {0};
-    float *values[HL_MAX_VALUES] = {0};
+/* Evaluate a whole hyperl/1 graph.
+   On success `values` holds one malloc'd buffer per graph value (inputs
+   first, then one per step) and `lengths` holds their sizes. The caller
+   frees every buffer. On failure nothing is published.
+   This is the shared body of hl_execute and hl_execute_all. */
+static enum hl_status hl_run_graph(const struct hl_vector *inputs, size_t input_count,
+                                    const struct hl_step *steps, size_t step_count,
+                                    float *values[HL_MAX_VALUES], size_t lengths[HL_MAX_VALUES],
+                                    hl_cancel_fn cancelled, void *cancel_context) {
     size_t retained = 0;
-
-    if (!output_length) {
-        return HL_INVALID;
-    }
-    *output_length = 0;
-    if (!inputs || !steps || !output || input_count < 1 || input_count > HL_MAX_INPUTS ||
-        step_count < 1 || step_count > HL_MAX_STEPS || output_index >= input_count + step_count) {
-        return HL_INVALID;
-    }
 
     /* Validate the whole graph before allocating or reading any input values. */
     for (size_t i = 0; i < input_count; i++) {
@@ -55,9 +49,6 @@ enum hl_status hl_execute(const struct hl_vector *inputs, size_t input_count,
         if (retained > HL_MAX_RETAINED_ELEMENTS) {
             return HL_MEMORY;
         }
-    }
-    if (output_capacity < lengths[output_index]) {
-        return HL_INVALID;
     }
 
     enum hl_status status = HL_OK;
@@ -130,10 +121,87 @@ enum hl_status hl_execute(const struct hl_vector *inputs, size_t input_count,
             }
         }
     }
+    return HL_OK;
+done:
+    for (size_t i = 0; i < HL_MAX_VALUES; i++) {
+        free(values[i]);
+        values[i] = NULL;
+    }
+    return status;
+}
 
-    /* Publish only after all intermediate values passed validation. */
-    memcpy(output, values[output_index], lengths[output_index] * sizeof(float));
-    *output_length = lengths[output_index];
+enum hl_status hl_execute(const struct hl_vector *inputs, size_t input_count,
+                          const struct hl_step *steps, size_t step_count, size_t output_index,
+                          float *output, size_t output_capacity, size_t *output_length,
+                          hl_cancel_fn cancelled, void *cancel_context) {
+    size_t lengths[HL_MAX_VALUES] = {0};
+    float *values[HL_MAX_VALUES] = {0};
+
+    if (!output_length) {
+        return HL_INVALID;
+    }
+    *output_length = 0;
+    if (!inputs || !steps || !output || input_count < 1 || input_count > HL_MAX_INPUTS ||
+        step_count < 1 || step_count > HL_MAX_STEPS || output_index >= input_count + step_count) {
+        return HL_INVALID;
+    }
+
+    enum hl_status status = hl_run_graph(inputs, input_count, steps, step_count,
+                                         values, lengths, cancelled, cancel_context);
+    if (status != HL_OK) {
+        return status;
+    }
+    if (output_capacity < lengths[output_index]) {
+        status = HL_INVALID;
+    } else {
+        /* Publish only after all intermediate values passed validation. */
+        memcpy(output, values[output_index], lengths[output_index] * sizeof(float));
+        *output_length = lengths[output_index];
+    }
+    for (size_t i = 0; i < HL_MAX_VALUES; i++) {
+        free(values[i]);
+    }
+    return status;
+}
+
+enum hl_status hl_execute_all(const struct hl_vector *inputs, size_t input_count,
+                               const struct hl_step *steps, size_t step_count,
+                               float *const *outputs, const size_t *output_capacities,
+                               size_t *output_lengths,
+                               hl_cancel_fn cancelled, void *cancel_context) {
+    size_t lengths[HL_MAX_VALUES] = {0};
+    float *values[HL_MAX_VALUES] = {0};
+
+    if (!output_lengths) {
+        return HL_INVALID;
+    }
+    for (size_t i = 0; i < step_count; i++) {
+        output_lengths[i] = 0;
+    }
+    if (!inputs || !steps || !outputs || !output_capacities ||
+        input_count < 1 || input_count > HL_MAX_INPUTS ||
+        step_count < 1 || step_count > HL_MAX_STEPS) {
+        return HL_INVALID;
+    }
+
+    enum hl_status status = hl_run_graph(inputs, input_count, steps, step_count,
+                                         values, lengths, cancelled, cancel_context);
+    if (status != HL_OK) {
+        return status;
+    }
+
+    /* Every buffer must be big enough before anything is published. */
+    for (size_t i = 0; i < step_count; i++) {
+        if (!outputs[i] || output_capacities[i] < lengths[input_count + i]) {
+            status = HL_INVALID;
+            goto done;
+        }
+    }
+    for (size_t i = 0; i < step_count; i++) {
+        size_t length = lengths[input_count + i];
+        memcpy(outputs[i], values[input_count + i], length * sizeof(float));
+        output_lengths[i] = length;
+    }
 done:
     for (size_t i = 0; i < HL_MAX_VALUES; i++) {
         free(values[i]);

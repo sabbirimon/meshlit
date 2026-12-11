@@ -46,6 +46,34 @@ int main(void) {
         check(sample_count > 0, "encode produced samples");
     }
 
+    /* A payload survives a round trip when the waveform is walked one frame
+     * at a time, which is how a microphone capture loop feeds the codec. The
+     * whole waveform is far longer than a single frame, so decoding it in one
+     * call is not a valid use of the ABI. */
+    {
+        const uint8_t payload[] = {'h', 'e', 'l', 'l', 'o'};
+        int16_t pcm[48000 * 25];
+        size_t sample_count = 0;
+        mlgl_status_t s = mlgl_encode(handle, payload, sizeof(payload),
+                                      pcm, sizeof(pcm) / sizeof(pcm[0]), &sample_count);
+        check(s == MLGL_OK, "the round trip encoded");
+
+        uint8_t decoded[MLGL_MAX_PAYLOAD];
+        size_t length = 0;
+        int recovered = 0;
+        for (size_t offset = 0; offset + 1024 <= sample_count; offset += 1024) {
+            length = 0;
+            mlgl_status_t d = mlgl_decode(handle, pcm + offset, 1024,
+                                          decoded, sizeof(decoded), &length);
+            if (d == MLGL_OK) { recovered = 1; break; }
+            check(d == MLGL_ERR_NO_PAYLOAD, "a frame without a payload is silence");
+        }
+        check(recovered, "the round trip found the payload");
+        check(length == sizeof(payload), "the round trip recovered the whole payload");
+        check(memcmp(decoded, payload, sizeof(payload)) == 0,
+              "the round trip recovered the exact bytes");
+    }
+
     /* A non-printable payload is rejected rather than encoded. */
     {
         const uint8_t payload[] = {'h', 0x01, 'i'};
