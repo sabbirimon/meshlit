@@ -13,6 +13,8 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 **Many nodes. One mind.** AI runtime, agent gateway and distributed-compute research.
 Installable applications: Android and an Experimental Intel Mac desktop preview. Optional source companions: operator-owned hosts.
 
+**Downloads:** [Intel Mac preview — DMG / PKG](https://github.com/sabbirimon/meshlit-v2/releases/tag/v2.0.0-macos-intel-build40.1) · [Android beta](https://github.com/sabbirimon/meshlit-v2/releases/tag/v2.0.0-beta.1). Open **Assets** on the release page. Installers are release assets; GitHub’s separate **Packages** registry can remain empty. Apple Silicon and Windows installers are pending qualification.
+
 **A project by IMON** · [@sabbirimon](https://github.com/sabbirimon)
 
 AI-assisted contributor: **Codex by OpenAI, Claude**. See [authors and attribution](AUTHORS.md).

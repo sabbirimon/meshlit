@@ -142,7 +142,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit v2 \u2014 adaptive AI workspace and experimental distributed compute",
-      "contentSha256WithoutTrackingBlock": "9c293462d1a6e4cebc1cc9a9e9f14f0b5a080fe9897a86ce8f82b4f2bb4a4d16"
+      "contentSha256WithoutTrackingBlock": "283f971fe0b7e17c2449591db64977bc68933db42c6a48bbc6d92efe5b29ec3e"
     },
     {
       "path": "REQUESTS.md",

@@ -384,7 +384,7 @@ fun main(args: Array<String>) {
                             Text("Offline chat makes no web requests. Connecting sends prompts and session keys to the selected host, which may use its own cloud providers or tools. No telemetry or agent execution is enabled by default.")
                         }
                         "about" -> {
-                            Text("Meshlit Studio · Intel desktop build 40 · experimental")
+                            Text("Meshlit Studio · desktop build 40 · experimental")
                             Text("Bundled Qwen2.5 1.5B Instruct Q4_K_M · llama.cpp CPU · portable Java 21")
                             Text("Android menu inventory has been audited. ${DesktopDestinations.all.count { it.available }} desktop sections provide scoped functions or actual host readings. Remaining Android backends are explicitly listed as awaiting a desktop port.")
                             Text("This build is not full Android feature parity or production qualification. GPU, P2P, agents, training, recovery, voice and VM require their respective desktop implementations and tests. SSH currently supports pinned exec and an inbound status node; remote qualification remains.")

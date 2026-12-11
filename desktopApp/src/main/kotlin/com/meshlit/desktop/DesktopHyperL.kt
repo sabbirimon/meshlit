@@ -76,7 +76,7 @@ internal fun hyperLCheck(output: String) = runBlocking {
     check(NativeCpu.precise(floatArrayOf(100000000f, 1f, -100000000f), 64L * 1024 * 1024) == 1f)
     Files.writeString(Path.of(output), buildJsonObject {
         put("nativeCpuRecipesVerified", count); put("preciseReductionResult", 1)
-        put("runtime", HyperLContract.RUNTIME_REVISION); put("scope", "Actual Intel JNI; no distributed LLM or GPU claim")
+        put("runtime", HyperLContract.RUNTIME_REVISION); put("hostOs", System.getProperty("os.name")); put("hostArch", System.getProperty("os.arch")); put("scope", "Actual host JNI; no distributed LLM or GPU claim")
     }.toString())
     println("Built-in HyperL native CPU recipes and precise reduction passed.")
 }

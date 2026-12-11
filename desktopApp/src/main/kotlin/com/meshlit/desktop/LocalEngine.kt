@@ -10,7 +10,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Duration
@@ -24,7 +23,7 @@ internal object DesktopStarter {
     const val sha256 = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
     const val label = "Qwen2.5 1.5B Instruct · Q4_K_M"
     const val alias = "meshlit-local"
-    const val prompt = "You are Meshlit, a helpful assistant running locally on the user's Mac. " +
+    const val prompt = "You are Meshlit, a helpful assistant running locally on the user's computer. " +
         "Give clear, accurate answers with useful detail. Use Markdown headings, lists and code blocks " +
         "where helpful. Say when you do not know. You cannot access the Internet or execute tools."
 }
@@ -41,14 +40,15 @@ internal class LocalEngine(private val resources: Path = Path.of(
     private var privateDirectory: Path? = null
     private val hook = Thread({ stop() }, "meshlit-local-shutdown")
     init { if (registerShutdownHook) Runtime.getRuntime().addShutdownHook(hook) }
-    fun available() = Files.isExecutable(resources.resolve("local/llama-server")) &&
+    private val platform = LocalPlatform.detect()
+    fun available() = platform.target != "unsupported" && Files.isExecutable(resources.resolve("local/${platform.executable("llama-server")}")) &&
         Files.isRegularFile(resources.resolve("models/${DesktopStarter.filename}"))
 
     fun start(customModel: Path? = null, expectedModelSha256: String? = null, options: EngineOptions = EngineOptions()): LocalSession {
         options.validate()
         stop()
         val expectedRevision = synchronized(lock) { revision }
-        var server = resources.resolve("local/llama-server").toAbsolutePath()
+        var server = resources.resolve("local/${platform.executable("llama-server")}").toAbsolutePath()
         check(Files.isExecutable(server)) { "Packaged local engine is unavailable" }
         val model = (customModel ?: resources.resolve("models/${DesktopStarter.filename}")).toAbsolutePath()
         validateModel(model, customModel == null) { checkCurrent(expectedRevision) }
@@ -60,14 +60,16 @@ internal class LocalEngine(private val resources: Path = Path.of(
         val admission = options.admission(Files.size(model), metadata, SystemInfo().hardware.memory.available)
         checkCurrent(expectedRevision)
         val engineManifest = boundedJson(Files.readString(resources.resolve("local/engine.json")))
+        val target = engineManifest["target"]?.jsonPrimitive?.contentOrNull ?: "macos-intel"
+        check(platform.target != "unsupported" && target == platform.target) { "Packaged engine targets another OS or architecture" }
         val serverHash = engineManifest["sha256"]?.toString()?.trim('"') ?: error("Missing engine checksum")
         check(hash(server) { checkCurrent(expectedRevision) } == serverHash) { "Local engine checksum mismatch" }
         val fast = engineManifest["avx2"] as? JsonObject
         val probeHash = engineManifest["cpuProbeSha256"]?.jsonPrimitive?.contentOrNull
-        var features = "baseline"
+        var features = if (platform.arm64) "arm64" else "baseline"
         if (probeHash != null) {
             require(probeHash.matches(Regex("[0-9a-f]{64}")))
-            val probe = resources.resolve("local/cpu-features").toAbsolutePath()
+            val probe = resources.resolve("local/${platform.executable("cpu-features")}").toAbsolutePath()
             check(Files.isExecutable(probe) && hash(probe) {checkCurrent(expectedRevision)} == probeHash) {"CPU feature probe integrity failed"}
             val child = ProcessBuilder(probe.toString()).redirectError(ProcessBuilder.Redirect.DISCARD).start()
             try {
@@ -78,25 +80,22 @@ internal class LocalEngine(private val resources: Path = Path.of(
         }
         val variant=selectCpuVariant(options.cpuMode,features,fast!=null)
         if (variant=="llama-server-avx2") {
-            server=resources.resolve("local/$variant").toAbsolutePath()
+            server=resources.resolve("local/${platform.executable(variant)}").toAbsolutePath()
             val fastHash=fast!!["sha256"]?.jsonPrimitive?.content ?: error("Optimized engine checksum missing")
             check(Files.isExecutable(server) && hash(server) {checkCurrent(expectedRevision)}==fastHash) {"Optimized engine integrity failed"}
         }
         checkCurrent(expectedRevision)
-        val backend=if(variant=="llama-server-avx2") "CPU AVX2/FMA/F16C" else "CPU SSE4.2"
+        val backend=if(variant=="llama-server-avx2") "CPU AVX2/FMA/F16C" else if(platform.arm64) "CPU ARM64" else "CPU SSE4.2"
         val token = ByteArray(32).also { SecureRandom().nextBytes(it) }
             .let { Base64.getUrlEncoder().withoutPadding().encodeToString(it) }
         val port = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
         val host = HostEndpoint.parse("http://127.0.0.1:$port/v1")
         synchronized(lock) {
             checkCurrent(expectedRevision)
-            val directory = Files.createTempDirectory("meshlit-local-",
-                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
+            val directory = privateLocalDirectory()
             privateDirectory = directory
-            val secret = Files.createFile(directory.resolve("access-key"),
-                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
-            Files.writeString(secret, token + "\n")
             try {
+                val secret = privateLocalKey(directory, token)
                 val builder = ProcessBuilder(listOf(server.toString(), "--model", model.toString(),
                     "--host", "127.0.0.1", "--port", port.toString(), "--api-key-file", secret.toString(),
                     "--alias", DesktopStarter.alias, "--parallel", "1") + options.nativeArgs())
