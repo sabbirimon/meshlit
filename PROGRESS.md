@@ -1,8 +1,34 @@
 # Meshlit progress and evidence
 <!-- meshlit-document-tracking:start -->
-Tracking reconciled 2026-11-06: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [Document status](docs/DOCUMENTATION_STATUS.md).
+Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [Document status](docs/DOCUMENTATION_STATUS.md).
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
+
+## Optional upstream integrations — 2026-11-14
+
+[Suparagent and Mesh-LLM](docs/SUPARAGENT_AND_MESH_LLM.md) have explicit ownership:
+Suparagent belongs to Meshlit's bot companions; Mesh-LLM is an optional HyperL
+API backend and an independent direct Studio model connection. The updated Intel
+Mac QA package passed scoped native General Chat/model-dialog/bot-export checks;
+236 extension tests passed. It is ad-hoc signed, not notarized.
+
+The actual Suparagent frontend/backend runs on loopback, and authenticated
+synthetic import/export passed. Its clean workspace requires first-owner setup;
+no password is preassigned and tools/browser/host execution remain off. Optional
+local speech dependencies are unavailable on this Intel build. Mesh native hosting
+is blocked by absent official Intel macOS runtime assets; its real unavailable
+catalog error was verified. No Samsung is currently connected for retesting.
+
+Pending: live model/task execution through these integrations, private peer
+admission, physical sharding/recovery and Intel/AMD or Android Mesh hosting.
+Skippy stages, KV tiers and expert streaming remain HyperL evaluation work;
+routines, memory and approval inbox integration remain Meshlit companion work.
+Health/catalog/UI checks do not establish inference or sharding readiness.
+Native companion Save/Check passed; default-browser handoff is blocked by the user's
+Safari Browser Guard warning. Independent in-app browsing reached owner setup.
+Browser-security diagnosis remains open. The updated native companion page fits
+at the checked 3508-pixel width and no longer shows the spurious Unknown companion
+message. Narrow-window layout qualification remains pending.
 
 ## HyperL engine priority — 2026-11-06
 
@@ -1830,3 +1856,13 @@ Final Android control validation passed: both app suites 341/341, core-mcp 194, 
 ## HyperL format implementation checkpoint — 2026-11-06
 
 Standalone HyperL now provides read-only model inspection and a bounded standard-Llama SafeTensors → f32 JAX checkpoint importer. 106 Python checks passed with JAX enabled, plus 5 native checks; Gradle distribution build succeeded. Numerical proof uses synthetic fixtures, not pretrained quality or GPU evidence. Studio GUI import and ONNX/LiteRT/Core ML execution remain pending. See the canonical `HyperL-plan/docs/MODEL_FORMATS_2026-11-06.md` for commands, supported architecture and future adapters.
+
+## Integration validation — 2026-11-14
+
+The full Studio extension suite passed **235 tests**, zero failures/skips. New
+checks cover the actual loopback catalog HTTP request, source selection, rejected
+remote HTTP/missing credentials, setup cancellation, dashboard busy/error handling,
+companion health and bot export contracts. HyperL passed 121 Python tests with JAX
+and four logical CPUs; Gradle test/installDist/distZip succeeded. These are source,
+protocol and packaging checks, not live Suparagent/Mesh execution or native UI
+acceptance. [Evidence](docs/desktop/evidence/upstream-integrations-20261114.json).

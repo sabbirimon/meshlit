@@ -1,8 +1,23 @@
 # Meshlit full app guide and configuration tutorial
 <!-- meshlit-document-tracking:start -->
-Tracking reconciled 2026-11-06: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
+Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
 Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
+
+## Suparagent and Mesh-LLM (Studio source, 2026-11-14)
+
+Use **Bots → Companion services → Suparagent** to configure/check/open a
+separately installed local workspace. **Export for Suparagent** saves only your
+bot's name and instructions as a local JSON file; import it in Suparagent and
+configure its model and permissions there.
+
+Use **Models → Connect Mesh-LLM** for an existing endpoint (default
+`http://127.0.0.1:9337/v1`). Select a reported model and then assign the saved
+connection to a chat or bot. The API host may route to other machines; loopback
+does not guarantee local inference. No service is automatically installed, no
+public mesh is joined and no hardware hosting is qualified. These new controls
+require an updated Studio package; existing installed builds are unchanged.
+[Setup and current limits](SUPARAGENT_AND_MESH_LLM.md).
 
 ## Current Chat settings and remaining features — 2026-11-06
 

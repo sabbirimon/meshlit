@@ -1,8 +1,25 @@
 # Current regressions, limitations and verification
 <!-- meshlit-document-tracking:start -->
-Tracking reconciled 2026-11-06: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [Document status](docs/DOCUMENTATION_STATUS.md).
+Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [Document status](docs/DOCUMENTATION_STATUS.md).
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
+
+## Integration QA findings — 2026-11-14
+
+Fixed the Companion services handler interpreting unrelated main-shell events as
+unknown companions. A regression covers ignored traffic and validates all real
+actions; the extension suite passes 236 tests. Native companion Save/Check passed again in the normal profile after that fix;
+the initial page no longer shows the spurious message. The user's Safari Browser Guard blocks the local workspace;
+this is unresolved and browser security remains unchanged. Independent in-app
+browsing reached owner setup. Companion text/input clipping is corrected at the checked 3508-pixel width.
+The narrow-window matrix remains pending. The copied Studio bundle's
+unsealed Python caches were removed before patching; the original app was preserved.
+
+Current external limits: no reviewed official Mesh Intel macOS runtime, no connected
+Samsung for this retest, and no optional Suparagent local speech dependencies on
+this Intel install. Suparagent health/import/export do not prove LLM generation,
+computer execution or browser automation. See the
+[integration checkpoint](docs/SUPARAGENT_AND_MESH_LLM.md).
 
 ## HyperL engine priority — 2026-11-06
 

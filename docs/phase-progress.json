@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-06",
+  "updated": "2026-11-14",
   "applicationSourceCommit": "12bd20a",
   "sourceEvidenceCheckpoint": "630cba2",
   "review": "https://github.com/sabbirimon/meshlit-v2/pull/2",
@@ -271,5 +271,34 @@
     "nextGate": "implement Studio HyperL client; qualify tiered expert execution and efficient GPU paths",
     "secondModelNative": "verified digest, Thinking off/on replies, Stop and idle CPU settle",
     "nativeEvidence": "docs/desktop/evidence/studio-qwen3-native-20261106.json"
+  },
+  "optionalUpstreamIntegrationCheckpoint": {
+    "date": "2026-11-14",
+    "guide": "docs/SUPARAGENT_AND_MESH_LLM.md",
+    "suparagent": "companion connection and portable profile export",
+    "meshLlm": "direct Studio model preset; separate HyperL API adapter",
+    "studioNodeTestsPassed": 236,
+    "hyperlPythonTestsPassed": 121,
+    "nativeUiQualified": false,
+    "liveUpstreamInferenceQualified": false,
+    "nativeIntelAmdHostingQualified": false,
+    "nativeUiVerifiedActions": [
+      "General Chat opens with local Qwen2.5 Ready",
+      "Mesh-LLM connection dialog opens and cancels",
+      "Synthetic bot native export and file content",
+      "Companion loopback addresses saved",
+      "Companion endpoint health checked",
+      "Normal-profile General Chat Qwen2.5 Ready without passphrase",
+      "Companion initial page has no spurious Unknown companion",
+      "Companion content fits at checked 3508-pixel width"
+    ],
+    "suparagentLiveHealthAndImportExportQualified": true,
+    "suparagentOwnerSetupPending": true,
+    "meshIntelHostingStatus": "blocked: no reviewed official x86_64 macOS runtime asset",
+    "samsungRetestStatus": "unavailable: no ADB device connected",
+    "nativePackageStatus": "ad-hoc signed QA candidate; strict/deep signature verified; normal launch; not notarized",
+    "defaultBrowserHandoff": "blocked by Safari Malwarebytes Browser Guard warning; unresolved",
+    "independentInAppBrowser": "Suparagent first-owner setup reached",
+    "responsiveCompanionLayout": "passed at checked 3508-pixel width; narrow-window matrix pending"
   }
 }

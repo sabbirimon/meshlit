@@ -72,3 +72,13 @@ upstream server/engine implementations, models, assets, installers and global
 agent rules are not bundled by these adapters. Reviewed revisions and protocol
 sources are recorded in `docs/CONNECTED_CAPABILITIES_2026-11-02.md` and
 `shared-workspace/src/jvmMain/resources/integrations/catalog.json`.
+
+## Optional Suparagent and Mesh-LLM connections (2026-11-14)
+
+The original Meshlit adapters interoperate with separately installed services:
+Suparagent at `8ededd4b0f6b0021ac507d0ca05ae83bce48a2df` and Mesh-LLM at
+`5f54a094e2c6ec52a1ad71813bad691e312d0deb`. Both reviewed root LICENSE files use
+Apache-2.0; neither has a root NOTICE. Their source, models, native binaries and
+UI assets are not copied into this distribution. Separate deployments retain
+all upstream and transitive dependency/model terms. See
+[reviewed provenance and boundaries](docs/SUPARAGENT_AND_MESH_LLM.md).

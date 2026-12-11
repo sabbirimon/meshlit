@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-14",
+  "scope": "source integration, controlled protocol contracts and scoped Intel macOS native QA",
+  "studioNodeTests": {
+    "passed": 236,
+    "failed": 0,
+    "skipped": 0
+  },
+  "meshCatalogFixture": "real local HTTP GET /v1/models, saved profile and route selection",
+  "suparagentFixture": "controlled contract tests plus separate authenticated real upstream synthetic import/export; see companion live checkpoint",
+  "hyperlPythonTests": {
+    "passed": 121,
+    "skipped": 0,
+    "jaxLogicalCpuDevices": 4
+  },
+  "liveSuparagentTask": false,
+  "liveMeshInference": false,
+  "physicalSharding": false,
+  "packagedStudioUi": {
+    "qualifiedAllSettings": false,
+    "verifiedActions": [
+      "General Chat opens with local Qwen2.5 Ready",
+      "Mesh-LLM connection dialog opens and cancels",
+      "Synthetic bot native export and file content",
+      "Companion loopback addresses saved",
+      "Companion endpoint health checked",
+      "Normal-profile General Chat Qwen2.5 Ready without passphrase",
+      "Companion initial page has no spurious Unknown companion",
+      "Companion content fits at checked 3508-pixel width"
+    ],
+    "companionSaveHealthHandoff": "Save and health passed; native Open acknowledged, Safari Browser Guard blocks destination; independent IAB reached owner setup",
+    "secretStorage": "session-only QA",
+    "publisherSigning": "ad-hoc; not notarized",
+    "nativeEvidence": "studio-upstream-ui-20261114.json",
+    "launch": "Normal full-path launch, no isolated-profile or disabled-workspace-trust flags",
+    "responsiveLayout": "3508-pixel width passed; narrow-window matrix pending",
+    "normalProfileHealthCheck": "22:09:10 endpoint responds; identity not verified"
+  },
+  "installedAppModified": false,
+  "newQaCandidateBuilt": true,
+  "qaCandidatePath": "/Users/code/Documents/Codex/output/Meshlit Studio 2026-11-14 Integrations QA/Meshlit Studio.app",
+  "packaging": {
+    "originalAppPreserved": true,
+    "removedAddedUnsealedPythonCacheFiles": 110,
+    "originalSealVerifiedBeforePatch": true,
+    "strictSignatureVerified": true,
+    "finalCodeFixResign": "passed strict/deep verification after final code fixes",
+    "sourceMatchedExtensionFiles": 8,
+    "postNormalLaunchStrictDeepSignatureVerified": true,
+    "postNormalLaunchSignatureExitCode": 0
+  },
+  "suparagentLiveEvidence": "../../../companions/suparagent/live-checkpoint-20261114.json",
+  "meshIntelHostEvidence": "../../../../HyperL-plan/docs/evidence/mesh-llm-intel-host-20261114.json",
+  "samsungRetest": "No ADB devices connected",
+  "browserSecurityChanged": false,
+  "browserBlockFalsePositiveEstablished": false
+}

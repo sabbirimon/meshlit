@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-14",
+  "timezone": "Asia/Dhaka",
+  "method": "Native accessibility UI and browser inspection through cua_repl",
+  "candidate": "output/Meshlit Studio 2026-11-14 Integrations QA/Meshlit Studio.app",
+  "profile": "/tmp/meshlit-integration-qa-20261114",
+  "scope": "Suparagent companion save, health check and workspace handoff acceptance",
+  "checks": [
+    {
+      "name": "Save loopback addresses",
+      "status": "passed",
+      "api_origin": "http://127.0.0.1:8000",
+      "workspace_origin": "http://127.0.0.1:8000",
+      "observed": "Addresses saved. Use Check endpoint to contact the service; nothing was installed or started.",
+      "card_state": "Saved \u00b7 not checked"
+    },
+    {
+      "name": "Live endpoint check from native Studio",
+      "status": "passed",
+      "observed": "Endpoint responds \u00b7 identity not verified",
+      "displayed_check_time": "11/14/2026, 10:03:21 PM",
+      "limitation": "Health response does not verify companion identity, configured model or model execution."
+    },
+    {
+      "name": "Open workspace native button",
+      "status": "launch_acknowledged",
+      "observed": "Opened the companion in your browser. Its own permissions, credentials and billing apply.",
+      "limitation": "Default system browser destination was not independently located."
+    },
+    {
+      "name": "Workspace destination independently inspected",
+      "status": "passed",
+      "method": "Fresh in-app browser tab at saved loopback workspace origin",
+      "url": "http://127.0.0.1:8000/login/?next=%2Fchat%2F",
+      "title": "Sign in \u00b7 Suparagent",
+      "heading": "Set the owner passphrase",
+      "observed": "Empty Passphrase and Repeat it fields; Set passphrase and sign in button. Minimum 10 characters explained.",
+      "boundary": "No credentials entered, owner account configured, terms accepted or OS permissions granted."
+    }
+  ],
+  "visual_findings": [
+    "Native Companion services page uses the Studio dark theme and grouped sidebar navigation; Save, Check and Open controls are reachable.",
+    "Right edge of service prose, license text and inputs appears clipped in the observed 2400-pixel screenshot. Responsive layout qualification remains pending.",
+    "Initial page showed Unknown companion before Save addresses cleared the status. Root/code agent notified; this evidence precedes that fix."
+  ],
+  "not_tested": [
+    "Authenticated Suparagent browser session",
+    "Suparagent model task execution",
+    "Responsive layouts at additional sizes"
+  ],
+  "privacy": "No screenshots or unrelated browser page content stored in this evidence file.",
+  "finalRecheck": {
+    "profile": "normal application profile",
+    "launch": "full candidate path; no isolated user-data-dir or disable-workspace-trust flags",
+    "generalChat": "Qwen2.5 Ready without passphrase; session-only QA secret policy",
+    "signature": "strict/deep passes after re-signing final fixes",
+    "sourceMatchedExtensionFiles": 8,
+    "companionInitialPage": "no spurious Unknown companion message",
+    "responsiveLayout": {
+      "checkedWindowWidthPixels": 3508,
+      "proseLicenseInputsFit": true,
+      "narrowWidthsQualified": false
+    },
+    "normalProfileEndpointCheck": {
+      "time": "22:09:10",
+      "origin": "http://127.0.0.1:8000",
+      "result": "Endpoint responds; identity not verified"
+    },
+    "navigation": "Companion services available via command palette and open pages; Connected tools sidebar retains project requirement",
+    "browserHandoff": "Safari Browser Guard block unresolved; protection unchanged",
+    "leftRunning": "General Chat",
+    "postLaunchSignature": {
+      "strictDeepVerified": true,
+      "exitCode": 0
+    },
+    "processAtCheck": {
+      "pid": 16367,
+      "launchFlags": []
+    }
+  }
+}

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-11-06",
+  "updated": "2026-11-14",
   "index": "docs/DOCUMENTATION_STATUS.md",
   "phaseLedger": "docs/phase-progress.json",
   "countsExcludingGeneratedIndex": {
-    "active": 173,
+    "active": 175,
     "historical": 19,
     "protected": 8,
     "template": 1,
@@ -79,7 +79,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Current regressions, limitations and verification",
-      "contentSha256WithoutTrackingBlock": "7c45fc6a61d59c061cbdac7e497a5e68055005d23e428ee8d6181992750eff12"
+      "contentSha256WithoutTrackingBlock": "a139b10194d95f03dc56d924d7e7f071dca461a921f2b0720cb1140876021951"
     },
     {
       "path": "BUILD.md",
@@ -128,28 +128,28 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit implementation and qualification plan",
-      "contentSha256WithoutTrackingBlock": "b1c635a330ed92f9917ea4e50204d6bb132c46e73e7689ca4feadc7676dab562"
+      "contentSha256WithoutTrackingBlock": "80fd03de7ecbb018a2ee531c42cd9b65937f1601c20b8195b959084408e35d5e"
     },
     {
       "path": "PROGRESS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit progress and evidence",
-      "contentSha256WithoutTrackingBlock": "fc48c8d4bbe4817cc4f3b41c992100aa5a4030999475223b8df56f32e5fcbd53"
+      "contentSha256WithoutTrackingBlock": "7f495c8a283374bbf923d4a337e0c664a2b3a9383406c4fa29842c344030bdde"
     },
     {
       "path": "README.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit \u2014 Many devices. One mind.",
-      "contentSha256WithoutTrackingBlock": "8c0fe25799984eb1f7972349e25b3d7c788ab8bfd7718c50b58b91c9608443ad"
+      "contentSha256WithoutTrackingBlock": "4f1cc1030fe16512f9fb45009b9f68f63de75ae0ce2bb377afa2678f47c50384"
     },
     {
       "path": "REQUESTS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Current user requests and implementation tracking",
-      "contentSha256WithoutTrackingBlock": "ee8b739cad4462ff244bada12935165b62aade759eebf47807de1497c01d1743"
+      "contentSha256WithoutTrackingBlock": "b70464f216cbd3f57c2307ee2d94e5c2535182621e1e07a0b1661aa1bffafb62"
     },
     {
       "path": "SECURITY.md",
@@ -163,14 +163,14 @@
       "class": "protected",
       "scope": "licence, attribution or versioned agreement",
       "title": "Third-party notices for current additions",
-      "contentSha256WithoutTrackingBlock": "c3c27eb4f0ddb850f64477ee4cc073d3937ed131d5f46cd682e363e95755beac"
+      "contentSha256WithoutTrackingBlock": "4fef6b4c3917751a1c2b39337bdd4b2fd00802915ed09ae1cb59a443ddb15355"
     },
     {
       "path": "TODO.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit current implementation and acceptance queue",
-      "contentSha256WithoutTrackingBlock": "abf06b5b6a99f9dff3e81ddaeb0d139f0597f203e3446242033d6790f43dc0a5"
+      "contentSha256WithoutTrackingBlock": "ab6e6ffc89fe73763c5713b864ebf147cc526ec65e6abcaa45b2b2e8e7f8168a"
     },
     {
       "path": "app/BUILD_GUIDE.md",
@@ -304,6 +304,13 @@
       "scope": "optional host/schema/reference; not a bundled qualified service",
       "title": "Studio upstream runtime qualification",
       "contentSha256WithoutTrackingBlock": "5a202cf24bc38e5cf519c96c2f28bc2455ae14f590a213a79480a1eb880a8d6c"
+    },
+    {
+      "path": "companions/suparagent/README.md",
+      "class": "active",
+      "scope": "optional host/schema/reference; not a bundled qualified service",
+      "title": "Suparagent companion for Meshlit Studio",
+      "contentSha256WithoutTrackingBlock": "dba378027acbadfb05172b4272807f73f522b504951590f74c746049ee8df827"
     },
     {
       "path": "companions/training/README.md",
@@ -513,7 +520,7 @@
       "class": "active",
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "Desktop companion services",
-      "contentSha256WithoutTrackingBlock": "0750c159ea34de7cd9161a4d864cd6f6b51b2d5d18a1fb2ec39c7e1ec40d58ce"
+      "contentSha256WithoutTrackingBlock": "9b717d96e2cedc1a86cce17bd7cbcf0c26950094ce0a788ef34a7b79277cbdb0"
     },
     {
       "path": "docs/DESKTOP_EVOLUTION_PLAN.md",
@@ -835,7 +842,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Studio client of the HyperL model engine",
-      "contentSha256WithoutTrackingBlock": "884d979e04c8fd024e14afea3548788466b0f583485e4d83125461debc6b1259"
+      "contentSha256WithoutTrackingBlock": "41742ea20b60f8e438f9bca269c75fb57f0e41cf998ebd2a2527ed2927149d45"
     },
     {
       "path": "docs/STUDIO_MOBILE_LTS_PLAN.md",
@@ -843,6 +850,13 @@
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Meshlit Studio and mobile LTS plan",
       "contentSha256WithoutTrackingBlock": "d851821b2763cbf57bd9d4b73abd7161c4f627eebf7dbe53483aac1f68afd5b5"
+    },
+    {
+      "path": "docs/SUPARAGENT_AND_MESH_LLM.md",
+      "class": "active",
+      "scope": "Android/shared reference; desktop ports have separate acceptance",
+      "title": "Suparagent and Mesh-LLM integration",
+      "contentSha256WithoutTrackingBlock": "a1f27b5b7b772b9b2e61f8b586b236497b970ab68cc72918a03084be7020cf7c"
     },
     {
       "path": "docs/TAILSCALE_AND_VPN.md",
@@ -898,14 +912,14 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Meshlit full app guide and configuration tutorial",
-      "contentSha256WithoutTrackingBlock": "02dda192b1814ff082ebbe92347585872f2f7ebf412191ac2fd174e87157d7ab"
+      "contentSha256WithoutTrackingBlock": "71b7fe5ab0cb60287010a186a54a8d113329c7db9e4f2619a8e39aece3349294"
     },
     {
       "path": "docs/USER_MANUAL.md",
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Meshlit user manual",
-      "contentSha256WithoutTrackingBlock": "e8de950aceb587ff6a6cb8caf893b14f1f9a2a30e234ad7f0f867092ea63d9de"
+      "contentSha256WithoutTrackingBlock": "bf7153cbea93138635cebe65abd6dbe46375a42dc863384835e8a715d3fc6677"
     },
     {
       "path": "docs/UX_REVIEW_2026-11-02.md",

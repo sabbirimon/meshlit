@@ -6,7 +6,7 @@
 
 # Meshlit — Many devices. One mind.
 <!-- meshlit-document-tracking:start -->
-Tracking reconciled 2026-11-06: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [Document status](docs/DOCUMENTATION_STATUS.md).
+Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [Document status](docs/DOCUMENTATION_STATUS.md).
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
@@ -21,7 +21,19 @@ than the published beta listed above.
 
 ![Meshlit Studio application and model-engine map](docs/assets/meshlit-studio-map-20261106.svg)
 
-### Studio in use
+### Optional bot and inference connections
+
+**Suparagent** joins Studio's Companion services with workspace handoff and
+portable bot-profile export. **Mesh-LLM** joins Models and the chat picker as an
+explicit coordinator connection, also usable by custom bots. Standalone HyperL
+has a separate optional API client. External runtimes are not bundled; actual
+peer placement and hardware hosting remain independently qualified.
+The Intel QA package now has scoped native navigation/export checks; the actual
+Suparagent workspace runs on loopback with first-owner setup pending. Mesh native
+hosting is blocked on this Intel Mac; API fixtures do not prove live sharding.
+[Setup, ownership and remaining work](docs/SUPARAGENT_AND_MESH_LLM.md).
+
+## Studio in use
 
 | General Chat | Settings and management |
 | --- | --- |

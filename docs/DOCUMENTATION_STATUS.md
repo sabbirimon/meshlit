@@ -1,6 +1,6 @@
 # Markdown documentation status and workstream tracking
 
-Reconciled 2026-11-06. This index covers every tracked first-party, historical, protected and third-party Markdown file. The index itself is generated; counts below exclude this index to avoid self-hashing.
+Reconciled 2026-11-14. This index covers every tracked first-party, historical, protected and third-party Markdown file. The index itself is generated; counts below exclude this index to avoid self-hashing.
 
 [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Milestone gates](../BUILD_MILESTONES.md) · [Desktop feature tracker](DESKTOP_FEATURE_TRACKER.md) · [Release evidence](RELEASE_EVIDENCE.md)
 
@@ -24,7 +24,7 @@ Phase names are independent workstreams, not a unified numbered stage or an over
 
 ## Coverage and maintenance
 
-173 active, 19 historical, 8 protected, 1 template, 6 third-party; 208 Markdown documents including this index.
+175 active, 19 historical, 8 protected, 1 template, 6 third-party; 210 Markdown documents including this index.
 
 Active files receive current tracking links. Historical records retain exact dated claims; protected licences/attribution/versioned policies, third-party texts and PR templates are indexed without content edits. Runtime evidence is read from the named ledger, never inferred from a document date or checksum.
 
@@ -72,6 +72,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [companions/pipeline/README.md](../companions/pipeline/README.md) | optional host/schema/reference; not a bundled qualified service |
 | [companions/search/README.md](../companions/search/README.md) | optional host/schema/reference; not a bundled qualified service |
 | [companions/studio-runtime/README.md](../companions/studio-runtime/README.md) | optional host/schema/reference; not a bundled qualified service |
+| [companions/suparagent/README.md](../companions/suparagent/README.md) | optional host/schema/reference; not a bundled qualified service |
 | [companions/training/README.md](../companions/training/README.md) | optional host/schema/reference; not a bundled qualified service |
 | [companions/voice/README.md](../companions/voice/README.md) | optional host/schema/reference; not a bundled qualified service |
 | [companions/vscode/README.md](../companions/vscode/README.md) | optional host/schema/reference; not a bundled qualified service |
@@ -142,6 +143,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/STUDIO_ANDROID_SETTINGS_PARITY_2026-11-06.md](STUDIO_ANDROID_SETTINGS_PARITY_2026-11-06.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/STUDIO_HYPERL_ENGINE_PLAN_2026-11-06.md](STUDIO_HYPERL_ENGINE_PLAN_2026-11-06.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/STUDIO_MOBILE_LTS_PLAN.md](STUDIO_MOBILE_LTS_PLAN.md) | Android/shared reference; desktop ports have separate acceptance |
+| [docs/SUPARAGENT_AND_MESH_LLM.md](SUPARAGENT_AND_MESH_LLM.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/TAILSCALE_AND_VPN.md](TAILSCALE_AND_VPN.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/UI_AUDIT.md](UI_AUDIT.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/UI_REFERENCE_REDESIGN.md](UI_REFERENCE_REDESIGN.md) | Android/shared reference; desktop ports have separate acceptance |

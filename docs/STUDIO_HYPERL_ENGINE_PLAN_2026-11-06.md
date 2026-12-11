@@ -1,6 +1,6 @@
 # Studio client of the HyperL model engine
 <!-- meshlit-document-tracking:start -->
-Tracking reconciled 2026-11-06: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
+Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
 Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
@@ -94,3 +94,11 @@ runnable solely because its extension is recognized. Canonical plan:
 ## HyperL format implementation checkpoint — 2026-11-06
 
 Standalone HyperL now provides read-only model inspection and a bounded standard-Llama SafeTensors → f32 JAX checkpoint importer. 106 Python checks passed with JAX enabled, plus 5 native checks; Gradle distribution build succeeded. Numerical proof uses synthetic fixtures, not pretrained quality or GPU evidence. Studio GUI import and ONNX/LiteRT/Core ML execution remain pending. See the canonical `HyperL-plan/docs/MODEL_FORMATS_2026-11-06.md` for commands, supported architecture and future adapters.
+
+## Optional Mesh-LLM backend — 2026-11-14
+
+See [integration ownership](SUPARAGENT_AND_MESH_LLM.md). HyperL adds an external
+API client; Studio adds a direct saved model connection. Neither replaces native
+HyperL profiles/jobs or claims verified layer assignments. Evaluate Skippy stage
+packages, bounded KV tiers and runtime compatibility next. Suparagent coworker
+features remain in Meshlit, outside the execution engine.
