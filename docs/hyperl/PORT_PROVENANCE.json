@@ -1,5 +1,5 @@
 {
-  "format": "hyperl-port-provenance/1",
+  "format": "hyperl-port-provenance/2",
   "upstream": "https://github.com/sabbirimon/HyperL",
   "sourceCommit": "67b30e09741f4bba1672a891644fc73abb1f9855",
   "applicationVersion": "0.1.0-alpha.5",
@@ -7,29 +7,37 @@
   "normalization": "Replace the package declaration only: com.meshlit.core.gpu -> org.hyperl",
   "files": [
     {
-      "file": "HyperL.kt",
-      "normalizedSha256": "94a5a8a5b7f053bb083b262d7d37343c62539c9d194dc72ca2a29aef7f31f8fb"
+      "file": "core-hyperl/src/main/cpp/cpu.c",
+      "normalizedSha256": "051494f330f870435ba6fdb93a58cb556bb408cb848eadaa62220bacb5675a96"
     },
     {
-      "file": "HyperLAdmission.kt",
-      "normalizedSha256": "aa80fb50ee8dc0b2b826b291a6c78b4c47627f54efbe78393c9f5c433fd05559"
+      "file": "core-hyperl/src/main/cpp/engine.c",
+      "normalizedSha256": "b96d9f34fc355a5939f6a8fcb1b92332c0d45313403e7c018af2ecf9c0d5adb8"
     },
     {
-      "file": "HyperLCodec.kt",
-      "normalizedSha256": "c94af3ca8a6f2f26adac32ff5fb7ddca67d6e994be3e2ac378379458be575ed0"
+      "file": "core-hyperl/src/main/cpp/kernels.c",
+      "normalizedSha256": "dbcabdee373bf785cc66275d581611960b79bfffdb6b99686a4d4c2ba0f28787"
     },
     {
-      "file": "HyperLLibrary.kt",
-      "normalizedSha256": "ed4c028f2be2ab32d6b9066af8c2973b2a7723fe82830b2d5c664069b8835b98"
+      "file": "core-hyperl/src/main/cpp/include/hyperl.h",
+      "normalizedSha256": "5bfb9c308958beaefbb569be3017387bca83051ec715698d12ed8835d998a15e"
     },
     {
-      "file": "HyperLSourceEmitter.kt",
-      "normalizedSha256": "5a232bae4ac65f5bc39b1beba217a02f3aba9bb5521d2f09b8e51f1ccead2d7e"
+      "file": "core-hyperl/src/main/cpp/include/hyperl_contract.h",
+      "normalizedSha256": "c5ab6184c3e067fc567c72ce793f8eaf2870551a94aaea7d3fbedcd14bc01a81"
     },
     {
-      "file": "PortableEmitter.kt",
-      "normalizedSha256": "ea7e017b61a6f769b507a6ff2267f58f58ddc1db414062689f696d7e6da9b0cd"
+      "file": "core-hyperl/src/main/cpp/include/hyperl_engine.h",
+      "normalizedSha256": "49e830e989af987a97496816448bc2d20461e74895567ec5c0c8ccd6b5f2b1d7"
     }
   ],
-  "upstreamCommit": "d330d2bc46c427421c9d3dc04aec9ec2e9170b76"
+  "upstreamCommit": "d330d2bc46c427421c9d3dc04aec9ec2e9170b76",
+  "removedWithTheJvm": [
+    "HyperL.kt",
+    "HyperLAdmission.kt",
+    "HyperLCodec.kt",
+    "HyperLLibrary.kt",
+    "HyperLSourceEmitter.kt",
+    "PortableEmitter.kt"
+  ]
 }

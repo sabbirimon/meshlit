@@ -6,36 +6,23 @@ on:
 permissions:
   contents: read
 jobs:
-  android:
-    name: ${{ matrix.flavor }} debug
+  native:
+    name: native engines
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        flavor: [MeshlitV1, MeshlitV2]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-java@v6.0.1
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: android-actions/setup-android@v4.0.4
-        with:
-          packages: platform-tools
-          log-accepted-android-sdk-licenses: false
-      - name: Android platform
-        run: |
-          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
-          test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
-      - name: Gradle cache
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo
         uses: actions/cache@v4
         with:
           path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: ${{ runner.os }}-gradle-
+            ~/.cargo/registry
+            ~/.cargo/git
+            crates/meshlit-native/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('crates/meshlit-native/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
       - name: Prepare real pinned starter model
         run: python3 scripts/prepare-bundled-model.py
       - name: Validate feature references
@@ -43,38 +30,35 @@ jobs:
           python3 scripts/validate-feature-map.py
           python3 scripts/check-hyperl-port.py
           python3 scripts/check-hyperl-alpha6.py
-      - name: Real host JNI and sanitized native contracts
+      - name: Native C contracts
         run: |
+          set -euo pipefail
+          for module in core-hyperl core-gibberlink core-terminal; do
+            echo "::group::$module"
+            cmake -S "$module/src/main/cpp" -B "$RUNNER_TEMP/$module" -DCMAKE_BUILD_TYPE=Release
+            cmake --build "$RUNNER_TEMP/$module" --parallel 2
+            ctest --test-dir "$RUNNER_TEMP/$module" --output-on-failure
+            echo "::endgroup::"
+          done
+      - name: Sanitized native contracts
+        run: |
+          set -euo pipefail
           mkdir -p "$RUNNER_TEMP/hyperl-native"
-          clang -std=c99 -ffp-contract=off -Wall -Wextra -Werror -shared -fPIC -Icore-hyperl/src/main/cpp/include -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" core-hyperl/src/main/cpp/cpu.c core-hyperl/src/main/cpp/android_jni.c -o "$RUNNER_TEMP/hyperl-native/libmeshlit_hyperl.so" -lm
-          for test in cpu_test cpu_contract_stress; do
-            clang -std=c99 -ffp-contract=off -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Icore-hyperl/src/main/cpp/include core-hyperl/src/main/cpp/cpu.c "core-hyperl/src/main/cpp/$test.c" -o "$RUNNER_TEMP/hyperl-native/$test" -lm
+          for test in cpu_test cpu_contract_stress cpu_execute_all_test; do
+            clang -std=c99 -ffp-contract=off -Wall -Wextra -Werror \
+              -fsanitize=address,undefined -fno-omit-frame-pointer \
+              -Icore-hyperl/src/main/cpp/include \
+              core-hyperl/src/main/cpp/cpu.c "core-hyperl/src/main/cpp/$test.c" \
+              -o "$RUNNER_TEMP/hyperl-native/$test" -lm
             "$RUNNER_TEMP/hyperl-native/$test"
           done
-          cmake -S core-gibberlink/src/main/cpp -B "$RUNNER_TEMP/gibberlink-native" -DCMAKE_BUILD_TYPE=Release
-          cmake --build "$RUNNER_TEMP/gibberlink-native" --parallel 2
-      - name: Assemble, unit checks and fatal lint
-        env:
-          FLAVOR: ${{ matrix.flavor }}
-        run: ./gradlew ":app:assemble${FLAVOR}Debug" ":app:test${FLAVOR}DebugUnitTest" ":app:lint${FLAVOR}Debug" :core-common:testDebugUnitTest :core-ssh:testDebugUnitTest :core-gpu:testDebugUnitTest :core-hyperl:testDebugUnitTest :core-gibberlink:testDebugUnitTest :core-observability:testDebugUnitTest :core-inference:testDebugUnitTest :core-mcp:testDebugUnitTest :core-cloud-mcp:testDebugUnitTest :core-net:testDebugUnitTest :core-federation:testDebugUnitTest :core-sandbox:testDebugUnitTest -PhyperlHostLibraryDir="$RUNNER_TEMP/hyperl-native" -PgibberlinkHostLibraryDir="$RUNNER_TEMP/gibberlink-native" --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
-      - name: Separate Core candidate boundary
-        if: matrix.flavor == 'MeshlitV2'
+      - name: Rust host
+        working-directory: crates/meshlit-native
         run: |
-          ./gradlew :app:assembleMeshlitV2ProductionCandidate :app:lintMeshlitV2ProductionCandidate :app:testMeshlitV2ProductionCandidateUnitTest --tests com.meshlit.BuildProfileTest --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process
-          python3 scripts/check-core-candidate.py --apk app/build/outputs/apk/meshlitV2/productionCandidate/app-meshlitV2-universal-productionCandidate.apk --output app/build/reports/core-candidate.json
+          cargo build --all-targets
+          cargo test
       - name: Original companion tests
         run: |
           python3 -m unittest discover -s companions/cyber/tests -v
           python3 -m unittest discover -s companions/node/tests -v
           python3 -m unittest discover -s companions/deployment/tests -v
-      - name: Preserve reports
-        if: always()
-        uses: actions/upload-artifact@v7.0.1
-        with:
-          name: reports-${{ matrix.flavor }}
-          path: |
-            app/build/reports/
-            core-observability/build/reports/tests/
-            core-net/build/reports/tests/
-            core-federation/build/reports/tests/
-          if-no-files-found: warn

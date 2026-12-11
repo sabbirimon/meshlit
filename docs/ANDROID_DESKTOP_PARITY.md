@@ -1,4 +1,12 @@
 # Android old/new inventory and desktop parity
+
+> **Status: historical.** The JVM layer was removed on 2026-12-11, taking
+> the Android and desktop Kotlin UI this document compares with it. The
+> generator (`scripts/update-desktop-parity.py`) no longer exists and the
+> source links below are dead. The counts are kept as the record of that
+> comparison; the surviving surfaces are the Rust host, the C engines,
+> the Studio extension and the OpenHarmony app.
+
 <!-- meshlit-document-tracking:start -->
 Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
 Scope: desktop/server; individual acceptance gates apply. Phase labels in older sections retain their original scope.

@@ -1,4 +1,13 @@
 # Meshlit — UI Audit (v2 build no. 1)
+
+> **Status: historical.** The JVM layer this document audits was removed on
+> 2026-12-11. The Android UI it describes no longer exists in this
+> repository; the surviving surfaces are the Rust host under `crates/`,
+> the C engines under each module's `src/main/cpp`, the Studio extension
+> under `companions/studio-runtime/` and the OpenHarmony app under
+> `ohosApp/`. The findings below are kept as the record of that work.
+> The verification commands in this document no longer apply.
+
 <!-- meshlit-document-tracking:start -->
 Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
 Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
@@ -152,16 +161,14 @@ on pulse phase).
 
 ## Verification
 
-```bash
-# Build the v2 flavor + run unit tests + audit
-./gradlew :app:assembleMeshlitV2Debug
-./gradlew :app:testMeshlitV2DebugUnitTest --tests "com.meshlit.ui.v2.screens.*"
-./scripts/audit-ui-wiring.sh
+> Removed with the JVM layer. The Gradle tasks and the UI wiring audit
+> script no longer exist. The surviving native surface is verified with:
 
-# Install both flavors side-by-side
-./gradlew :app:installMeshlitV1Debug
-./gradlew :app:installMeshlitV2Debug
-adb shell am start -n com.meshlit.v2.debug/com.meshlit.MainActivity
+```bash
+# The native engines and the Rust host
+cmake -S core-hyperl/src/main/cpp -B build/hyperl && cmake --build build/hyperl
+ctest --test-dir build/hyperl --output-on-failure
+cargo test --manifest-path crates/meshlit-native/Cargo.toml
 ```
 
 ## Revert path

@@ -192,8 +192,9 @@ so rollback does not lose identity.
 
 **Audit invariant** (per the plan's §5 wiring audit): the v2
 tree uses sealed `UiState` + `collectAsStateWithLifecycle()`
-exclusively; the audit script (`scripts/audit-ui-wiring.sh`)
-fails the build if any v2 screen strays from that pattern.
+exclusively. The audit script that enforced this
+(`scripts/audit-ui-wiring.sh`) was removed with the JVM layer it
+audited.
 
 ## 8. Multi-source LLM catalog (Catalog screen)
 

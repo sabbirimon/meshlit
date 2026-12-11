@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Check owned source-port provenance. Does not qualify a device or download code."""
+"""Check owned source-port provenance. Does not qualify a device or download code.
+
+The JVM layer is gone. The port that used to be checked as Kotlin now
+lives in the C ABI under ``core-hyperl/src/main/cpp``, so the manifest
+tracks those files and this script checks their hashes.
+"""
 import argparse
 import hashlib
 import json
@@ -10,14 +15,18 @@ parser.add_argument('--upstream', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 manifest = json.loads((root / 'docs/hyperl/PORT_PROVENANCE.json').read_text())
-assert manifest['format'] == 'hyperl-port-provenance/1'
+assert manifest['format'] == 'hyperl-port-provenance/2'
+
 for entry in manifest['files']:
-    name = entry['file']
-    assert Path(name).name == name and name.endswith('.kt')
-    port = (root / 'core-gpu/src/main/kotlin/com/meshlit/core/gpu' / name).read_text()
-    normalized = port.replace('package com.meshlit.core.gpu', 'package org.hyperl')
-    assert hashlib.sha256(normalized.encode()).hexdigest() == entry['normalizedSha256'], f'Port changed: {name}'
+    path = root / entry['file']
+    assert path.is_file(), f'Missing ported file: {entry["file"]}'
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert digest == entry['normalizedSha256'], f'Port changed: {entry["file"]}'
     if args.upstream:
-        original = (args.upstream / 'src/main/kotlin/org/hyperl' / name).read_text()
-        assert original == normalized, f'Upstream mismatch: {name}'
-print(f"HyperL port provenance matches {len(manifest['files'])} portable files; no hardware claim")
+        original = (args.upstream / 'native' / Path(entry['file']).name).read_bytes()
+        assert hashlib.sha256(original).hexdigest() == digest, f'Upstream mismatch: {entry["file"]}'
+
+print(
+    f"HyperL port provenance matches {len(manifest['files'])} portable files; "
+    "no hardware claim"
+)

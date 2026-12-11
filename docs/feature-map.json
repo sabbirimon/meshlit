@@ -1,55 +1,13 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updated": "2026-11-06",
-  "operations": [
-    "SETTINGS_READ",
-    "SETTINGS_PATCH",
-    "MODELS_LIST",
-    "MODEL_DOWNLOAD",
-    "MODEL_ADD_URL",
-    "MODEL_IMPORT",
-    "MODEL_IMPORT_SOURCES",
-    "MODEL_OPTIONS_SET",
-    "DEVICE_RUNTIME_STATUS",
-    "MODEL_LOAD",
-    "MODEL_GENERATE",
-    "MODEL_UNLOAD",
-    "MODEL_DELETE",
-    "CLUSTER_STATUS",
-    "CLUSTER_PLAN",
-    "CLUSTER_START",
-    "CLUSTER_WORKER_START",
-    "CLUSTER_STOP",
-    "RECOVERY_STATUS",
-    "CHECKPOINT_LIST",
-    "CHECKPOINT_SAVE",
-    "CHECKPOINT_RESTORE",
-    "CHECKPOINT_DELETE",
-    "MODEL_STARTUP_SET",
-    "TASK_LIST",
-    "TASK_CREATE",
-    "TASK_UPDATE",
-    "TASK_BATCH_UPDATE",
-    "TASK_DELETE",
-    "WORKSPACE_LIST",
-    "WORKSPACE_READ",
-    "WORKSPACE_WRITE",
-    "CLOUD_PROFILES",
-    "ENVIRONMENT_PROFILES",
-    "CLOUD_EXECUTE",
-    "BROWSER_STATUS",
-    "BROWSER_AUTONOMOUS_RUN",
-    "BROWSER_STOP"
-  ],
+  "operations": [],
   "features": [
     {
       "id": "local-inference",
       "title": "Local model engine",
-      "status": "implemented",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/RunAnywhereInferenceEngine.kt",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/InferenceCoordinator.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ]
@@ -57,11 +15,8 @@
     {
       "id": "models",
       "title": "Model downloads, imports, startup and management",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/models/ModelLibrary.kt",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/ModelDownload.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ]
@@ -69,11 +24,8 @@
     {
       "id": "chat",
       "title": "Modern chat and saved conversations",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/chat/ChatController.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/ModernMeshlitApp.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
@@ -81,12 +33,6 @@
       "title": "Grouped searchable settings, clear sections and persisted controls",
       "status": "implemented",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/ModernSettingsScreen.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/SettingsDestinations.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/StatusHeroCard.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/WorkspaceDashboards.kt",
-        "shared-workspace/src/commonMain/kotlin/com/meshlit/workspace/DashboardDirectory.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/SettingsFeatureSection.kt",
         "companions/studio-runtime/extension/settings.cjs",
         "companions/studio-runtime/extension/management.cjs",
         "companions/studio-runtime/extension/main-pages.cjs"
@@ -101,11 +47,8 @@
     {
       "id": "tasks",
       "title": "Tasks, subtasks, bulk state and real operations",
-      "status": "contract-tested-device-validation-pending",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/TaskBoard.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/TaskManagerScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "TASKS"
       ]
@@ -113,11 +56,8 @@
     {
       "id": "typed-backend",
       "title": "Durable scoped agent and human commands",
-      "status": "implemented",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/AgentCommands.kt",
-        "app/src/main/kotlin/com/meshlit/control/AgentBackend.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
@@ -125,8 +65,6 @@
       "title": "Non-Android TLS browser/API enrollment",
       "status": "contract-tested-device-validation-pending",
       "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/ControlBridgeServer.kt",
-        "app/src/main/kotlin/com/meshlit/control/WebBridgeHost.kt",
         "app/src/main/assets/control/index.html"
       ],
       "authority": [
@@ -137,11 +75,8 @@
     {
       "id": "devices-groups",
       "title": "Local approved device groups",
-      "status": "contract-tested-device-validation-pending",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/DeviceDirectory.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/DeviceCompanionPanel.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "owner-only"
       ]
@@ -151,9 +86,6 @@
       "title": "Native model layers over TLS-paired workers",
       "status": "host-proof",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/pipeline/PipelineHost.kt",
-        "app/src/main/kotlin/com/meshlit/pipeline/WorkerAssessment.kt",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/pipeline/RpcPipelineEngine.kt",
         "scripts/prove-layer-rpc.py"
       ],
       "authority": [
@@ -163,12 +95,8 @@
     {
       "id": "worker-qr",
       "title": "QR/manual native worker approval",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/pipeline/LayerPairingQr.kt",
-        "app/src/main/kotlin/com/meshlit/pipeline/PipelineMcpTools.kt",
-        "app/src/main/kotlin/com/meshlit/devices/QrScanner.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "owner-only"
       ]
@@ -176,10 +104,8 @@
     {
       "id": "cluster-planning",
       "title": "Fresh offers, memory weights, candidate choice",
-      "status": "implemented",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/pipeline/ClusterNegotiation.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "CLUSTER"
       ]
@@ -220,19 +146,15 @@
     {
       "id": "monitor",
       "title": "Real memory, storage, battery, thermal and inference",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/ModernMonitorScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
       "id": "permissions",
       "title": "Optional first launch and contextual runtime grants",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/permissions/PermissionSetup.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "Android-system"
       ]
@@ -240,11 +162,8 @@
     {
       "id": "logs",
       "title": "Search, filters and redacted TXT/JSONL export",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/ModernLogsScreen.kt",
-        "app/src/main/kotlin/com/meshlit/observability/LogRedaction.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
@@ -252,8 +171,6 @@
       "title": "Offline CodeMirror editor and bounded source files",
       "status": "implemented",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/ide/CodeWorkspaceScreen.kt",
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/CodeWorkspace.kt",
         "companions/editor/editor.js"
       ],
       "authority": [
@@ -274,11 +191,8 @@
     {
       "id": "sandbox-vm",
       "title": "Optional bounded rootless QEMU runtime",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/sandbox/RuntimeHost.kt",
-        "core-sandbox/src/main/kotlin/com/meshlit/core/sandbox/QemuVm.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "runtime-consent"
       ]
@@ -297,11 +211,8 @@
     {
       "id": "terminal",
       "title": "Existing shell and Termux audit integration",
-      "status": "retained",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/terminal/TerminalSession.kt",
-        "app/src/main/kotlin/com/meshlit/ui/screens/integrations/TermuxIntegrationScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "explicit-command-scope"
       ]
@@ -309,11 +220,8 @@
     {
       "id": "network-tools",
       "title": "Diagnostics and existing optional capture tools",
-      "status": "retained-partial",
-      "sources": [
-        "core-net/src/main/kotlin/com/meshlit/core/net/NetworkDiagnostics.kt",
-        "app/src/main/kotlin/com/meshlit/ui/screens/network/NetworkMonitorScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "VPN-system-consent"
       ]
@@ -334,8 +242,7 @@
       "title": "Crawl4AI companion and scoped MCP bridge",
       "status": "implemented",
       "sources": [
-        "companions/crawler/service.py",
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/builtin/CrawlMcpTools.kt"
+        "companions/crawler/service.py"
       ],
       "authority": [
         "crawler-opt-in"
@@ -344,11 +251,8 @@
     {
       "id": "browser-agent",
       "title": "Visible on-device browser: reviewed steps or bounded autonomous sessions",
-      "status": "implemented-real-model-task-unverified",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/browser/BrowserActivity.kt",
-        "app/src/main/kotlin/com/meshlit/browser/BrowserSessionBroker.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "origin-policy",
         "BROWSER",
@@ -359,12 +263,8 @@
     {
       "id": "openclaw",
       "title": "Gateway profile, signed node and text phone provider",
-      "status": "implemented-unverified-interop",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/openclaw/OpenClawHost.kt",
-        "app/src/main/kotlin/com/meshlit/openclaw/OpenClawNode.kt",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/openclaw/OpenAiPhoneServer.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "gateway-approved",
         "saved-delegation"
@@ -373,11 +273,8 @@
     {
       "id": "autonomous-os",
       "title": "Saved target scopes and production accessibility",
-      "status": "implemented-pending-device-proof",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/openclaw/AndroidControl.kt",
-        "core-cloud-mcp/src/main/kotlin/com/meshlit/core/cloudmcp/android/MeshlitAccessibilityService.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "Android-system",
         "saved-allowlist"
@@ -409,7 +306,6 @@
       "title": "Offline illustrated guide and eight persisted reading lessons",
       "status": "implemented",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/HelpTutorialScreen.kt",
         "app/src/main/assets/help/index.html",
         "docs/USER_GUIDE.md"
       ],
@@ -431,11 +327,8 @@
     {
       "id": "device-runtime-policy",
       "title": "Observed device capability and conservative runtime policy",
-      "status": "implemented-device-validation-pending",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/DeviceRuntimePolicy.kt",
-        "app/src/main/kotlin/com/meshlit/models/DeviceRuntimeProbe.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ]
@@ -443,11 +336,8 @@
     {
       "id": "context-and-kv",
       "title": "Native context selection and KV key precision",
-      "status": "implemented-device-validation-pending",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/ModelRuntimeOptions.kt",
-        "app/src/main/kotlin/com/meshlit/pipeline/PipelineHost.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ]
@@ -455,11 +345,8 @@
     {
       "id": "hugging-face",
       "title": "Hub discovery, access tokens and optional hosted inference",
-      "status": "implemented-device-validation-pending",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/HuggingFaceClient.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/HuggingFacePanel.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ]
@@ -470,8 +357,7 @@
       "status": "implemented-device-validation-pending",
       "sources": [
         "app/src/main/assets/models/bundled-model.json",
-        "scripts/prepare-bundled-model.py",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/BundledModelInstaller.kt"
+        "scripts/prepare-bundled-model.py"
       ],
       "authority": [
         "MODELS"
@@ -480,13 +366,8 @@
     {
       "id": "online-models",
       "title": "Explicit online provider profiles and offline/online chat",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/providers/OnlineProviders.kt",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/OnlineModelClient.kt",
-        "app/src/main/kotlin/com/meshlit/providers/GatewayDashboardEndpoint.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/GatewayDashboardScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ],
@@ -497,11 +378,8 @@
     {
       "id": "power-costs",
       "title": "Observed battery power, workload policies and estimates",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/power/PowerRepository.kt",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/EnergyEstimate.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "SETTINGS"
       ]
@@ -509,20 +387,15 @@
     {
       "id": "external-devices",
       "title": "Actual USB/OTG discovery and storage grants",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/devices/ExternalDevices.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
       "id": "acceleration-settings",
       "title": "Supported defaults, native thread cap and explicit vendor roadmap",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/models/AccelerationPreferences.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/AccelerationScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ]
@@ -530,11 +403,8 @@
     {
       "id": "ssh-client",
       "title": "Pinned JSch remote command execution",
-      "status": "implemented",
-      "sources": [
-        "core-ssh/src/main/kotlin/com/meshlit/core/ssh/SshClient.kt",
-        "app/src/main/kotlin/com/meshlit/ssh/SshConnections.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "SSH"
       ]
@@ -542,11 +412,8 @@
     {
       "id": "listener-policy",
       "title": "Persisted validated rules gate Meshlit listeners",
-      "status": "implemented",
-      "sources": [
-        "core-firewall/src/main/kotlin/com/meshlit/core/firewall/PortAwareFirewall.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/FirewallSettingsScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "SETTINGS"
       ]
@@ -554,14 +421,8 @@
     {
       "id": "agent-management",
       "title": "Saved scopes, real jobs and registered tools",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/PowerDevicesScreens.kt",
-        "app/src/main/kotlin/com/meshlit/control/EnvironmentTools.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/AgentAccessPanel.kt",
-        "app/src/main/kotlin/com/meshlit/agent/AgentTaskPresets.kt",
-        "core-common/src/main/kotlin/com/meshlit/core/common/control/OperationGate.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [],
       "limitations": [
         "Saved task profiles are instructions, not independent autonomous teams. The current chat tool planner is on-device only; hosted native tool calls and model capability qualification remain open."
@@ -570,22 +431,15 @@
     {
       "id": "configuration-transfer",
       "title": "Reviewed versioned non-secret export/import",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/configuration/PortableConfiguration.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/ConfigurationScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
       "id": "media-options",
       "title": "Bounded phone image/camera input and existing audio paths",
-      "status": "partial",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/MediaOptionsScreen.kt",
-        "app/src/main/kotlin/com/meshlit/ui/screens/VisionScreen.kt",
-        "app/src/main/kotlin/com/meshlit/ui/screens/VoiceScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
@@ -593,7 +447,6 @@
       "title": "Microcontroller/Pi/sensor/radio identities and non-LLM role claims",
       "status": "partial",
       "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/DeviceDirectory.kt",
         "docs/media-iot-and-radio-nodes.md"
       ],
       "authority": []
@@ -611,13 +464,8 @@
     {
       "id": "scenario-model-router",
       "title": "Scenario rules, sequential model chains and answer comparisons",
-      "status": "implemented-validation-in-progress",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/ModelRouter.kt",
-        "app/src/main/kotlin/com/meshlit/routing/ModelRoutes.kt",
-        "app/src/main/kotlin/com/meshlit/routing/RouterTools.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/ModelRouterScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ]
@@ -625,10 +473,8 @@
     {
       "id": "chat-text-attachments",
       "title": "Bounded user-picked UTF-8 file references",
-      "status": "implemented-device-validation-pending",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/ChatAttachmentActions.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
@@ -636,9 +482,6 @@
       "title": "Vision upload, PNG image, WAV speech and async video adapters",
       "status": "implemented-provider-validation-pending",
       "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/OnlineMediaClient.kt",
-        "app/src/main/kotlin/com/meshlit/media/MediaGeneration.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/MediaGenerationScreen.kt",
         "docs/model-router-and-media.md"
       ],
       "authority": []
@@ -647,9 +490,6 @@
       "id": "local-model-behavior",
       "status": "implemented; contract tests; local model properties depend on weights",
       "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/LocalModelBehavior.kt",
-        "app/src/main/kotlin/com/meshlit/models/LocalBehaviorSettings.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/LocalBehaviorScreen.kt",
         "docs/local-model-behavior-and-training.md"
       ],
       "authority": [],
@@ -660,10 +500,7 @@
       "status": "implemented optional companion and SSH UI; actual Soup training proof pending",
       "sources": [
         "companions/training/meshlit_training.py",
-        "companions/training/README.md",
-        "app/src/main/kotlin/com/meshlit/training/TrainingHost.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/FineTuningScreen.kt",
-        "core-training/src/main/kotlin/com/meshlit/core/training/LocalLoraTrainer.kt"
+        "companions/training/README.md"
       ],
       "authority": [],
       "title": "Optional real Soup host fine-tuning"
@@ -671,23 +508,15 @@
     {
       "id": "native-local-checkpoints",
       "title": "Encrypted native CPU KV checkpoints",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/recovery/NativeCheckpointStore.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/RecoveryScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": []
     },
     {
       "id": "cloud-credential-management",
       "title": "Cloud resource/cost reads and encrypted credential/environment management",
-      "status": "source-built-live-account-acceptance-pending",
-      "sources": [
-        "core-cloud-mcp/src/main/kotlin/com/meshlit/core/cloudmcp/management/CloudProfiles.kt",
-        "core-cloud-mcp/src/main/kotlin/com/meshlit/core/cloudmcp/management/CloudApiClient.kt",
-        "app/src/main/kotlin/com/meshlit/cloud/CloudManagement.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/CloudManagementScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "CLOUD",
         "per-provider-human-agent",
@@ -698,11 +527,8 @@
     {
       "id": "ai-file-archives",
       "title": "AI asset inspection and bounded streaming ZIP/unzip",
-      "status": "implemented-device-storage-unverified",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/FileManagerScreen.kt",
-        "app/src/main/kotlin/com/meshlit/files/StreamingZip.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human-SAF-grants"
       ]
@@ -712,9 +538,6 @@
       "title": "Audit telemetry and optional OTLP collector",
       "status": "implemented-unit-and-Android-audit-tested; hosted-collector-validation-pending",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/observability/AuditTelemetry.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/AuditTelemetryScreen.kt",
-        "core-observability/src/main/kotlin/com/meshlit/core/observability/AuditJournal.kt",
         "docs/AUDIT_TELEMETRY.md"
       ]
     },
@@ -723,8 +546,6 @@
       "title": "Versioned first-use Terms and Privacy acceptance",
       "status": "implemented-unit-and-Android-agreement-tested",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/legal/LegalAgreementStore.kt",
-        "app/src/main/kotlin/com/meshlit/legal/LegalScreens.kt",
         "docs/PRIVACY_POLICY.md",
         "docs/TERMS_OF_USE.md"
       ],
@@ -738,8 +559,6 @@
       "title": "Restricted Play review APK/AAB and submission gates",
       "status": "candidate-not-store-approved",
       "sources": [
-        "app/src/playReview/AndroidManifest.xml",
-        "app/build.gradle.kts",
         "scripts/check-play-review.py",
         "docs/PLAY_DISTRIBUTION.md"
       ]
@@ -776,11 +595,8 @@
     {
       "id": "embedded-agent-gateway",
       "title": "Embedded MCP/A2A and buffered model gateway",
-      "status": "implemented",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/gateway/EmbeddedGateway.kt",
-        "app/src/main/kotlin/com/meshlit/gateway/GatewayHost.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "MODELS"
       ],
@@ -791,10 +607,8 @@
     {
       "id": "manual-command-input",
       "title": "Manual commands and instructions",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/ManualCommandsScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "HUMAN"
       ],
@@ -807,7 +621,6 @@
       "title": "VM-gated Security Lab assessments and read-only companions",
       "status": "implemented",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/security/SecurityLab.kt",
         "companions/cyber/meshlit_cyber.py"
       ],
       "authority": [
@@ -822,7 +635,6 @@
       "title": "VM package install/list/uninstall and pip name delegation",
       "status": "implemented",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/security/LabPackages.kt",
         "companions/cyber/meshlit_packages.py"
       ],
       "authority": [
@@ -835,12 +647,8 @@
     {
       "id": "manual-replica-journal",
       "title": "Manual signed fixed-membership recovery journal",
-      "status": "implemented; acceptance boundaries in CONTINUATION_2026_10_08.md",
-      "sources": [
-        "core-federation/src/main/kotlin/com/meshlit/core/federation/recovery/ReplicaJournal.kt",
-        "app/src/main/kotlin/com/meshlit/recovery/ReplicaHost.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/ReplicaRecoveryPanel.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human setup; independent opt-ins"
       ]
@@ -848,11 +656,8 @@
     {
       "id": "remote-agent-routes",
       "title": "Owner-enrolled JSON-response MCP/A2A routes",
-      "status": "implemented; acceptance boundaries in CONTINUATION_2026_10_08.md",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/gateway/RemoteAgentClient.kt",
-        "app/src/main/kotlin/com/meshlit/gateway/RemoteRoutes.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human setup; independent opt-ins"
       ]
@@ -882,11 +687,8 @@
     {
       "id": "operations-dashboard",
       "title": "Persisted local stop controls and bounded cluster inventory policy",
-      "status": "implemented for managed local paths; distributed and independent-service stop acceptance open",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/operations/StopCoordinator.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/OperationsScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human setup; saved agent delegation remains separate"
       ]
@@ -894,11 +696,8 @@
     {
       "id": "unified-ai-routes",
       "title": "Owner-configured LLM/MCP/A2A routing with human and delegated agent input",
-      "status": "implemented; streaming/OAuth/spend enforcement and runtime qualification open",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/gateway/UnifiedRoute.kt",
-        "app/src/main/kotlin/com/meshlit/gateway/UnifiedRouting.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human setup; saved agent delegation remains separate"
       ]
@@ -909,8 +708,7 @@
       "status": "implemented observation only; actual accelerator inference unavailable",
       "sources": [
         "companions/node/accelerators.py",
-        "companions/node/topology.py",
-        "app/src/main/kotlin/com/meshlit/gateway/AcceleratorHosts.kt"
+        "companions/node/topology.py"
       ],
       "authority": [
         "human setup; saved agent delegation remains separate"
@@ -919,11 +717,8 @@
     {
       "id": "platform-native-contracts",
       "title": "Cross-platform OS/fabric and native driver/kernel qualification contracts",
-      "status": "contracts implemented; installers and privileged execution backends planned",
-      "sources": [
-        "core-common/src/main/kotlin/com/meshlit/core/common/platform/PlatformContract.kt",
-        "core-common/src/main/kotlin/com/meshlit/core/common/platform/NativeBackendContract.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human setup; saved agent delegation remains separate"
       ]
@@ -943,16 +738,8 @@
     {
       "id": "hyperl-libraries",
       "title": "HyperL reference/native CPU, precision and encrypted datasets",
-      "status": "implemented",
-      "sources": [
-        "core-gpu/src/main/kotlin/com/meshlit/core/gpu/HyperLLibrary.kt",
-        "core-gpu/src/main/kotlin/com/meshlit/core/gpu/HyperLAdmission.kt",
-        "app/src/main/kotlin/com/meshlit/hyperl/HyperLWorkbenchController.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/HyperLScreen.kt",
-        "core-hyperl/src/main/kotlin/com/meshlit/core/hyperl/NativeCpu.kt",
-        "core-hyperl/src/main/kotlin/com/meshlit/core/hyperl/LargeData.kt",
-        "app/src/main/kotlin/com/meshlit/hyperl/HyperLDatasets.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "HYPERL",
         "HUMAN_ONLY"
@@ -963,9 +750,6 @@
       "title": "Global app/options/chat/article/device search and separate web/agent grants",
       "status": "implemented-unit-and-Samsung-local-tested-live-web-remote-pending",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/search/AppSearchService.kt",
-        "app/src/main/kotlin/com/meshlit/search/SearchAccess.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/GlobalSearchDialog.kt",
         "docs/SEARCH_AND_CLUSTER_OUTPUT.md"
       ],
       "authority": [
@@ -979,9 +763,6 @@
       "title": "Native formatted reply blocks, full reader and authoritative token details",
       "status": "implemented-Samsung-UI-tested",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/ui/modern/ReplyContent.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/ReplyFormatting.kt",
-        "app/src/main/kotlin/com/meshlit/chat/ChatTokenUsage.kt",
         "docs/CHAT_PRESENTATION.md"
       ],
       "authority": []
@@ -991,8 +772,6 @@
       "title": "Manual or evidence-bound Automatic whole-cluster output ceiling",
       "status": "implemented-policy-tested-physical-cluster-pending",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/chat/ClusterOutputBudget.kt",
-        "app/src/main/kotlin/com/meshlit/chat/ChatController.kt",
         "docs/SEARCH_AND_CLUSTER_OUTPUT.md"
       ],
       "authority": [
@@ -1003,14 +782,8 @@
     {
       "id": "ssh-node",
       "title": "Scoped public-key SSH app node and delegated node actions",
-      "status": "experimental; actual host SSH transport tests; Android/Internet/guest qualification open",
-      "sources": [
-        "core-ssh/src/main/kotlin/com/meshlit/core/ssh/NodeSshServer.kt",
-        "core-ssh/src/main/kotlin/com/meshlit/core/ssh/NodeSshProtocol.kt",
-        "app/src/main/kotlin/com/meshlit/ssh/NodeSshHost.kt",
-        "app/src/main/kotlin/com/meshlit/ssh/SshMcpTools.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/NodeSshCard.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "limitations": [
         "API 26+ inbound; explicit private IPv4; no shell/SFTP/forwarding/password/root; configured VM runtime required"
       ],
@@ -1021,12 +794,8 @@
     {
       "id": "production-candidate-channel",
       "title": "Separate Core candidate package and immutable feature admission",
-      "status": "implemented candidate boundary; production qualification remains open",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/BuildProfile.kt",
-        "app/src/productionCandidate/AndroidManifest.xml",
-        "core-common/src/main/kotlin/com/meshlit/core/common/control/OperationGate.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "limitations": [
         "shared inactive dependencies remain; debug signing; SDK telemetry/device endurance gates open"
       ],
@@ -1037,12 +806,8 @@
     {
       "id": "multiplatform-workspace-contracts",
       "title": "KMP language, visual and chat contracts with shared JVM reply reader",
-      "status": "implemented; common/JVM and Android compatibility checks; not full shared UI or runtime parity",
-      "sources": [
-        "shared-workspace/src/commonMain/kotlin/com/meshlit/workspace/Workspace.kt",
-        "shared-workspace/src/jvmMain/kotlin/com/meshlit/workspace/ReplyFormatting.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/WorkspaceStrings.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "limitations": [
         "English default; Simplified Chinese covers modern chat/model resources; advanced Android tools retain English"
       ],
@@ -1053,15 +818,8 @@
     {
       "id": "desktop-host-client",
       "title": "Experimental Compose desktop GUI and JVM CLI for explicit authenticated hosts",
-      "status": "implemented; actual TCP contract and Intel Mac native offscreen tests; live model/Windows/Linux acceptance open",
-      "sources": [
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/Main.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/HostClient.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/Cli.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/LocalEngine.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/Dashboards.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/VpnDashboard.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "limitations": [
         "Explicit compatible hosts, encrypted device-local usage estimates and optional read-only Tailscale observations. Automatic routing, provider billing caps and VPN configuration remain unavailable; live tailnet and physical-device qualification open."
       ],
@@ -1090,12 +848,8 @@
     {
       "id": "colibri-host",
       "title": "Optional authenticated Colibri host: Off/On/Auto",
-      "status": "implemented",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/models/ColibriClient.kt",
-        "app/src/main/kotlin/com/meshlit/colibri/ColibriBackend.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/ColibriScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human saved grants; separate agent and per-chat selection"
       ]
@@ -1105,9 +859,7 @@
       "title": "Experimental real ggwave PCM audio and English transcript",
       "status": "implemented",
       "sources": [
-        "core-gibberlink/src/main/cpp/bridge.cpp",
-        "app/src/main/kotlin/com/meshlit/gibberlink/GibberLinkHost.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/ConnectedToolsScreens.kt"
+        "core-gibberlink/src/main/cpp/bridge.cpp"
       ],
       "authority": [
         "human saved grants; separate agent and per-chat selection"
@@ -1119,11 +871,8 @@
     {
       "id": "local-cryptography",
       "title": "Built-in local JCA cryptography with separate agent opt-in",
-      "status": "implemented",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/crypto/CryptoEngine.kt",
-        "app/src/main/kotlin/com/meshlit/crypto/CryptoHost.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human saved grants; separate agent and per-chat selection"
       ]
@@ -1131,11 +880,8 @@
     {
       "id": "remote-chat-commands",
       "title": "Scoped multi-node SSH commands exposed to local chat",
-      "status": "implemented",
-      "sources": [
-        "app/src/main/kotlin/com/meshlit/remote/RemoteCommandHost.kt",
-        "app/src/main/kotlin/com/meshlit/chat/LocalChatTools.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "human saved grants; separate agent and per-chat selection"
       ]
@@ -1145,9 +891,7 @@
       "title": "Foreground signed WebRTC peer chat and scoped commands; device qualification pending",
       "status": "implemented",
       "sources": [
-        "app/src/main/assets/p2p/index.html",
-        "app/src/main/kotlin/com/meshlit/p2p/PeerChatHost.kt",
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/p2p/PeerWire.kt"
+        "app/src/main/assets/p2p/index.html"
       ],
       "authority": [
         "human saved grants; separate agent and per-chat selection"
@@ -1156,15 +900,8 @@
     {
       "id": "model-usage-budgets",
       "title": "Device-local model usage and estimate budgets",
-      "status": "partial",
-      "sources": [
-        "shared-workspace/src/jvmMain/kotlin/com/meshlit/workspace/UsageLedger.kt",
-        "app/src/main/kotlin/com/meshlit/providers/UsageHistory.kt",
-        "app/src/main/kotlin/com/meshlit/providers/OnlineProviders.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/UsageDashboard.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/DesktopUsage.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/UsageHistoryDashboard.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "CLOUD"
       ],
@@ -1177,14 +914,8 @@
     {
       "id": "optional-vpn-observations",
       "title": "Optional Tailscale companion and app-effective VPN dashboards",
-      "status": "implemented; local contract tests and Studio render passed; live tailnet and physical Android qualification open",
-      "sources": [
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/TailscaleProbe.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/VpnDashboard.kt",
-        "app/src/main/kotlin/com/meshlit/network/AndroidVpnObserver.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/VpnDashboard.kt",
-        "shared-workspace/src/jvmMain/kotlin/com/meshlit/workspace/TailscaleStatus.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "limitations": [
         "Read-only default-off observations; Android does not identify another app's VPN provider or expose tailnet peers. No VPN configuration, auto-enrollment or live-device proof."
       ],
@@ -1197,8 +928,6 @@
       "title": "Optional DeepSeek Harness host workspace",
       "status": "implemented host connection; shared agent engine and physical mobile qualification pending",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/harness/HarnessScreen.kt",
-        "app/src/main/kotlin/com/meshlit/harness/HarnessEndpoint.kt",
         "companions/studio-runtime/extension/deepseek-harness.cjs",
         "companions/deepseek-harness/launch.py"
       ],
@@ -1247,8 +976,6 @@
       "title": "Live voice diagnostics, explicit retry and natural speech providers",
       "status": "implemented in source; prior playback evidence; current live-human acceptance pending",
       "sources": [
-        "app/src/main/kotlin/com/meshlit/chat/HandsFreeVoice.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/HandsFreeVoiceDialog.kt",
         "companions/studio-runtime/extension/voice.cjs"
       ],
       "docs": [
@@ -1264,8 +991,6 @@
       "title": "Scoped resource catalog, durable request allowance and Studio inspector",
       "status": "implemented",
       "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/gateway/GatewayResources.kt",
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/gateway/GatewayClients.kt",
         "companions/studio-runtime/extension/resource-sharing.cjs"
       ],
       "authority": [],
@@ -1274,11 +999,8 @@
     {
       "id": "adaptive-replica-paths",
       "title": "Approved replica path selection and bounded read fallback",
-      "status": "implemented",
-      "sources": [
-        "core-federation/src/main/kotlin/com/meshlit/core/federation/recovery/ReplicaHttpTransport.kt",
-        "app/src/main/kotlin/com/meshlit/recovery/ReplicaHost.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [
         "RECOVERY"
       ],
@@ -1287,23 +1009,16 @@
     {
       "id": "verified-shard-recovery",
       "title": "Exact transfer integrity and verified partial model recovery",
-      "status": "implemented",
-      "sources": [
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/cluster/ShardAssembler.kt",
-        "core-inference/src/main/kotlin/com/meshlit/core/inference/cluster/ShardTransport.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [],
       "limits": "Trusted model/shard hashes required; no arbitrary RAM repair or distributed KV restoration"
     },
     {
       "id": "optional-gateway-prompt-protection",
       "title": "Optional gateway prompt heuristic with separately delegated agent toggle",
-      "status": "implemented",
-      "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/gateway/GatewayPolicy.kt",
-        "app/src/main/kotlin/com/meshlit/gateway/GatewayHost.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/GatewayScreen.kt"
-      ],
+      "status": "jvm-removed",
+      "sources": [],
       "authority": [],
       "limits": "Local heuristic only, not antivirus or universal injection prevention; mandatory security gates stay on"
     },
@@ -1312,9 +1027,6 @@
       "title": "Bounded user-directed and supervised autonomous agent teams",
       "status": "source-implemented-qualification-open",
       "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/AgentTeams.kt",
-        "app/src/main/kotlin/com/meshlit/teams/AgentTeams.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/DesktopTeams.kt",
         "companions/studio-runtime/extension/agent-teams.cjs"
       ],
       "authority": [
@@ -1329,9 +1041,6 @@
       "title": "Unified optional context and phone-automation adapters",
       "status": "source-implemented-qualification-open",
       "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/integrations/CompanionHttp.kt",
-        "shared-workspace/src/jvmMain/kotlin/com/meshlit/workspace/context/ContextHub.kt",
-        "app/src/main/kotlin/com/meshlit/integrations/ConnectedServices.kt",
         "companions/studio-runtime/extension/connected-services.cjs"
       ],
       "authority": [
@@ -1346,10 +1055,6 @@
       "title": "Owner-approved device connection choices and bounded contact checks",
       "status": "source-implemented-qualification-open",
       "sources": [
-        "core-mcp/src/main/kotlin/com/meshlit/core/mcp/control/DeviceConnectionCoordinator.kt",
-        "app/src/main/kotlin/com/meshlit/devices/DeviceConnectionHost.kt",
-        "app/src/main/kotlin/com/meshlit/ui/modern/DeviceConnectionPanel.kt",
-        "desktopApp/src/main/kotlin/com/meshlit/desktop/DesktopDeviceConnections.kt",
         "companions/studio-runtime/extension/device-connections.cjs"
       ],
       "authority": [
@@ -1429,51 +1134,119 @@
   ],
   "modules": [
     "app",
-    "core-advanced-engines",
-    "core-agent-memory",
-    "core-bootstrap",
-    "core-cloud-mcp",
-    "core-common",
-    "core-config",
-    "core-discovery",
+    "companions",
+    "configuration",
     "core-federation",
-    "core-files",
-    "core-firewall",
-    "core-flags",
     "core-gibberlink",
-    "core-gpu",
-    "core-guardrails",
     "core-hyperl",
     "core-inference",
-    "core-lifecycle",
-    "core-mcp",
-    "core-net",
-    "core-observability",
-    "core-orchestration",
-    "core-peer-security",
-    "core-probe",
-    "core-registry",
-    "core-role",
-    "core-sandbox",
-    "core-ssh",
     "core-terminal",
-    "core-training",
-    "core-trust",
-    "core-tunnel",
-    "core-users",
-    "desktop-device",
-    "desktop-engine",
-    "desktop-hyperl",
-    "desktop-ssh",
+    "crates",
     "desktopApp",
-    "feature-advanced",
-    "feature-ghosty",
+    "docs",
+    "examples",
+    "ohosApp",
+    "scripts",
     "shared-workspace"
   ],
   "acceptanceLedger": "PROGRESS.md",
   "phoneProof": false,
   "oversizedModelProof": false,
-  "unregisteredModuleDirectories": [
-    "core-stable-diffusion"
+  "unregisteredModuleDirectories": [],
+  "removedWithTheJvm": [
+    "acceleration-settings",
+    "adaptive-replica-paths",
+    "agent-management",
+    "ai-file-archives",
+    "autonomous-os",
+    "browser-agent",
+    "chat",
+    "chat-text-attachments",
+    "cloud-credential-management",
+    "cluster-planning",
+    "colibri-host",
+    "configuration-transfer",
+    "context-and-kv",
+    "desktop-host-client",
+    "device-runtime-policy",
+    "devices-groups",
+    "embedded-agent-gateway",
+    "external-devices",
+    "hugging-face",
+    "hyperl-libraries",
+    "listener-policy",
+    "local-cryptography",
+    "local-inference",
+    "logs",
+    "manual-command-input",
+    "manual-replica-journal",
+    "media-options",
+    "model-usage-budgets",
+    "models",
+    "monitor",
+    "multiplatform-workspace-contracts",
+    "native-local-checkpoints",
+    "network-tools",
+    "online-models",
+    "openclaw",
+    "operations-dashboard",
+    "optional-gateway-prompt-protection",
+    "optional-vpn-observations",
+    "permissions",
+    "platform-native-contracts",
+    "power-costs",
+    "production-candidate-channel",
+    "remote-agent-routes",
+    "remote-chat-commands",
+    "sandbox-vm",
+    "scenario-model-router",
+    "ssh-client",
+    "ssh-node",
+    "tasks",
+    "terminal",
+    "typed-backend",
+    "unified-ai-routes",
+    "verified-shard-recovery",
+    "worker-qr"
+  ],
+  "operationsRemovedWithTheJvm": [
+    "SETTINGS_READ",
+    "SETTINGS_PATCH",
+    "MODELS_LIST",
+    "MODEL_DOWNLOAD",
+    "MODEL_ADD_URL",
+    "MODEL_IMPORT",
+    "MODEL_IMPORT_SOURCES",
+    "MODEL_OPTIONS_SET",
+    "DEVICE_RUNTIME_STATUS",
+    "MODEL_LOAD",
+    "MODEL_GENERATE",
+    "MODEL_UNLOAD",
+    "MODEL_DELETE",
+    "CLUSTER_STATUS",
+    "CLUSTER_PLAN",
+    "CLUSTER_START",
+    "CLUSTER_WORKER_START",
+    "CLUSTER_STOP",
+    "RECOVERY_STATUS",
+    "CHECKPOINT_LIST",
+    "CHECKPOINT_SAVE",
+    "CHECKPOINT_RESTORE",
+    "CHECKPOINT_DELETE",
+    "MODEL_STARTUP_SET",
+    "TASK_LIST",
+    "TASK_CREATE",
+    "TASK_UPDATE",
+    "TASK_BATCH_UPDATE",
+    "TASK_DELETE",
+    "WORKSPACE_LIST",
+    "WORKSPACE_READ",
+    "WORKSPACE_WRITE",
+    "CLOUD_PROFILES",
+    "ENVIRONMENT_PROFILES",
+    "CLOUD_EXECUTE",
+    "BROWSER_STATUS",
+    "BROWSER_AUTONOMOUS_RUN",
+    "BROWSER_STOP"
   ]
 }
