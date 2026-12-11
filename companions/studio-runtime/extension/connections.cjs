@@ -16,13 +16,17 @@ function endpoint(text) {
 }
 const saved=c=>c.globalState.get('meshlit.connections',[]);
 async function addConnection(context, requestedService, sourceKind) {
- const service=requestedService||await vscode.window.showQuickPick(['Ollama','LM Studio','Strata','OmniRoute','FreeLLMAPI','OpenRouter','Hugging Face','OpenAI','Local/distributed server','Other OpenAI-compatible'],{title:'Add model connection'});if(!service)return;
- const defaults={'Ollama':'http://127.0.0.1:11434/v1','LM Studio':'http://127.0.0.1:1234/v1','Strata':'http://127.0.0.1:8080/v1','OmniRoute':'http://127.0.0.1:20128/v1','FreeLLMAPI':'http://127.0.0.1:3001/v1','OpenRouter':'https://openrouter.ai/api/v1','Hugging Face':'https://router.huggingface.co/v1','OpenAI':'https://api.openai.com/v1'};
+ const service=requestedService||await vscode.window.showQuickPick(['Ollama','LM Studio','Strata','Mesh-LLM','OmniRoute','FreeLLMAPI','OpenRouter','Hugging Face','OpenAI','Local/distributed server','Other OpenAI-compatible'],{title:'Add model connection'});if(!service)return;
+ const defaults={'Mesh-LLM':'http://127.0.0.1:9337/v1','Ollama':'http://127.0.0.1:11434/v1','LM Studio':'http://127.0.0.1:1234/v1','Strata':'http://127.0.0.1:8080/v1','OmniRoute':'http://127.0.0.1:20128/v1','FreeLLMAPI':'http://127.0.0.1:3001/v1','OpenRouter':'https://openrouter.ai/api/v1','Hugging Face':'https://router.huggingface.co/v1','OpenAI':'https://api.openai.com/v1'};
  if(service==='FreeLLMAPI'){
   const kind=await vscode.window.showQuickPick(['Desktop app','Server / Docker'],{title:'FreeLLMAPI installation'});if(!kind)return;
   if(kind==='Desktop app')defaults.FreeLLMAPI='http://127.0.0.1:31415/v1';
  }
  if(service==='Ollama'||service==='LM Studio')await vscode.window.showInformationMessage(service==='Ollama'?'Ollama ignores API keys by default. Keep its server on loopback; use an authenticated tunnel or HTTPS proxy for remote access. Choose a local model for host inference; this server can also offer cloud models.':'Enable the LM Studio server on a supported host. Keep local HTTP on loopback; use authentication and HTTPS or an authenticated tunnel for remote access. Intel Macs are not currently supported by LM Studio.');
+ if(service==='Mesh-LLM'){
+  sourceKind='mesh-llm';
+  void Promise.resolve(vscode.window.showInformationMessage('Connect an already-running Mesh-LLM endpoint. Its host controls local execution, peer routing and stage splits. Loopback describes the API location, not where inference runs. Review its private mesh membership first; Meshlit does not join a public mesh, install runtimes, or verify layer placement.')).catch(()=>{});
+ }
  const cluster=sources.clusterKinds.has(sourceKind);
  const input=await vscode.window.showInputBox({title:(cluster?sources.label({sourceKind,service}):service)+' API endpoint',value:defaults[service]||'',prompt:cluster?'Enter the coordinator’s OpenAI-compatible HTTPS API or authenticated loopback tunnel. Pair workers on the coordinator.':'Your running OpenAI-compatible endpoint.'});if(!input)return;
  const url=endpoint(input);
@@ -39,7 +43,7 @@ async function addConnection(context, requestedService, sourceKind) {
  if(models.length){const picked=await vscode.window.showQuickPick(models.map(m=>({label:m.id,description:m.cost+' · provider-reported',model:m.id})),{title:'Select a model reported by '+service});model=picked?.model;}
  else model=await vscode.window.showInputBox({title:'Exact provider model ID'});
  if(!model)return;
- const gateway=['OmniRoute','FreeLLMAPI','OpenRouter','Hugging Face','Local/distributed server','Other OpenAI-compatible'].includes(service);
+ const gateway=['Mesh-LLM','OmniRoute','FreeLLMAPI','OpenRouter','Hugging Face','Local/distributed server','Other OpenAI-compatible'].includes(service);
  let pricing={};
  if(!gateway){
   const rates=await vscode.window.showInputBox({title:'Optional reviewed USD prices per million tokens',prompt:'input,output (for example 0.20,0.80). Leave blank for unknown. Estimates are not provider billing caps.'});
@@ -55,7 +59,7 @@ async function addModelSource(context, source) {
  if(source==='cloud')return addConnection(context,undefined,'cloud');
  const selected=sources.sources.find(item=>item.id===source);
  if(!selected)return;
- const service={strata:'Strata',ollama:'Ollama',lmstudio:'LM Studio',bionic:'LM Studio Bionic'}[source]||'Local/distributed server';
+ const service={'mesh-llm':'Mesh-LLM',strata:'Strata',ollama:'Ollama',lmstudio:'LM Studio',bionic:'LM Studio Bionic'}[source]||'Local/distributed server';
  return addConnection(context,service,source);
 }
 async function chooseConnection(context, preferredId, {launchActions=false}={}) {
@@ -68,6 +72,7 @@ async function chooseConnection(context, preferredId, {launchActions=false}={}) 
  }
  available.push(...separator('Add a source'),{label:'$(cloud) Online provider API…',source:'cloud'},
   {label:'$(device-desktop) Model server or device…',source:'device'},
+  {label:'$(organization) Mesh-LLM coordinator…',source:'mesh-llm'},
   {label:'$(organization) LAN cluster coordinator…',source:'local-cluster'},
   {label:'$(remote) Remote cluster coordinator…',source:'remote-cluster'});
  if(launchActions)available.push(...separator('Agents, bots, and tools'),

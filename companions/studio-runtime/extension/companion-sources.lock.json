@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-10-31",
+  "reviewedAt": "2026-11-14",
   "sources": [
     {
       "id": "claude-mem",
@@ -37,6 +37,18 @@
       "uiPath": "/",
       "description": "Open your self-hosted coworkers, governed browser computers, routines, policy and audit workspace.",
       "prerequisites": "A configured source deployment with Bun, Docker, PostgreSQL, model access and CopilotKit Intelligence configuration. Its health endpoint does not prove identity, authentication or model readiness. AG-UI is separate from MCP."
+    },
+    {
+      "id": "suparagent",
+      "name": "Suparagent",
+      "repository": "https://github.com/Anil-matcha/suparagent",
+      "revision": "8ededd4b0f6b0021ac507d0ca05ae83bce48a2df",
+      "license": "Apache-2.0",
+      "documentationPath": "docs/SELF-HOSTING.md",
+      "healthPath": "/api/v1/health",
+      "uiPath": "/",
+      "description": "Open named coworkers, teams, memory, routines, task boards and optional agent computers in your own Suparagent workspace. Export a Meshlit bot profile to its portable agent format from Bots.",
+      "prerequisites": "Owner-installed self-hosted service; default loopback port 8000. Choose engines, accounts and approval settings inside Suparagent. Desktop app ports/authentication differ; use the self-hosted web service for browser handoff. A health reply does not verify identity or model readiness."
     }
   ]
 }

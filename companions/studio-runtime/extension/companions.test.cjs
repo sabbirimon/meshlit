@@ -14,6 +14,32 @@ function fixture() {
   return {values, secrets, inputs, sent, opened, executed, webview, receive: value => receive(value), dispose: () => dispose(), probes: () => probes, setName: value => { name = value; }, pickFirst: () => { picked = true; }, key: module.exports.KEY};
 }
 
+test('shared shell traffic is ignored while companion actions still validate source IDs', async () => {
+  const f = fixture();
+  for (const input of [
+    {op: 'meshlit.shell', action: 'ready'},
+    {op: 'meshlit.shell', action: 'navigate', id: 'openbot'},
+    {op: 'unknown', id: 'openbot'},
+    {}, null
+  ]) await f.receive(input);
+  assert.deepEqual(f.sent, []);
+  assert.equal(f.probes(), 0);
+  assert.equal(f.values.size, 0);
+  assert.equal(f.secrets.size, 0);
+  assert.deepEqual(f.opened, []);
+  assert.deepEqual(f.executed, []);
+  for (const op of ['save', 'remove', 'check', 'cancel', 'open', 'source', 'docs', 'mcp', 'removeMcp']) {
+    await f.receive({op, id: 'unknown-companion'});
+    assert.equal(f.sent.at(-1).message, 'Unknown companion');
+  }
+  assert.equal(f.sent.length, 9);
+  assert.equal(f.probes(), 0);
+  assert.equal(f.values.size, 0);
+  assert.equal(f.secrets.size, 0);
+  assert.deepEqual(f.opened, []);
+  assert.deepEqual(f.executed, []);
+});
+
 test('dashboard saves locally; only an explicit check or open contacts the companion', async () => {
   const f = fixture(); await f.receive({op: 'ready'});
   assert.equal(f.sent.at(-1).rows[0].config.apiOrigin, 'http://127.0.0.1:37701');
@@ -63,4 +89,12 @@ test('paired connector stores only a secret reference, and removal closes chats 
   assert.equal(f.probes(), 0); assert.equal(f.executed.length, 0);
   f.pickFirst(); await f.receive({op: 'removeMcp', id: 'openmausbot'});
   assert(f.executed.includes('meshlit.revokeMcp')); assert.equal(f.secrets.size, 0); assert.equal(f.values.get('meshlit.mcp').length, 0);
+});
+
+test('Suparagent dashboard saves and opens its own workspace with no borrowed paired-MCP button',async()=>{
+ const f=fixture();await f.receive({op:'save',id:'suparagent',config:actual.defaults('suparagent')});
+ assert.equal(f.probes(),0);await f.receive({op:'open',id:'suparagent'});assert.deepEqual(f.opened,['http://127.0.0.1:8000/']);
+ const section=f.webview.html.split('data-id="suparagent"')[1].split('</section>')[0];
+ assert.match(section,/portable bot export/);assert(!section.includes('data-op="mcp"'));
+ await f.receive({op:'mcp',id:'suparagent'});assert.equal(f.values.get('meshlit.mcp'),undefined);
 });

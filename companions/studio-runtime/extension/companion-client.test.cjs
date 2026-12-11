@@ -74,3 +74,14 @@ test('workspace and documentation destinations are pinned and validated', () => 
   }
   assert.throws(() => sourceUrl('../../bad'));
 });
+
+test('Suparagent uses its own public health route without claiming identity, engine or paired MCP', async()=>{
+ const config=defaults('suparagent');assert.equal(config.apiOrigin,'http://127.0.0.1:8000');
+ const result=await checkCompanion('suparagent',config,{request:async(url,options)=>{
+  assert.equal(url,'http://127.0.0.1:8000/api/v1/health');assert.equal(options.credentials,'omit');assert.equal(options.redirect,'error');
+  return json({status:'ok',token:'never-forward'});
+ }});
+ assert.equal(result.status,'endpoint-responding');assert.equal(result.identityVerified,false);assert.equal(result.generationVerified,false);
+ assert(!JSON.stringify(result).includes('never-forward'));assert.equal(uiUrl('suparagent',config),'http://127.0.0.1:8000/');
+ assert.equal((await checkCompanion('suparagent',config,{request:async()=>json({app:'openmausbot',pid:123,static:true})})).status,'unexpected-response');
+});

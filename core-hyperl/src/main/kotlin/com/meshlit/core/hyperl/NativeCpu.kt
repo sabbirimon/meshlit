@@ -46,11 +46,21 @@ object NativeCpu {
         context.ensureActive()
         return result
     }
+    fun engineVersion(): String {
+        check(loaded)
+        return NativeBridge.engineVersion()
+    }
+    fun rmsnorm(x: FloatArray, weight: FloatArray? = null, eps: Float = 1e-5f): FloatArray {
+        check(loaded)
+        return NativeBridge.rmsnorm(x, weight, eps)
+    }
 }
 
 fun interface NativeCancellation { fun cancelled(): Boolean }
 internal object NativeBridge {
     @JvmStatic external fun version(): String
+    @JvmStatic external fun engineVersion(): String
+    @JvmStatic external fun rmsnorm(x: FloatArray, weight: FloatArray?, eps: Float): FloatArray
     @JvmStatic external fun execute(inputs: Array<FloatArray>, operations: IntArray, a: IntArray, b: IntArray,
                                    output: Int, cancellation: NativeCancellation): FloatArray
     @JvmStatic external fun precise(input: FloatArray, cancellation: NativeCancellation): Float

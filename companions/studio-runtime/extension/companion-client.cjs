@@ -30,6 +30,7 @@ function defaults(id, uid) {
   sourceFor(id);
   const safeUid = Number.isInteger(uid) && uid >= 0 ? uid : 77;
   if (id === 'claude-mem') return {apiOrigin: `http://127.0.0.1:${37700 + safeUid % 100}`, uiOrigin: `http://127.0.0.1:${37700 + safeUid % 100}`, mcpUrl: 'http://127.0.0.1:37790/mcp'};
+  if (id === 'suparagent') return {apiOrigin: 'http://127.0.0.1:8000', uiOrigin: 'http://127.0.0.1:8000'};
   if (id === 'openmausbot') return {apiOrigin: 'http://127.0.0.1:8799', uiOrigin: 'http://127.0.0.1:8799'};
   return {apiOrigin: 'http://127.0.0.1:3001', uiOrigin: 'http://127.0.0.1:3010'};
 }

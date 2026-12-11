@@ -4,14 +4,14 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const {render,validateSettings}=require('./main-pages.cjs');
-function fixture(getRuntime){
+function fixture(getRuntime,connections){
  const commands=new Map(),calls=[],panels=[],updates=[],settings=new Map(),saved=new Map();let directory=true,updateFailure=false,reviewApproved=true;
  const api={ViewColumn:{One:1},ConfigurationTarget:{Global:1},FileType:{Directory:2},Uri:{file:value=>({scheme:'file',fsPath:value})},
   workspace:{fs:{stat:async()=>({type:directory?2:1})},getConfiguration:()=>({get:(key,fallback)=>settings.has(key)?settings.get(key):fallback,update:async(key,value,target)=>{if(updateFailure)throw Error('Write failed');updates.push([key,value,target]);settings.set(key,value);}})},
   commands:{registerCommand:(id,handler)=>{commands.set(id,handler);return {dispose(){}};},executeCommand:async(...args)=>args[0]==='meshlit.reviewProject'?reviewApproved:calls.push(args)}};
  const shell={createPanel:()=>{const panel={sent:[],title:'test',reveal(){this.revealed=true;},onDidDispose:handler=>panel.close=handler,webview:{postMessage:async message=>panel.sent.push(message),onDidReceiveMessage:handler=>panel.receive=handler}};panels.push(panel);return panel;}};
  const loaded={exports:{}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'main-pages.cjs'),'utf8'),{module:loaded,require:name=>name==='./shell.cjs'?shell:require(name)});
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'main-pages.cjs'),'utf8'),{module:loaded,require:name=>name==='./shell.cjs'?shell:name==='./connections.cjs'&&connections?connections:require(name)});
  loaded.exports.register({subscriptions:[],globalState:{get:(key,fallback)=>saved.get(key)||fallback}},api,{getRuntime});
  return {commands,calls,panels,updates,settings,saved,setReviewApproved:value=>reviewApproved=value,setDirectory:value=>directory=value,setFailure:value=>updateFailure=value,open:async kind=>{await commands.get('meshlit.main'+kind)();return panels.at(-1);}};
 }
@@ -111,6 +111,19 @@ test('observed runtime identity is used only on its matching bundled model card'
   assert.match(cards[0],/Starter catalog label/);assert.doesNotMatch(cards[0],/Observed reasoning model|role="status">Loading/);
   assert.match(cards[1],/Observed reasoning model/);assert.match(cards[1],/role="status">Loading/);
  }finally{models.accept(previous);}
+});
+
+
+test('Mesh-LLM dashboard action awaits setup, refreshes and reports errors',async()=>{
+ let finish,called=0;
+ const f=fixture(undefined,{addModelSource:async(context,id)=>{assert.equal(id,'mesh-llm');called++;await new Promise(resolve=>finish=resolve);f.saved.set('meshlit.connections',[{id:'mesh',service:'Mesh-LLM',model:'fixture'}]);}});
+ const panel=await f.open('Models');
+ const pending=panel.receive({mainPage:true,op:'meshLlm'});
+ await panel.receive({mainPage:true,op:'meshLlm'});assert.equal(called,1);
+ finish();await pending;assert.match(panel.webview.html,/fixture/);assert.equal(panel.sent.at(-1).type,'mainPageIdle');
+ const failure=fixture(undefined,{addModelSource:async()=>{throw Error('Invalid API key');}});
+ const failed=await failure.open('Models');await failed.receive({mainPage:true,op:'meshLlm'});
+ assert.equal(failed.sent.find(m=>m.type==='mainPageResult').error,'Invalid API key');assert.equal(failed.sent.at(-1).type,'mainPageIdle');
 });
 
 test('chat profiles stage validated limits and require the normal save action',()=>{

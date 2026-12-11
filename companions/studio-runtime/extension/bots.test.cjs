@@ -100,3 +100,15 @@ test('saved notification does not block immediate details or chat actions',async
   assert.equal(f.opened[0].id,saved.id);
  } finally { dismiss?.(); }
 });
+
+test('dashboard and details export saved instructions only, not webview injected fields',async()=>{
+ const f=fixture();f.values.set('meshlit.bots',[bot]);const writes=[];
+ f.vscode.window.showSaveDialog=async()=>({scheme:'file'});
+ f.vscode.workspace={fs:{writeFile:async(_uri,data)=>writes.push(JSON.parse(data.toString()))}};
+ const page=f.open();assert.match(page.webview.html,/Export for Suparagent/);
+ await page.receive({botsPage:true,op:'exportSuparagent',id:bot.id,instructions:'Injected'});
+ const details=await f.commands.get('meshlit.openBotDetails')(bot.id);
+ await details.receive({botDetailsPage:true,op:'exportSuparagent',id:'other'});
+ assert.equal(writes.length,2);for(const value of writes)assert.deepEqual(value.agent,{name:bot.name,instructions:bot.instructions});
+ assert.equal(f.opened.length,0);assert.equal(f.calls.length,0);
+});
