@@ -112,3 +112,8 @@ ohosApp/signing-config*.json5
 
 # JVM crash dumps can contain memory-resident secrets and are never source.
 *.hprof
+
+# Generated offline manuals. The illustrated guide is rebuilt by
+# scripts/build-visual-guide.py and the PDF is 800KB of derived output;
+# the repository tracks no PDFs, so it is not source.
+output/

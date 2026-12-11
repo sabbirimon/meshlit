@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-14",
+  "upstreamRevision": "8ededd4b0f6b0021ac507d0ca05ae83bce48a2df",
+  "sourceModified": false,
+  "platform": "macOS Intel x86_64",
+  "python": "3.14.0",
+  "install": {
+    "backend": "uv sync --frozen --no-dev --python /usr/local/bin/python3.14 --no-install-package faster-whisper --no-install-package onnxruntime --no-install-package ctranslate2",
+    "dependencyPinsChanged": false,
+    "omittedOptionalLocalSpeechPackages": [
+      "faster-whisper",
+      "onnxruntime",
+      "ctranslate2"
+    ],
+    "reason": "Pinned onnxruntime 1.31.1 has no Intel macOS wheel or sdist. Upstream local_whisper checks dependency presence and reports unavailable.",
+    "cryptography": "Pinned 50.0.1 built locally against installed OpenSSL with isolated cached Rust toolchain",
+    "frontend": "npm ci --ignore-scripts --no-audit --no-fund; NEXT_TELEMETRY_DISABLED=1 node scripts/build-ui.js",
+    "frontendBuildPassed": true
+  },
+  "validation": {
+    "liveLoopbackHealth": true,
+    "actualStaticPages": true,
+    "authenticatedNativeAgentImport": true,
+    "actualMeshlitExportUsed": true,
+    "nativeAgentExport": true,
+    "importedApprovalMode": "ask",
+    "apiRejectsMetadataWhenExecutionGateOff": true,
+    "providerGeneration": false,
+    "computerExecution": false,
+    "dockerInstalled": false,
+    "localSpeechQualified": false
+  },
+  "persistentService": {
+    "origin": "http://127.0.0.1:8000",
+    "pidAtCheck": 15207,
+    "bindVerified": "127.0.0.1:8000 only",
+    "stateDirectory": "/Users/code/Documents/Codex/output/suparagent-local-20261114/workspace",
+    "ownerConfigured": false,
+    "setupAllowed": true,
+    "loopbackTrust": "off",
+    "hostExecutionDisabled": true,
+    "toolsEnabled": false,
+    "browserEnabled": false,
+    "syntheticQaDataIncluded": false
+  },
+  "testStateDirectory": "/Users/code/Documents/Codex/output/suparagent-local-20261114/qa-import",
+  "logs": [
+    "/tmp/suparagent-ui-build-20261114.log",
+    "/tmp/suparagent-uv-sync-core-20261114.log",
+    "/tmp/suparagent-live-test-20261114.log"
+  ],
+  "limits": [
+    "Normal first-run owner setup remains required by upstream. Meshlit chat itself stays passwordless.",
+    "API health does not authenticate service identity or prove inference.",
+    "No model/provider account or actual task execution qualified.",
+    "No automatic startup service registered."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-11-14",
+  "repository": "https://github.com/Anil-matcha/suparagent",
+  "revision": "8ededd4b0f6b0021ac507d0ca05ae83bce48a2df",
+  "license": "Apache-2.0",
+  "reviewedFilesSha256": {
+    "LICENSE": "c95bae1d1ce0235ecccd3560b772ec1efb97f348a79f0fbe0a634f0c2ccefe2c",
+    "backend/app/routers/router.py": "529a5e27612b24c1a111569481993f169c06052fe08c802bbac1ac1f71e275d3",
+    "backend/app/services/agent_package.py": "7e695d3e694e485cec0431423b5f3ba676cfaa025e9941f3504ce4b7d532d346"
+  },
+  "integration": "optional-loopback-workspace-and-portable-agent-export",
+  "healthPath": "/api/v1/health",
+  "agentFormat": "suparagent.agent",
+  "agentFormatVersion": 1,
+  "sourceCopied": false,
+  "runtimeBundled": false,
+  "liveAgentQualified": false,
+  "nativeMcpBridgeImplemented": false,
+  "validation": {
+    "sourcePreparationVerified": true,
+    "focusedTestsPassed": 29,
+    "extensionSuiteTestsPassed": 235,
+    "nativeUiQualified": false,
+    "liveServiceQualified": true,
+    "liveQualificationRecord": "live-checkpoint-20261114.json",
+    "providerGenerationQualified": false
+  }
+}

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: LicenseRef-HyperL-Community-1.0 */
 #include "hyperl.h"
+#include "include/hyperl_engine.h"
 #include <jni.h>
 #include <stdlib.h>
 
@@ -126,3 +127,43 @@ JNIEXPORT jfloat JNICALL Java_com_meshlit_core_hyperl_NativeBridge_precise(
     if (status != HL_OK) fail(env, status);
     return result;
 }
+
+JNIEXPORT jstring JNICALL Java_com_meshlit_core_hyperl_NativeBridge_engineVersion(JNIEnv *env, jclass cls) {
+    (void)cls;
+    return (*env)->NewStringUTF(env, hl_engine_version());
+}
+
+JNIEXPORT jfloatArray JNICALL Java_com_meshlit_core_hyperl_NativeBridge_rmsnorm(
+    JNIEnv *env, jclass cls, jfloatArray x_arr, jfloatArray w_arr, jfloat eps) {
+    (void)cls;
+    if (!x_arr) return NULL;
+    jsize n = (*env)->GetArrayLength(env, x_arr);
+    if (n <= 0) return NULL;
+
+    float *x = malloc((size_t)n * sizeof(float));
+    float *out = malloc((size_t)n * sizeof(float));
+    float *w = NULL;
+    if (w_arr) {
+        w = malloc((size_t)n * sizeof(float));
+        (*env)->GetFloatArrayRegion(env, w_arr, 0, n, w);
+    }
+    (*env)->GetFloatArrayRegion(env, x_arr, 0, n, x);
+
+    hl_tensor_desc_t desc = { .dtype = HL_DTYPE_F32, .ndim = 1, .shape = {n, 1, 1, 1} };
+    hl_tensor_t tx = { .desc = desc, .data = x, .device = HL_DEVICE_CPU };
+    hl_tensor_t tout = { .desc = desc, .data = out, .device = HL_DEVICE_CPU };
+    hl_tensor_t tw = { .desc = desc, .data = w, .device = HL_DEVICE_CPU };
+
+    hl_status_t status = hl_kernel_rmsnorm(NULL, &tx, w ? &tw : NULL, eps, &tout);
+    jfloatArray res = NULL;
+    if (status == HL_SUCCESS) {
+        res = (*env)->NewFloatArray(env, n);
+        if (res) (*env)->SetFloatArrayRegion(env, res, 0, n, out);
+    }
+
+    free(x);
+    free(out);
+    if (w) free(w);
+    return res;
+}
+
