@@ -6,6 +6,9 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 
 ## Next-agent acceptance queue
 
+- [ ] Start with Studio packaging. Record the edition, source commit, expected chat actions and VSIX digest. Check the archive contents, then install it into an empty editor profile and invoke each expected action from chat. Save the observed result for each action. Rebuild and repeat if a promised action is missing.
+- [ ] Exercise a configured provider through the installed client, including cancellation. Qualify the desktop package on Apple silicon and Windows x64. Track Windows ARM64 separately because the audited legacy local-engine detector returns `unsupported`.
+
 - [ ] Run the physical ARM64 and desktop pairing journey, including cancel, dropout, reconnect, duplicate detection and revocation.
 - [ ] Qualify physical speech output and keyboard input, background/resume, and a sustained session. Record hardware, package digests and elapsed time.
 - [ ] Port one missing Android journey end to end. For ARTEX, qualify Android file selection and compare its offline report handling with the restored desktop viewer.

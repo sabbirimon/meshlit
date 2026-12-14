@@ -8,7 +8,9 @@ Updated 14 December 2026 against the [Companions preview](https://github.com/sab
 
 ## Start here next session
 
-Start with one physical ARM64 phone and one desktop. Record their package revisions, OS versions, transport and model digest. Complete a local chat, cancel a second request and reconnect. Then submit one uniquely identified job to the paired peer, interrupt transport and reconnect. Check both ends for completion, cancellation or a recorded failure and for duplicate execution. Revoke the pairing and verify the old peer loses access. Keep synthetic test conversations and anonymized receipts. This first milestone is job routing. Model-layer placement has a separate gate.
+First reconcile the Studio candidate with the intended edition and run the installed chat actions. Record the digest, source revision, expected action and observed result. The [14 December audit](../../PROGRESS.md#studio-release-audit--14-december-2026) and [ordered checklist](../../TODO.md#next-agent-acceptance-queue) give the starting evidence.
+
+Next use one physical ARM64 phone and one desktop. Record their package revisions, OS versions, transport and model digest. Complete a local chat, cancel a second request and reconnect. Then submit one uniquely identified job to the paired peer, interrupt transport and reconnect. Check both ends for completion, cancellation or a recorded failure and for duplicate execution. Revoke the pairing and verify the old peer loses access. Keep synthetic test conversations and anonymized receipts. This first milestone is job routing. Model-layer placement has a separate gate.
 
 ## Phase coverage and upcoming tasks
 

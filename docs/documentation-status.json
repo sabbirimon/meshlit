@@ -58,7 +58,7 @@
       "class": "active",
       "scope": "workflow guidance; current owner instructions and scoped evidence govern",
       "title": "Meshlit agent instructions",
-      "contentSha256WithoutTrackingBlock": "66d964078b15f995db1380e21455795ba08cb64f6e1721acd8be724db6710a41"
+      "contentSha256WithoutTrackingBlock": "b6152ae90983908768f1cef0a18653647d76b4d1c5832f328ea0cf6b055c9ed1"
     },
     {
       "path": "AGENT_BUILD.md",
@@ -128,14 +128,14 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit implementation and qualification plan",
-      "contentSha256WithoutTrackingBlock": "685b992b259f2668fe8eb5acacceb988fb251da8cea97d5a1453717dcaa08073"
+      "contentSha256WithoutTrackingBlock": "1838d483a1eb2e54360bd24ae213cfb89476f1b6473732f04b446b903bca951d"
     },
     {
       "path": "PROGRESS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit progress and evidence",
-      "contentSha256WithoutTrackingBlock": "28f0ee6c66eb526e0f0c11d459ce37f95286127b65e193393d2adac785fc28a3"
+      "contentSha256WithoutTrackingBlock": "85984d307216373784ca519da4ff94e171564635ea84efaa5c723fb3890ec0e6"
     },
     {
       "path": "README.md",
@@ -170,7 +170,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit current implementation and acceptance queue",
-      "contentSha256WithoutTrackingBlock": "dac086a0a3d00f1930482ad208d7d0b2d9a28dc3d3ccfd2f8fb270761de5f227"
+      "contentSha256WithoutTrackingBlock": "cf62cefa3d4bc9251224fe04e035e0944055dd66e77639b9bdde930850291256"
     },
     {
       "path": "app/BUILD_GUIDE.md",
@@ -1010,7 +1010,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "MeshLit native roadmap and next-agent handoff",
-      "contentSha256WithoutTrackingBlock": "8a127d6e646a68d543348e2b53dff339a3f7243a5c8d864726066753fccb3f39"
+      "contentSha256WithoutTrackingBlock": "81250cb14f62736346387bb06ff241e786854b54df154902050c8c9c1bc1c9c7"
     },
     {
       "path": "docs/architecture/current-state.md",

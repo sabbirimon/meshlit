@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: workflow guidance; current owner instructions and scoped evidence govern. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Current native release handoff
+
+Start with the [ordered acceptance queue](TODO.md#next-agent-acceptance-queue), then consult the [release audit](PROGRESS.md#studio-release-audit--14-december-2026) and [native roadmap](docs/architecture/UPGRADE_PLAN.md). Record the tested edition and archive digest when closing a release task.
+
 ## Start here
 Read `README.md`, `settings.gradle.kts`, `docs/architecture/current-state.md`,
 and `docs/improvement-and-stryker-plan.md`. Verify the source before assuming a

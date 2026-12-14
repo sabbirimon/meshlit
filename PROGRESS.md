@@ -4,6 +4,12 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Studio release audit · 14 December 2026
+
+The native host passed 30 Rust tests on Intel macOS. Six Studio-runtime tests passed for Suparagent profile import/export and Mesh-LLM preset routing. Live provider behavior still needs a configured endpoint. These suites exercise separate source paths from the installed extension.
+
+The inspected Studio 2.0.53 Intel Mac VSIX matched the published SHA-256, `b0d9d0b1fc71e5075bcdcbc957eac089b1af218f9cc13dddb2efe69001b77e80`. The package and its activation entry point lack several features present in another Studio source line. Each edition needs its own list of expected features and an installed-package check. Apple silicon and Windows execution remain unverified in this audit. [Preview asset](https://github.com/sabbirimon/meshlit/releases/tag/desktop-review-2026.12.14) · [Acceptance queue](TODO.md)
+
 ## Released baseline and remaining evidence
 
 The December preview qualified packaged local chat on Intel Mac and the Android emulator. Studio 2.0.52 exposed 42 distinct controls across five dashboards. All four Mac voices produced audio. Physical Android speech and sustained multi-device decoding remain open. The follow-up desktop preview restores offline ARTEX report review, with search, severity filters, reported verification and counts-only copy. Historical Android candidates and the 2.0.48 Mac package contain the earlier Kotlin implementation. See the [phase-by-phase status and ARTEX audit](docs/architecture/UPGRADE_PLAN.md).
