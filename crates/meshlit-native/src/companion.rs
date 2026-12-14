@@ -10,8 +10,15 @@ pub(crate) fn post(
     bearer: Option<&str>,
     limit: usize,
 ) -> Result<Value, Box<dyn Error>> {
+    // Cold prompt evaluation can take several minutes on CPU-only Android devices.
+    // The UI can still cancel the isolated chat worker immediately.
+    let timeout = if cfg!(target_os = "android") && path == "/v1/chat/completions" {
+        600
+    } else {
+        120
+    };
     let mut request = minreq::post(format!("http://127.0.0.1:{port}{path}"))
-        .with_timeout(120)
+        .with_timeout(timeout)
         .with_max_redirects(0)
         .with_max_headers_size(16 * 1024)
         .with_max_status_line_length(1024)
