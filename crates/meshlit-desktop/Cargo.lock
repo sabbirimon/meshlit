@@ -1322,6 +1322,7 @@ name = "meshlit-desktop"
 version = "0.1.0"
 dependencies = [
  "android-activity",
+ "cc",
  "eframe",
  "getrandom 0.3.4",
  "image",

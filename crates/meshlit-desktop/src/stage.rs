@@ -276,3 +276,42 @@ pub fn paint(
     }
     response.on_hover_text("Take a walk")
 }
+
+pub fn outfit(
+    ctx: &egui::Context,
+    index: usize,
+    look: crate::wardrobe::Look,
+) -> egui::TextureHandle {
+    let bases: [&[u8]; 4] = [
+        include_bytes!("../assets/look-stylist.png"),
+        include_bytes!("../assets/look-fighter.png"),
+        include_bytes!("../assets/look-athlete.png"),
+        include_bytes!("../assets/look-photographer.png"),
+    ];
+    let layers: [&[u8]; 5] = [
+        include_bytes!("../assets/look-top.png"),
+        include_bytes!("../assets/look-bottom.png"),
+        include_bytes!("../assets/look-jacket.png"),
+        include_bytes!("../assets/look-necklace.png"),
+        include_bytes!("../assets/look-tattoo.png"),
+    ];
+    let mut image = image::load_from_memory(bases[index]).unwrap().to_rgba8();
+    for (piece, bytes) in crate::wardrobe::PIECES.iter().zip(layers) {
+        if look.get(piece) {
+            image::imageops::overlay(
+                &mut image,
+                &image::load_from_memory(bytes).unwrap().to_rgba8(),
+                0,
+                0,
+            );
+        }
+    }
+    ctx.load_texture(
+        "wardrobe",
+        egui::ColorImage::from_rgba_unmultiplied(
+            [image.width() as usize, image.height() as usize],
+            &image,
+        ),
+        egui::TextureOptions::LINEAR,
+    )
+}

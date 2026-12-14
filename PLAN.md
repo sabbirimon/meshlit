@@ -4,6 +4,9 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+Desktop Studio now hosts the native companion room. Searchable settings, grouped permissions, four speech styles and per-character wardrobes are included in the preview. Follow-up qualification covers physical Android speech engines and additional desktop architectures.
+
+
 ## Companion scene qualification · 14 December 2026
 
 Build and test twelve distinct companion personas, animated care actions and persistent per-category grants. On the four adult human profiles, qualify the optional mature chat and relationship scenes, artwork selection and End scene. Verify that a mode change clears scene context, that the private scene premise is never saved in preferences, and that a fresh install defaults to general chat.

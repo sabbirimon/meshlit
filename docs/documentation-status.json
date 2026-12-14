@@ -4,7 +4,7 @@
   "index": "docs/DOCUMENTATION_STATUS.md",
   "phaseLedger": "docs/phase-progress.json",
   "countsExcludingGeneratedIndex": {
-    "active": 180,
+    "active": 181,
     "historical": 19,
     "protected": 8,
     "template": 1,
@@ -86,7 +86,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit build and validation",
-      "contentSha256WithoutTrackingBlock": "de901cff9290b002d196ee0f4c86d2b5ccd6f08c58a1d474f414073d6eccfdc4"
+      "contentSha256WithoutTrackingBlock": "c6fc4f54fc6b971df33cd91025cbd9b9efb2fa3e104c998463f1949123a9d6d8"
     },
     {
       "path": "BUILD_MILESTONES.md",
@@ -128,21 +128,21 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit implementation and qualification plan",
-      "contentSha256WithoutTrackingBlock": "6b456434d37cbcc192bec5df5251cc0100b87edf51fa6a4b30779edc2b1cec41"
+      "contentSha256WithoutTrackingBlock": "708675758113482d3c6fa41c3b5941ad40e1743d866cc9db5297fb0f5b771027"
     },
     {
       "path": "PROGRESS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit progress and evidence",
-      "contentSha256WithoutTrackingBlock": "3abb4133af37a36bd7da020a01dd1e45719ca0311b2a5475192d5621d914d481"
+      "contentSha256WithoutTrackingBlock": "f23ebc0cd06cd2bd0a6d82c3f14d68c1e8c812c0dcac6afdd573a9b3e54ba85f"
     },
     {
       "path": "README.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit \u2014 Many devices. One mind.",
-      "contentSha256WithoutTrackingBlock": "46d5c5d78b90a365422fb04b3f3ae1562bb7d8801bfcc11d80014cdb895eac39"
+      "contentSha256WithoutTrackingBlock": "9c50834d3217481211d4c1b1c861c4bee8dccd246b4de7c5dc0c2e4bb835ec45"
     },
     {
       "path": "REQUESTS.md",
@@ -170,7 +170,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit current implementation and acceptance queue",
-      "contentSha256WithoutTrackingBlock": "49da64561ddef840f2ffcae6ec9c3c33d9c96aaf17b136e28b973fdf5970ce76"
+      "contentSha256WithoutTrackingBlock": "eaea8d8698031eec96ab941d70bb5b09da525b747943705fbbb41705d4e3f34c"
     },
     {
       "path": "app/BUILD_GUIDE.md",
@@ -297,6 +297,13 @@
       "scope": "optional host/schema/reference; not a bundled qualified service",
       "title": "Meshlit Universal Search Provider Companion",
       "contentSha256WithoutTrackingBlock": "10239ba608854c68443a915f2ee56fa3501b157cf349fa8c25e082e7fb0d32b6"
+    },
+    {
+      "path": "companions/studio-room/README.md",
+      "class": "active",
+      "scope": "optional host/schema/reference; not a bundled qualified service",
+      "title": "MeshLit Companion Room for desktop Studio",
+      "contentSha256WithoutTrackingBlock": "8a7c04c5affa1b469f344da51392d2082db9d832e8455cb20ec017b6af24715e"
     },
     {
       "path": "companions/studio-runtime/README.md",
@@ -499,7 +506,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "MeshLit Companions for Android and Intel Mac",
-      "contentSha256WithoutTrackingBlock": "623f303cfc7aa926088ad5b6d16dd216c363e0a4af19ddb19ea87ef9f76d7c5a"
+      "contentSha256WithoutTrackingBlock": "77ec0b1cfd1cfca20580bab43b12aed5ca998c8aafefcc2c26d5b99537c95628"
     },
     {
       "path": "docs/CONNECTED_CAPABILITIES_2026-11-02.md",

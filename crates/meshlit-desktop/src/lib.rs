@@ -2,7 +2,10 @@
 mod model;
 mod room;
 mod scene;
+mod sound;
 mod stage;
+mod voice;
+mod wardrobe;
 mod workspace;
 use room::{Action, Grant, Room, SPECIES};
 use stage::Move;
@@ -48,6 +51,7 @@ struct Desktop {
     premise: String,
     path: PathBuf,
     tab: Tab,
+    dressed: Option<(String, wardrobe::Look, egui::TextureHandle)>,
     portraits: Vec<egui::TextureHandle>,
     animation: Option<(Move, f64)>,
     approval: Option<(String, Vec<Action>)>,
@@ -277,6 +281,7 @@ fn run(
                 room,
                 path,
                 tab: Tab::Chat,
+                dressed: None,
                 portraits: stage::load(&cc.egui_ctx),
                 backdrops: stage::backgrounds(&cc.egui_ctx),
                 scene: None,
@@ -349,11 +354,17 @@ fn android_main(app: android_activity::AndroidApp) {
     let Some(path) = app.internal_data_path() else {
         return;
     };
+    unsafe {
+        voice::mesh_voice_init(app.vm_as_ptr(), app.activity_as_ptr());
+    }
     let options = eframe::NativeOptions {
         android_app: Some(app.clone()),
         ..Default::default()
     };
     if let Err(e) = run(options, path.join("companions.json"), app) {
         eprintln!("MeshLit: {e}")
+    }
+    unsafe {
+        voice::mesh_voice_stop(1);
     }
 }

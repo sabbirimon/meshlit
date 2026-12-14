@@ -4,6 +4,9 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+The packaged Studio 2.0.52 extension installed in an isolated editor profile. An extension-host test opened the companion room and Settings and enumerated 42 distinct controls across five dashboards. The installed Rust bridge returned “4” from the local Studio model and passed adult opt-in, wardrobe, scene exit and voice preference checks. Android emulator tests verified a local composer reply and the end-scene flow. Physical Android audio playback still needs device testing.
+
+
 ## Native companion preview · 14 December 2026
 
 Twelve original characters share a Rust companion room, six illustrated backgrounds and a local Qwen chat worker. Room selection, nicknames, care counters, appearance and permission choices persist. Adult human profiles have opt-in romantic scenes with a separate setting and role. The private premise and transcript live in memory. Multi-step composer routines validate their complete scope before changing settings.

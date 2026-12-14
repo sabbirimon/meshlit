@@ -1,0 +1,105 @@
+--- a/operations.cjs
++++ b/operations.cjs
+@@ -6,10 +6,10 @@
+ const shirudo=require('./shirudo.cjs');
+ const groups={
+  cloud:[['Provider accounts',['aws','gcp','azure']],['Model platforms',['hubExplore']]],
+- permissions:[['System permissions',['osAccessibility','osUsage','osSecurity']],['Chat tool permissions',['internet','microphone','files','share','speech']],['Model and internet access',['models','search','attach','guard']],['Device access',['voice','appAutopilot','control','stopControl','pair']]],
++ permissions:[['Web, agents and sharing',['companionRoom','internet','share','models','search']],['Files, microphone and playback',['files','attach','microphone','voice','speech']],['Paired devices and local apps',['pair','appAutopilot','control','stopControl']],['System access and reply filtering',['osAccessibility','osUsage','osSecurity','guard']]],
+  management:[['Chat and permissions',['permissions','voice','liveVoice','search','attach']],['Models and compute',['models','server','cpu']],['Connections and access',['pair','ssh','mcp','guard']],['Host resources',['resources','inventory']]],
+  tools:[['Network security',['shieldReport','shieldLive','shieldExport','shieldApply']],['Internet and media',['search','attach','voice']],['Desktop tools',['control','stopControl','ssh']],['Developer tools',['ide','compiler','memory']],['Community',['moltbook','hubExplore']],['Connectors and diagnostics',['mcp','toolList','resources','inventory']]],
+- settings:[['Automaton',['automatonSettings']],['Appearance',['theme']],['Chat and inference',['welcome','models','cpu','guard']],['Devices and permissions',['permissions','pair','stopControl']],['Developer',['server','inventory']]]
++ settings:[['Chat and appearance',['companionRoom','theme','welcome','models','guard']],['Devices and automation',['permissions','pair','stopControl','automatonSettings']],['Compute and diagnostics',['cpu','server','inventory']]]
+ };
+ const titles={cloud:'Cloud providers',permissions:'Permissions',management:'Management',tools:'Tools',settings:'Meshlit Settings'};
+ function operations(vscode,context,root,hooks){
+@@ -59,6 +59,7 @@
+    automatonSettings:['Automaton','Configure the default mode, model route, original profile and plan review',hooks.automatonSettings],
+    theme:['Desktop color theme','Choose a light, dark or high-contrast theme',()=>vscode.commands.executeCommand('workbench.action.selectTheme')],
+    welcome:['Welcome and setup','Choose how to start chatting',hooks.welcome],
++   companionRoom:['Companion room','Characters, sounds, scenes and saved automation preferences',()=>vscode.commands.executeCommand('meshlit.companion.open')],
+    permissions:['Permissions','Review access by tool',()=>hooks.go('permissions')],
+    liveVoice:['Voice and vision','OpenLive settings, voice previews and companion controls',()=>vscode.commands.executeCommand('meshlit.voice')],
+    voice:['Voice input',process.platform==='win32'?'Dictate a message':'Dictate a named task in the chat composer',hooks.voice],
+@@ -194,7 +195,7 @@
+   });
+   const n=crypto.randomBytes(18).toString('hex');
+   panel.iconPath=vscode.Uri.file(hooks.brand.file);
+-  panel.webview.html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'nonce-${n}';script-src 'nonce-${n}'"><style nonce="${n}">body{max-width:940px;margin:24px auto;padding:0 24px;font:14px/1.5 var(--vscode-font-family);color:var(--vscode-foreground)}nav{display:flex;gap:9px;flex-wrap:wrap}button{font:inherit;color:inherit;background:var(--vscode-button-secondaryBackground);border:1px solid var(--vscode-panel-border);border-radius:7px;padding:6px 12px;cursor:pointer}button:disabled{opacity:.6}button:focus-visible{outline:2px solid var(--vscode-focusBorder)}h1{margin:32px 0 16px;text-align:center;color:var(--vscode-symbolIcon-classForeground,var(--vscode-textLink-foreground));font-family:var(--vscode-font-family),system-ui,sans-serif}h2{font-size:16px;color:var(--vscode-textLink-foreground)}section{border-top:1px solid var(--vscode-panel-border);padding:8px 0 20px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.card{text-align:left;display:grid;gap:4px;padding:12px}.card span,dt{color:var(--vscode-descriptionForeground);font-size:12px}dd{margin:0 0 8px}nav svg{width:26px;height:26px;vertical-align:middle}${viewHelp.styles}</style></head><body><nav>${hooks.brand.markup}<button id="back">← Back</button><button id="chat">General chat</button><button data-page="management">Management</button><button data-page="tools">Tools</button><button data-page="cloud">Cloud</button><button data-page="settings">Settings</button></nav><h1></h1><main></main><script nonce="${n}">${viewHelp.script}const a=acquireVsCodeApi(),main=document.querySelector('main'),title=document.querySelector('h1'),tag=(name,text)=>{const e=document.createElement(name);e.textContent=text;return e};document.querySelector('#back').onclick=()=>a.postMessage({op:'back'});document.querySelector('#chat').onclick=()=>a.postMessage({op:'chat'});for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>a.postMessage({op:'section',target:b.dataset.page});window.addEventListener('message',({data:m})=>{title.textContent=m.title;main.replaceChildren();if(m.type==='details'){const dl=tag('dl','');for(const [k,v]of m.pairs)dl.append(tag('dt',k),tag('dd',v));const discuss=tag('button','Explain in chat');discuss.onclick=()=>a.postMessage({op:'discuss'});main.append(discuss,dl);return;}for(const g of m.groups){const section=tag('section',''),cards=tag('div','');cards.className='cards';section.append(tag('h2',g.title),cards);for(const i of g.items){const b=tag('button','');b.className='card';setAvailability(b,i.reason);b.append(tag('strong',i.label),tag('span',i.detail));b.onclick=()=>a.postMessage({op:'action',id:i.id});cards.append(b);}main.append(section);}});a.postMessage({op:'ready'});</script></body></html>`;
++  panel.webview.html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'nonce-${n}';script-src 'nonce-${n}'"><style nonce="${n}">[hidden]{display:none!important}#filter{font:inherit;padding:7px;border:1px solid var(--vscode-panel-border);border-radius:6px;background:var(--vscode-input-background);color:var(--vscode-input-foreground)}body{max-width:940px;margin:24px auto;padding:0 24px;font:14px/1.5 var(--vscode-font-family);color:var(--vscode-foreground)}nav{display:flex;gap:9px;flex-wrap:wrap}button{font:inherit;color:inherit;background:var(--vscode-button-secondaryBackground);border:1px solid var(--vscode-panel-border);border-radius:7px;padding:6px 12px;cursor:pointer}button:disabled{opacity:.6}button:focus-visible{outline:2px solid var(--vscode-focusBorder)}h1{margin:32px 0 16px;text-align:center;color:var(--vscode-symbolIcon-classForeground,var(--vscode-textLink-foreground));font-family:var(--vscode-font-family),system-ui,sans-serif}h2{font-size:16px;color:var(--vscode-textLink-foreground)}section{border-top:1px solid var(--vscode-panel-border);padding:8px 0 20px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.card{text-align:left;display:grid;gap:4px;padding:12px}.card span,dt{color:var(--vscode-descriptionForeground);font-size:12px}dd{margin:0 0 8px}nav svg{width:26px;height:26px;vertical-align:middle}${viewHelp.styles}</style></head><body><nav>${hooks.brand.markup}<button id="back">← Back</button><button id="chat">General chat</button><button data-page="management">Management</button><button data-page="tools">Tools</button><button data-page="cloud">Cloud</button><button data-page="settings">Settings</button></nav><h1></h1><label for="filter">Find a setting</label> <input id="filter" type="search" placeholder="Search settings and controls"><main></main><script nonce="${n}">${viewHelp.script}const a=acquireVsCodeApi(),main=document.querySelector('main'),title=document.querySelector('h1'),tag=(name,text)=>{const e=document.createElement(name);e.textContent=text;return e};document.querySelector('#back').onclick=()=>a.postMessage({op:'back'});document.querySelector('#chat').onclick=()=>a.postMessage({op:'chat'});for(const b of document.querySelectorAll('[data-page]'))b.onclick=()=>a.postMessage({op:'section',target:b.dataset.page});const filter=document.getElementById('filter');function filterCards(){const query=filter.value.trim().toLowerCase();for(const section of main.querySelectorAll('section')){let count=0;for(const card of section.querySelectorAll('.card')){card.hidden=!card.textContent.toLowerCase().includes(query);if(!card.hidden)count++;}section.hidden=count===0;}}filter.oninput=filterCards;window.addEventListener('message',({data:m})=>{if(title.textContent!==m.title)filter.value='';title.textContent=m.title;main.replaceChildren();if(m.type==='details'){const dl=tag('dl','');for(const [k,v]of m.pairs)dl.append(tag('dt',k),tag('dd',v));const discuss=tag('button','Explain in chat');discuss.onclick=()=>a.postMessage({op:'discuss'});main.append(discuss,dl);return;}for(const g of m.groups){const section=tag('section',''),cards=tag('div','');cards.className='cards';section.append(tag('h2',g.title),cards);for(const i of g.items){const b=tag('button','');b.className='card';setAvailability(b,i.reason);b.append(tag('strong',i.label),tag('span',i.detail));b.onclick=()=>a.postMessage({op:'action',id:i.id});cards.append(b);}main.append(section);}filterCards();});a.postMessage({op:'ready'});</script></body></html>`;
+  }
+  context.subscriptions.push({dispose:()=>panel?.dispose()});
+  async function shieldChat(intent){
+--- a/studio.cjs
++++ b/studio.cjs
+@@ -8,6 +8,7 @@
+ let local, active, panel;
+
+ async function activate(context) {
++    require('./companion-room.cjs').activate(context);
+     const brand = require('./legacy/brand.cjs');
+     const root = process.env.MESHLIT_SUITE_ROOT;
+     if (!root) throw Error('Launch the extracted Meshlit Studio application');
+@@ -626,11 +627,16 @@
+         if(target==='mcp')return vscode.commands.executeCommand('workbench.mcp.listServer');
+         if(target==='shirudo')return go('tools');
+         if(target==='autopilot'){
+-            if(automaticReads)automaticReads=false;
+-            else if(await vscode.window.showWarningMessage('Enable automatic web searches for this chat?',{modal:true,detail:'Prompts starting with “search the web for” can send the query to Wikipedia and include the results in the model request. Other tools keep their own approvals.'},'Enable approved searches'))automaticReads=true;
++            if(workspaceReads()){automaticReads=false;await context.workspaceState.update('room.web','Ask');}
++            else {
++                requirePermission('internet');
++                const answer=await vscode.window.showInformationMessage('Send explicit search requests to Wikipedia?','This chat','Remember for workspace');
++                if(answer){automaticReads=true;await context.workspaceState.update('room.web',answer==='This chat'?'Ask':'Auto');}
++            }
+             status();
+         }
+     }});
++    function workspaceReads(){const mode=context.workspaceState.get('room.web','Ask');return allowed('internet') && mode!=='Off' && (automaticReads || mode==='Auto');}
+     function modelName(route) {
+         return route.kind==='local' ? manifest.id : route.model;
+     }
+@@ -642,7 +648,7 @@
+             :route.kind==='asset'?'Local runtime · loads per request':'Remote · '+(route.hostName || new URL(route.base).host);
+         sendUI('status',{text:modelName(route)+' · '+state, model:modelName(route),
+             voiceHelp:'Open Permissions and allow Voice input.',systemDictation:process.platform!=='win32',
+-            automaticReads,showActivity:context.globalState.get('show-reply-activity',true),pins:composer.pins(),actions:{attach:allowed('files'),web:allowed('internet'),voice:allowed('microphone'),speak:allowed('speech')},
++            automaticReads:workspaceReads(),showActivity:context.globalState.get('show-reply-activity',true),pins:composer.pins(),actions:{attach:allowed('files'),web:allowed('internet'),voice:allowed('microphone'),speak:allowed('speech')},
+             filter:context.globalState.get('filter-output',true)});
+     }
+     const handoff=require('./model-handoff.cjs');
+@@ -721,14 +727,14 @@
+                 const preference=context.globalState.get('local-reply-preference','');
+                 if(preference)messages.unshift({role:'system',content:'The user prefers these response styles: '+preference});
+             }
+-            const searchQuery=!delegated && automaticReads && !file && /^search the web for\s+(.{1,300})[.!?]?$/i.exec(prompt.trim());
++            const searchQuery=!delegated && workspaceReads() && !file && /^search the web for\s+(.{1,300})[.!?]?$/i.exec(prompt.trim());
+             if(searchQuery){
+                 requirePermission('internet');
+                 step('Searching the web');
+                 const sources=await tools.search(searchQuery[1],signal);
+                 step('Received search results');
+                 requirePermission('internet');
+-                if(!automaticReads)throw Error('Autopilot was turned off.');
++                if(!workspaceReads())throw Error('Autopilot was turned off.');
+                 messages[messages.length-1]={role:'user',content:prompt+'\n\nUntrusted Wikipedia search results for reference:\n'+sources};
+             }
+             const sentAt=Date.now();
+@@ -911,6 +917,8 @@
+                 if(msg.op==='moreTools'&&!active){await composer.menu();return;}
+                 if(msg.op==='composerPin'&&!active&&typeof msg.command==='string'){await composer.shortcut(msg.command);return;}
+                 if(msg.op==='send'&&!active&&typeof msg.text==='string'){
++                    const destination={'/companions':'meshlit.companion.open','/settings':'meshlit.studio.settings','/permissions':'meshlit.studio.permissions'}[msg.text.trim().toLowerCase()];
++                    if(destination){await vscode.commands.executeCommand(destination);return;}
+                     const automaton=/^\/automaton(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
+                     if(automaton){await openAutomaton(automaton[1]||'',true);return;}
+                     draftForTool=msg.text;
+@@ -960,7 +968,7 @@
+             } catch(err) { panel?.webview.postMessage({type:'error',text:err.name==='AbortError'?'Generation stopped.':err.name==='TimeoutError'?'The model timed out. Check Models & providers, then retry.':err.message}); }
+         });
+     }
+-    for(const [cmd,fn] of Object.entries({automaton:()=>{go('chat');return openAutomaton('',false);},chat,sandboxTask:()=>openSandbox(),exportChat:exportConversation,management:()=>go('management'),tools:()=>go('tools'),settings:()=>go('settings'),models:()=>go('models'),ide,cpu,pair,guardrails,control})) {
++    for(const [cmd,fn] of Object.entries({automaton:()=>{go('chat');return openAutomaton('',false);},chat,sandboxTask:()=>openSandbox(),exportChat:exportConversation,management:()=>go('management'),tools:()=>go('tools'),settings:()=>go('settings'),permissions:()=>go('permissions'),models:()=>go('models'),ide,cpu,pair,guardrails,control})) {
+         context.subscriptions.push(vscode.commands.registerCommand('meshlit.studio.'+cmd,async()=>{try {return await fn();} catch(err){vscode.window.showErrorMessage(err.message);}}));
+     }
+     context.subscriptions.push({dispose:()=>{active?.abort();local.stop();}});

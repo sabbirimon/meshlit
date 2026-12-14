@@ -4,6 +4,9 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+Build the Intel Mac Studio extension with `cargo build --release --locked --manifest-path crates/meshlit-desktop/Cargo.toml --bin studio-room`. Download `Meshlit-Studio.vsix` from the public `v2.0.51-studio.1` tag, then run `python3 scripts/package-studio-room.py Meshlit-Studio.vsix MeshLit-Studio-Intel-Mac.vsix`. The packager checks the input hash. The Android companion uses AAudio for cues and the platform offline speech engine via a small native JNI bridge.
+
+
 ## Build this native branch
 
 From the repository root, use the Rust toolchain and a C/C++ compiler.

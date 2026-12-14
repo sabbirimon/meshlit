@@ -143,6 +143,7 @@ pub enum Grant {
 pub struct Pet {
     pub nickname: String,
     pub meals: u32,
+    pub look: crate::wardrobe::Look,
     pub games: u32,
     pub asleep: bool,
 }
@@ -154,6 +155,9 @@ pub struct Room {
     pets: BTreeMap<String, Pet>,
     pub light: bool,
     pub motion: bool,
+    pub sound: bool,
+    pub spoken: bool,
+    pub voice: crate::voice::Voice,
     pub large_text: bool,
     pub auto_model: bool,
     pub mature_chat: bool,
@@ -170,6 +174,9 @@ impl Default for Room {
             pets: BTreeMap::new(),
             light: false,
             motion: true,
+            sound: false,
+            spoken: false,
+            voice: Default::default(),
             large_text: false,
             auto_model: true,
             mature_chat: false,
@@ -193,10 +200,23 @@ pub enum Action {
     Light(bool),
     Large(bool),
     Motion(bool),
+    Sound(bool),
+    Spoken(bool),
+    Voice(crate::voice::Voice),
+    Dress(String, bool),
 }
 impl Action {
     pub fn appearance(&self) -> bool {
-        matches!(self, Self::Light(_) | Self::Large(_) | Self::Motion(_))
+        matches!(
+            self,
+            Self::Light(_)
+                | Self::Large(_)
+                | Self::Motion(_)
+                | Self::Spoken(_)
+                | Self::Voice(_)
+                | Self::Sound(_)
+                | Self::Dress(_, _)
+        )
     }
     fn parse(text: &str) -> Option<Self> {
         let s = text.trim().trim_end_matches(['.', '!']).trim();
@@ -214,6 +234,31 @@ impl Action {
                 })
                 .map(Self::Switch);
         }
+        if let Some(style) = lower.strip_prefix("voice ") {
+            if let Some(v) = crate::voice::Voice::ALL
+                .into_iter()
+                .find(|v| v.name().eq_ignore_ascii_case(style))
+            {
+                return Some(Self::Voice(v));
+            }
+        }
+        if lower == "voice on" || lower == "spoken replies on" {
+            return Some(Self::Spoken(true));
+        }
+        if lower == "voice off" || lower == "spoken replies off" {
+            return Some(Self::Spoken(false));
+        }
+        if lower == "restore portrait" {
+            return Some(Self::Dress("portrait".into(), true));
+        }
+        for (verb, on) in [("wear ", true), ("add ", true), ("remove ", false)] {
+            if let Some(item) = lower.strip_prefix(verb) {
+                let item = item.trim_start_matches("the ").trim_start_matches("all ");
+                if crate::wardrobe::PIECES.contains(&item) || item == "clothes" {
+                    return Some(Self::Dress(item.to_owned(), on));
+                }
+            }
+        }
         if lower.starts_with("rename my pet to ") {
             let name = s[s.len() - lower.len() + "rename my pet to ".len()..].trim();
             return (!name.is_empty()
@@ -230,6 +275,8 @@ impl Action {
             "dark mode" | "turn on dark mode" => Self::Light(false),
             "larger text" | "make the text larger" => Self::Large(true),
             "standard text" => Self::Large(false),
+            "sound on" | "turn on sounds" | "unmute companion" => Self::Sound(true),
+            "sound off" | "mute companion" | "turn off sounds" => Self::Sound(false),
             "reduce motion" => Self::Motion(false),
             "enable animation" => Self::Motion(true),
             _ => return None,
@@ -300,6 +347,8 @@ impl Room {
         let mut results = Vec::new();
         for a in actions {
             let sp = self.species();
+            let adult = self.adult_conversation();
+            let human = matches!(sp.kind, "Stylist" | "Fighter" | "Athlete" | "Photographer");
             let pet = self.pets.entry(sp.kind.into()).or_default();
             let msg = match a {
                 Action::Switch(i) => {
@@ -344,6 +393,37 @@ impl Room {
                         "Standard text enabled."
                     }
                     .into()
+                }
+                Action::Spoken(v) => {
+                    self.spoken = *v;
+                    if *v {
+                        "Spoken replies enabled."
+                    } else {
+                        "Spoken replies muted."
+                    }
+                    .into()
+                }
+                Action::Voice(v) => {
+                    self.voice = *v;
+                    format!("{} voice selected.", v.name())
+                }
+                Action::Sound(v) => {
+                    self.sound = *v;
+                    if *v {
+                        "Companion sounds enabled."
+                    } else {
+                        "Companion muted."
+                    }
+                    .into()
+                }
+                Action::Dress(piece, on) => {
+                    if !human {
+                        "Choose a human companion to use the wardrobe.".into()
+                    } else if pet.look.set(piece, *on, adult) {
+                        format!("Wardrobe updated for {}.", sp.name)
+                    } else {
+                        "Enable adult mode to remove base clothing.".into()
+                    }
                 }
                 Action::Motion(v) => {
                     self.motion = *v;

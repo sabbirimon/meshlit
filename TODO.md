@@ -4,6 +4,9 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+Remaining companion qualification includes physical Android audio routing, accessibility with third-party TTS engines, and non-Intel desktop Studio packages.
+
+
 ## Companion acceptance · 14 December 2026
 
 Exercise long-running sessions, IME composition in additional languages, physical ARM64 performance, background/resume and low-memory recovery. Track these separately from x86_64 emulator launch and scoped routine tests.

@@ -39,6 +39,11 @@ impl Desktop {
             self.turns.pop_front();
             self.names.pop_front();
         }
+        if self.room.spoken {
+            if let Err(e) = voice::speak(self.room.voice, &answer) {
+                self.error = Some(e);
+            }
+        }
         self.turns.push_back((prompt, answer));
         self.names.push_back(self.room.name());
     }
@@ -47,11 +52,17 @@ impl Desktop {
         let previous = self.room.active.clone();
         let was_adult = self.room.adult_conversation();
         let msg = self.room.execute(actions);
+        if self.room.sound {
+            sound::cue(actions.iter().any(|a| matches!(a, Action::Play)));
+        }
         if previous != self.room.active && (was_adult || self.room.adult_conversation()) {
             self.scene = None;
             self.premise.clear();
             self.turns.clear();
             self.names.clear();
+        }
+        if actions.iter().any(|a| matches!(a, Action::Spoken(false))) {
+            voice::stop();
         }
         self.error = None;
         self.persist();
@@ -109,9 +120,22 @@ impl Desktop {
             .scene
             .as_ref()
             .map_or(self.room.background, |s| s.prefs.backdrop);
+        let look = self.room.pet().look.visible(self.room.adult_conversation());
+        let portrait = if look.enabled && ix >= 8 {
+            if !self
+                .dressed
+                .as_ref()
+                .is_some_and(|(kind, old, _)| kind == sp.kind && *old == look)
+            {
+                self.dressed = Some((sp.kind.into(), look, stage::outfit(ui.ctx(), ix - 8, look)));
+            }
+            &self.dressed.as_ref().unwrap().2
+        } else {
+            &self.portraits[ix]
+        };
         if stage::paint(
             ui,
-            &self.portraits[ix],
+            portrait,
             &self.backdrops[bg as usize],
             sp,
             m,
@@ -377,6 +401,28 @@ impl Desktop {
                 self.animate(ui.ctx(), Move::Walk)
             }
         });
+        if matches!(
+            self.room.species().kind,
+            "Stylist" | "Fighter" | "Athlete" | "Photographer"
+        ) {
+            ui.collapsing("Wardrobe", |ui| {
+                let adult = self.room.adult_conversation();
+                let look = self.room.pet().look.visible(adult);
+                for piece in wardrobe::PIECES {
+                    let mut checked = look.get(piece);
+                    let enabled = adult || !matches!(piece, "top" | "bottom");
+                    if ui
+                        .add_enabled(enabled, egui::Checkbox::new(&mut checked, piece))
+                        .changed()
+                    {
+                        self.apply(ui.ctx(), &[Action::Dress(piece.into(), checked)]);
+                    }
+                }
+                if ui.button("Restore original portrait").clicked() {
+                    self.apply(ui.ctx(), &[Action::Dress("portrait".into(), true)]);
+                }
+            });
+        }
         ui.weak(format!("{} meals  ·  {} games", p.meals, p.games));
         ui.horizontal_wrapped(|ui| {
             ui.add(
@@ -399,6 +445,7 @@ impl Desktop {
         });
     }
     fn end_scene(&mut self) {
+        voice::stop();
         self.pending.take();
         self.queued = false;
         self.approval = None;
@@ -469,17 +516,62 @@ impl Desktop {
     fn settings(&mut self, ui: &mut egui::Ui) {
         ui.heading("Settings");
         ui.add_space(6.);
-        ui.strong("Appearance");
+        ui.strong("Appearance and sound");
         let changed = ui.checkbox(&mut self.room.light, "Light theme").changed()
             | ui.checkbox(&mut self.room.large_text, "Larger text")
                 .changed()
             | ui.checkbox(&mut self.room.motion, "Animate companions")
                 .changed();
-        if changed {
+        let sound_changed = ui
+            .checkbox(&mut self.room.sound, "Companion sounds")
+            .changed();
+        if sound_changed && self.room.sound {
+            sound::cue(false);
+        }
+        if changed || sound_changed {
             self.theme(ui.ctx());
             self.persist()
         }
         ui.separator();
+        ui.collapsing("Spoken replies", |ui| {
+            let mut changed = ui
+                .checkbox(&mut self.room.spoken, "Read companion replies aloud")
+                .changed();
+            ui.horizontal_wrapped(|ui| {
+                for v in voice::Voice::ALL {
+                    changed |= ui
+                        .selectable_value(&mut self.room.voice, v, v.name())
+                        .changed();
+                }
+            });
+            if changed {
+                voice::stop();
+                self.persist();
+            }
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("Preview voice").clicked() {
+                    if let Err(e) = voice::speak(self.room.voice, self.room.voice.sample()) {
+                        self.error = Some(e);
+                    }
+                }
+                if ui
+                    .add_enabled(
+                        !self.turns.is_empty(),
+                        egui::Button::new("Replay last reply"),
+                    )
+                    .clicked()
+                {
+                    if let Some((_, last)) = self.turns.back() {
+                        if let Err(e) = voice::speak(self.room.voice, last) {
+                            self.error = Some(e);
+                        }
+                    }
+                }
+                if ui.button("Stop voice").clicked() {
+                    voice::stop();
+                }
+            });
+        });
         ui.strong("Conversation tone");
         if ui
             .checkbox(&mut self.room.mature_chat, "I am 18+ and want mature chat")

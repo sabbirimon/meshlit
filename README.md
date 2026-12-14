@@ -10,6 +10,9 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+**Desktop Studio** now includes the same companion room. Type `/companions` in General Chat. Preview four voice styles, toggle sound cues independently and customize each human companion’s wardrobe. [Illustrated feature list](https://imon.com.bd/meshlit/#companion-features) · [Studio and native controls](docs/COMPANIONS.md#desktop-studio-sound-and-wardrobe)
+
+
 ## Native companion preview · 14 December 2026
 
 Run Qwen locally on Android and Intel Mac, switch among twelve animated companions, and choose one of six illustrated backgrounds. Each character has a distinct voice. The composer supports offline care and appearance routines with remembered permissions. Four adult human profiles offer optional romantic scenes.

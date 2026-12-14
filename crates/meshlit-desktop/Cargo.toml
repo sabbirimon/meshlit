@@ -1,5 +1,6 @@
 [package]
 name = "meshlit-desktop"
+default-run = "meshlit-desktop"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
@@ -22,3 +23,10 @@ eframe = {version="=0.31.1",default-features=false,features=["android-native-act
 
 [lib]
 crate-type=["rlib","cdylib"]
+
+[[bin]]
+name = "studio-room"
+path = "src/studio_room.rs"
+
+[build-dependencies]
+cc = "1"

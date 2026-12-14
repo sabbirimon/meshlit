@@ -45,7 +45,7 @@ impl Chat {
         self.ask_authenticated(prompt, voice, None)
     }
 
-    fn ask_authenticated(
+    pub fn ask_authenticated(
         &mut self,
         prompt: &str,
         voice: &str,

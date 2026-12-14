@@ -40,3 +40,13 @@ Adults can enable mature conversation under **Settings → Conversation tone**. 
 ## Current scope
 
 This preview restores a native companion workspace alongside earlier Studio editions. Browser agents, the legacy operation catalog and distributed model execution have separate implementation and qualification ledgers. The Mac package and Android app share the Rust UI. The optional Python crawler remains a separately configured host service.
+
+## Desktop Studio, sound and wardrobe
+
+Install the Intel Mac Studio VSIX from the companion release in the desktop editor. Type `/companions` in General Chat or choose **Explorer → MeshLit Companions → Open companion room**. The panel uses the native Rust companion engine. The standard Studio installation supplies the local 1.5B model and the native desktop app supplies the 0.5B fallback. The desktop app and Studio read the same Mac companion preferences.
+
+In **Appearance and sound**, turn companion cues on or off. Spoken replies have an independent switch, four voice styles, sample playback, replay and stop. Choose Warm, Playful, Wise or Robot. Type `sound off`, `voice on`, or `voice wise` in the composer. Cues and spoken replies start muted. Android uses an installed offline system voice with different pitch and speed for each style. macOS uses named system voices.
+
+Open **Wardrobe** with Sable, Rook, Marina or Nila. Try `wear jacket and add tattoo`, `remove necklace` or `restore portrait`. Each human has a separate illustrated dress form, top, bottom, jacket, necklace and tattoo. The adult switch controls base-clothing removal and adult scenes. Turning it off ends the scene and restores the clothed view. Clothing, accessories and voice controls are available independently of the language model.
+
+Studio Settings and Permissions group related controls and include a search field. Type `/settings` or `/permissions` in General Chat. In the companion room, `/web` searches English Wikipedia, `/devices` opens pairing, `/control` opens local app control and `/agent` delegates a named request to an approved provider. Choose **Ask**, **Remember approval**, or **Off** for each group. Studio's Internet permission still applies. Device pairing, operating-system consent and named-model approval are managed by their existing tools.

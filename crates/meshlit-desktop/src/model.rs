@@ -31,6 +31,10 @@ impl Model {
     pub fn start() -> io::Result<Self> {
         let (server, model) = files()
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Bundled model missing"))?;
+        Self::start_with_files(server, model)
+    }
+
+    pub fn start_with_files(server: PathBuf, model: PathBuf) -> io::Result<Self> {
         let listener = TcpListener::bind(("127.0.0.1", 0))?;
         let port = listener.local_addr()?.port();
         drop(listener);
