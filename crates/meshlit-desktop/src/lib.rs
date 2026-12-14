@@ -135,7 +135,15 @@ impl Desktop {
         let executable = model::android_bin("libmeshlit_worker.so")?;
         #[cfg(not(target_os = "android"))]
         let executable = std::env::current_exe()?;
-        let mut process = Command::new(executable)
+        let mut command = Command::new(&executable);
+        #[cfg(target_os = "android")]
+        command.env(
+            "LD_LIBRARY_PATH",
+            executable
+                .parent()
+                .ok_or("Android library directory missing")?,
+        );
+        let mut process = command
             .args(["--chat-worker", &self.port])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
