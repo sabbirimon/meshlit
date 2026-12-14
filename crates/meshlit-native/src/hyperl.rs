@@ -103,7 +103,11 @@ pub struct Graph {
 ///
 /// A cancellation callback may be supplied through `cancel`; the engine
 /// checks it every `CANCELLATION_INTERVAL` elements.
-pub fn execute(inputs: &[Vec<f32>], steps: &[Step], cancel: Option<CancelFn<'_>>) -> Result<Graph, HyperLStatus> {
+pub fn execute(
+    inputs: &[Vec<f32>],
+    steps: &[Step],
+    cancel: Option<CancelFn<'_>>,
+) -> Result<Graph, HyperLStatus> {
     if inputs.is_empty() || inputs.len() > crate::limits::MAX_INPUTS {
         return Err(HyperLStatus::Invalid);
     }
@@ -111,11 +115,19 @@ pub fn execute(inputs: &[Vec<f32>], steps: &[Step], cancel: Option<CancelFn<'_>>
         return Err(HyperLStatus::Invalid);
     }
 
+    // Preflight the same graph budget as the C engine before allocating output buffers.
+    let mut lengths = Vec::with_capacity(inputs.len() + steps.len());
+    let mut retained = 0;
     let mut raw_inputs = Vec::with_capacity(inputs.len());
     for input in inputs {
         if input.is_empty() || input.len() > crate::limits::MAX_VECTOR_ELEMENTS {
             return Err(HyperLStatus::Invalid);
         }
+        retained += input.len();
+        if retained > crate::limits::MAX_RETAINED_ELEMENTS {
+            return Err(HyperLStatus::Memory);
+        }
+        lengths.push(input.len());
         raw_inputs.push(RawVector {
             data: input.as_ptr(),
             length: input.len(),
@@ -124,32 +136,27 @@ pub fn execute(inputs: &[Vec<f32>], steps: &[Step], cancel: Option<CancelFn<'_>>
 
     let mut raw_steps = Vec::with_capacity(steps.len());
     for step in steps {
+        let a = *lengths.get(step.a).ok_or(HyperLStatus::Invalid)?;
+        let length = match step.operation {
+            Operation::Sum => 1,
+            Operation::Relu => a,
+            Operation::Add | Operation::Multiply => {
+                if lengths.get(step.b) != Some(&a) {
+                    return Err(HyperLStatus::Invalid);
+                }
+                a
+            }
+        };
+        retained += length;
+        if retained > crate::limits::MAX_RETAINED_ELEMENTS {
+            return Err(HyperLStatus::Memory);
+        }
+        lengths.push(length);
         raw_steps.push(RawStep {
             operation: step.operation as c_int,
             a: step.a,
             b: step.b,
         });
-    }
-
-    // The C engine reports the length of the produced value, but we know the
-    // shape from the graph itself: a SUM yields one element, everything else
-    // yields the length of its first operand.
-    let mut lengths = Vec::with_capacity(inputs.len() + steps.len());
-    for input in inputs {
-        lengths.push(input.len());
-    }
-    for step in steps.iter() {
-        let length = match step.operation {
-            Operation::Sum => 1,
-            _ => {
-                let index = step.a;
-                match lengths.get(index) {
-                    Some(len) => *len,
-                    None => return Err(HyperLStatus::Invalid),
-                }
-            }
-        };
-        lengths.push(length);
     }
 
     // The engine computes the whole graph in one pass and publishes every
@@ -161,8 +168,10 @@ pub fn execute(inputs: &[Vec<f32>], steps: &[Step], cancel: Option<CancelFn<'_>>
     let capacities: Vec<usize> = buffers.iter().map(|buffer| buffer.len()).collect();
     let mut output_lengths = vec![0usize; steps.len()];
 
-    let raw_outputs: Vec<*mut c_float> =
-        buffers.iter_mut().map(|buffer| buffer.as_mut_ptr()).collect();
+    let raw_outputs: Vec<*mut c_float> = buffers
+        .iter_mut()
+        .map(|buffer| buffer.as_mut_ptr())
+        .collect();
 
     let status = {
         // The callback is invoked from C, so it is reached through a raw
@@ -189,9 +198,7 @@ pub fn execute(inputs: &[Vec<f32>], steps: &[Step], cancel: Option<CancelFn<'_>>
         return Err(status);
     }
 
-    Ok(Graph {
-        outputs: buffers,
-    })
+    Ok(Graph { outputs: buffers })
 }
 
 /// Sum a vector with compensated binary64 accumulation.
@@ -209,14 +216,7 @@ pub fn sum_precise(input: &[f32], cancel: Option<CancelFn<'_>>) -> Result<f32, H
     let mut output = 0f32;
     let mut holder = CancelHolder { callback: cancel };
     let context = &mut holder as *mut CancelHolder<'_> as *mut c_void;
-    let raw = unsafe {
-        hl_sum_precise(
-            &raw_vector,
-            &mut output,
-            Some(trampoline),
-            context,
-        )
-    };
+    let raw = unsafe { hl_sum_precise(&raw_vector, &mut output, Some(trampoline), context) };
     let status = HyperLStatus::from_raw(raw);
     if status.is_ok() {
         Ok(output)
@@ -259,12 +259,41 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_single_add_produces_the_sum() {
-        let graph = execute(&[vec![1.0, 2.0], vec![10.0, 20.0]], &[Step {
-            operation: Operation::Add,
+    fn validates_shape_and_retained_memory_before_running_the_graph() {
+        let inputs = vec![vec![0.0; crate::limits::MAX_VECTOR_ELEMENTS]];
+        let relu = Step {
+            operation: Operation::Relu,
             a: 0,
-            b: 1,
-        }], None)
+            b: 0,
+        };
+        let exact = [relu; 3];
+        assert!(execute(&inputs, &exact, None).is_ok());
+        assert_eq!(
+            execute(&inputs, &[relu; 4], None),
+            Err(HyperLStatus::Memory)
+        );
+        let invalid_sum = Step {
+            operation: Operation::Sum,
+            a: 1,
+            b: 0,
+        };
+        assert_eq!(
+            execute(&inputs, &[invalid_sum], None),
+            Err(HyperLStatus::Invalid)
+        );
+    }
+
+    #[test]
+    fn a_single_add_produces_the_sum() {
+        let graph = execute(
+            &[vec![1.0, 2.0], vec![10.0, 20.0]],
+            &[Step {
+                operation: Operation::Add,
+                a: 0,
+                b: 1,
+            }],
+            None,
+        )
         .expect("the graph should run");
         assert_eq!(graph.outputs.len(), 1);
         assert_eq!(graph.outputs[0], vec![11.0, 22.0]);
@@ -272,32 +301,37 @@ mod tests {
 
     #[test]
     fn a_relu_clamps_negatives() {
-        let graph = execute(&[vec![-1.0, 2.0, -3.0]], &[Step {
-            operation: Operation::Relu,
-            a: 0,
-            b: 0,
-        }], None)
+        let graph = execute(
+            &[vec![-1.0, 2.0, -3.0]],
+            &[Step {
+                operation: Operation::Relu,
+                a: 0,
+                b: 0,
+            }],
+            None,
+        )
         .expect("the graph should run");
         assert_eq!(graph.outputs[0], vec![0.0, 2.0, 0.0]);
     }
 
     #[test]
     fn a_sum_yields_one_element() {
-        let graph = execute(&[vec![1.0, 2.0, 3.0]], &[Step {
-            operation: Operation::Sum,
-            a: 0,
-            b: 0,
-        }], None)
+        let graph = execute(
+            &[vec![1.0, 2.0, 3.0]],
+            &[Step {
+                operation: Operation::Sum,
+                a: 0,
+                b: 0,
+            }],
+            None,
+        )
         .expect("the graph should run");
         assert_eq!(graph.outputs[0], vec![6.0]);
     }
 
     #[test]
     fn an_empty_graph_is_rejected() {
-        assert_eq!(
-            execute(&[], &[], None).unwrap_err(),
-            HyperLStatus::Invalid
-        );
+        assert_eq!(execute(&[], &[], None).unwrap_err(), HyperLStatus::Invalid);
     }
 
     #[test]
@@ -306,7 +340,16 @@ mod tests {
             .map(|_| vec![1.0])
             .collect();
         assert_eq!(
-            execute(&many, &[Step { operation: Operation::Sum, a: 0, b: 0 }], None).unwrap_err(),
+            execute(
+                &many,
+                &[Step {
+                    operation: Operation::Sum,
+                    a: 0,
+                    b: 0
+                }],
+                None
+            )
+            .unwrap_err(),
             HyperLStatus::Invalid
         );
     }
@@ -328,7 +371,11 @@ mod tests {
         let mut cancelled = false;
         let graph = execute(
             &[vec![1.0; 4096], vec![2.0; 4096]],
-            &[Step { operation: Operation::Add, a: 0, b: 1 }],
+            &[Step {
+                operation: Operation::Add,
+                a: 0,
+                b: 1,
+            }],
             Some(Box::new(|| {
                 cancelled = true;
                 true

@@ -11,14 +11,18 @@
 //! Nothing here invents a result. An engine that cannot run says so through
 //! a non-zero exit and a plain reason.
 
+mod console;
+
 use std::io::Write;
 
-use meshlit_native::{gibberlink, hyperl, terminal};
+use meshlit_native::{chat, companion, gibberlink, hyperl, terminal};
 
 const USAGE: &str = "\
 Meshlit native host — Rust, C and the engine ABI without a JVM.
 
 Usage:
+  meshlit-native console [--chat-port PORT]
+  meshlit-native crawl PORT HTTPS_URL
   meshlit-native status
   meshlit-native hyperl version
   meshlit-native hyperl sum <value> [<value> ...]
@@ -55,6 +59,33 @@ fn run(args: &[String]) -> i32 {
             print!("{USAGE}");
             0
         }
+        "console" => match console::start(rest) {
+            Ok(()) => 0,
+            Err(error) => {
+                eprintln!("console: {error}");
+                1
+            }
+        },
+        "crawl" => match rest {
+            [port, url] => match companion::crawl(port, url) {
+                Ok(()) => 0,
+                Err(error) => {
+                    eprintln!("crawl: {error}");
+                    1
+                }
+            },
+            _ => {
+                eprintln!("usage: meshlit-native crawl PORT HTTPS_URL");
+                2
+            }
+        },
+        "--chat-worker" if rest.len() == 1 => match chat::worker(&rest[0]) {
+            Ok(()) => 0,
+            Err(e) => {
+                eprintln!("{e}");
+                1
+            }
+        },
         "status" => status(),
         "hyperl" => hyperl_command(rest),
         "gibberlink" => gibberlink_command(rest),
@@ -95,11 +126,15 @@ fn hyperl_command(args: &[String]) -> i32 {
                 eprintln!("sum needs at least one value");
                 return 2;
             }
-            let graph = hyperl::execute(&[values], &[hyperl::Step {
-                operation: hyperl::Operation::Sum,
-                a: 0,
-                b: 0,
-            }], None);
+            let graph = hyperl::execute(
+                &[values],
+                &[hyperl::Step {
+                    operation: hyperl::Operation::Sum,
+                    a: 0,
+                    b: 0,
+                }],
+                None,
+            );
             match graph {
                 Ok(graph) => {
                     println!("{}", graph.outputs[0][0]);

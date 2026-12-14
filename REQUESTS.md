@@ -4,6 +4,15 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Companion room and mature scenes · 14 December 2026
+
+Cover the fox, frog, raven, cat, otter, robot, ghost, daemon, stylist, martial artist, beach athlete and Bangladeshi photographer. Each has a distinct voice, greeting and reactions. Adult human profiles can opt into fictional girlfriend, boyfriend or custom roleplay with illustrated settings. Keep character selection, start, stop and general chat accessible from the composer.
+
+
+## Gemini Carbon blueprint · 14 December 2026
+
+The owner requested a native local-first app, a comparison with FoneClaw, retention of both private LittleBit paths, and a FreeHand assessment. Desktop chat and the native console have local implementations. Android parity, approved device workflows and private packed-model selection require separate acceptance. Build and migration details are in [the active plan](PLAN.md).
+
 ## Optional upstream integrations — 2026-11-14
 
 [Suparagent and Mesh-LLM](docs/SUPARAGENT_AND_MESH_LLM.md) have explicit ownership:

@@ -14,6 +14,10 @@ fail-closed robots checks, per-domain delays and no authentication, CAPTCHA or
 access-control bypass. A blocked site requires an approved API, owner allowlist
 or a user-provided export. It does not impersonate GPTBot.
 
+## Native client
+
+After starting the companion on loopback, set the same `MESHLIT_CRAWL_TOKEN` in the client environment and run `meshlit-native crawl PORT https://example.com/`. The native host outputs the service receipt as JSON. A denied URL, expired credential, missing service or blocked page yields an unsuccessful exit. The service enforces the configured exact domains and robots policy.
+
 ## Install and run
 
 Use Python 3.12+ on a supported host. Review dependencies, run Chromium in a

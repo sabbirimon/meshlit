@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Native migration · 14 December 2026
+
+The Rust host used to allocate graph outputs before validating all operands and the graph retention limit. The new admission test covers invalid operand indices and the limit boundary. The richer historical Android chat remains a porting gap on this branch.
+
 ## Integration QA findings — 2026-11-14
 
 Fixed the Companion services handler interpreting unrelated main-shell events as

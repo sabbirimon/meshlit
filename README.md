@@ -10,6 +10,14 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Native companion preview · 14 December 2026
+
+Run Qwen locally on Android and Intel Mac, switch among twelve animated companions, and choose one of six illustrated backgrounds. Each character has a distinct voice. The composer supports offline care and appearance routines with remembered permissions. Four adult human profiles offer optional romantic scenes.
+
+[Download MeshLit Companions](https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14) · [Companion guide](docs/COMPANIONS.md) · [Product page](https://imon.com.bd/meshlit/)
+
+<p><img src="crates/meshlit-desktop/assets/robot.png" alt="Relay the robot" width="110"> <img src="crates/meshlit-desktop/assets/ghost.png" alt="Wisp the ghost" width="110"> <img src="crates/meshlit-desktop/assets/sari.png" alt="Nila the photographer" width="110"></p>
+
 **Current prerelease (2026-10-26):** [v2.0.0-beta.5](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.0-beta.5) provides Android, Intel macOS, Windows x64 and Linux amd64 installers. All thirteen release assets passed size/SHA-256 verification. [Validation and platform limits](docs/desktop/evidence/prerelease45-validation.json): Windows/Linux physical installation and production publisher signing remain unqualified.
 
 **Development checkpoint (2026-11-06):** Studio opens a dedicated General Chat

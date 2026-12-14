@@ -1,0 +1,565 @@
+// SPDX-License-Identifier: Apache-2.0
+use super::*;
+use scene::{Backdrop, Role, Scene};
+
+impl Desktop {
+    fn persist(&mut self) {
+        if let Err(e) = self.room.save(&self.path) {
+            self.error = Some(format!("Could not save preferences: {e}"));
+        }
+    }
+    pub(super) fn theme(&self, ctx: &egui::Context) {
+        let mut v = if self.room.light {
+            egui::Visuals::light()
+        } else {
+            egui::Visuals::dark()
+        };
+        if !self.room.light {
+            v.panel_fill = Color32::from_rgb(19, 26, 35);
+            v.extreme_bg_color = Color32::from_rgb(14, 19, 26);
+            v.widgets.inactive.weak_bg_fill = Color32::from_rgb(42, 54, 66);
+            v.selection.bg_fill = Color32::from_rgb(44, 98, 89);
+            v.override_text_color = Some(Color32::from_rgb(231, 236, 239));
+        }
+        ctx.set_visuals(v);
+        ctx.style_mut(|s| {
+            let size = if self.room.large_text { 19. } else { 16. };
+            s.text_styles
+                .insert(egui::TextStyle::Body, egui::FontId::proportional(size));
+            s.text_styles
+                .insert(egui::TextStyle::Button, egui::FontId::proportional(size));
+            s.spacing.item_spacing = egui::vec2(8., 8.);
+            s.spacing.button_padding = egui::vec2(12., 7.);
+            s.spacing.interact_size.y = 36.;
+        });
+    }
+
+    pub(super) fn record(&mut self, prompt: String, answer: String) {
+        if self.turns.len() == MAX_TRANSCRIPT {
+            self.turns.pop_front();
+            self.names.pop_front();
+        }
+        self.turns.push_back((prompt, answer));
+        self.names.push_back(self.room.name());
+    }
+
+    fn apply(&mut self, ctx: &egui::Context, actions: &[Action]) -> String {
+        let previous = self.room.active.clone();
+        let was_adult = self.room.adult_conversation();
+        let msg = self.room.execute(actions);
+        if previous != self.room.active && (was_adult || self.room.adult_conversation()) {
+            self.scene = None;
+            self.premise.clear();
+            self.turns.clear();
+            self.names.clear();
+        }
+        self.error = None;
+        self.persist();
+        if actions.iter().any(Action::appearance) {
+            self.theme(ctx)
+        }
+        let movement = actions.iter().rev().find_map(|a| {
+            Some(match a {
+                Action::Switch(_) | Action::Wake => Move::Arrive,
+                Action::Play => Move::Play,
+                Action::Feed => Move::Eat,
+                Action::Sleep => Move::Rest,
+                _ => return None,
+            })
+        });
+        if let Some(m) = movement {
+            self.animate(ctx, m)
+        }
+        self.notice = msg.clone();
+        msg
+    }
+    pub(super) fn finish_routine(&mut self, ctx: &egui::Context, prompt: &str, actions: &[Action]) {
+        let msg = self.apply(ctx, actions);
+        self.record(prompt.into(), msg);
+        self.draft.clear();
+    }
+    fn animate(&mut self, ctx: &egui::Context, m: Move) {
+        self.animation = Some((m, ctx.input(|i| i.time)));
+        ctx.request_repaint();
+    }
+    fn activity(&self, ctx: &egui::Context) -> (Move, f32) {
+        let now = ctx.input(|i| i.time);
+        if self.pending.is_some() {
+            return (Move::Think, now as f32);
+        }
+        if let Some((m, start)) = self.animation {
+            if now - start < 3.6 {
+                return (m, (now - start) as f32);
+            }
+        }
+        (
+            if self.room.pet().asleep {
+                Move::Rest
+            } else {
+                Move::Idle
+            },
+            now as f32,
+        )
+    }
+    fn stage(&mut self, ui: &mut egui::Ui, h: f32) {
+        let sp = self.room.species();
+        let ix = SPECIES.iter().position(|s| s.kind == sp.kind).unwrap_or(0);
+        let (m, t) = self.activity(ui.ctx());
+        let bg = self
+            .scene
+            .as_ref()
+            .map_or(self.room.background, |s| s.prefs.backdrop);
+        if stage::paint(
+            ui,
+            &self.portraits[ix],
+            &self.backdrops[bg as usize],
+            sp,
+            m,
+            self.room.motion,
+            h,
+            t,
+        )
+        .clicked()
+        {
+            self.animate(ui.ctx(), Move::Walk)
+        }
+    }
+    fn nav(&mut self, ui: &mut egui::Ui) {
+        for (tab, label) in [
+            (Tab::Chat, "Chat"),
+            (Tab::Room, "Companions"),
+            (Tab::Settings, "Settings"),
+        ] {
+            if ui.selectable_label(self.tab == tab, label).clicked() {
+                self.tab = tab
+            }
+        }
+    }
+    pub(super) fn workspace(&mut self, ctx: &egui::Context) {
+        let compact = ctx.screen_rect().width() < 660.;
+        if compact {
+            egui::TopBottomPanel::top("tabs").show(ctx, |ui| {
+                ui.horizontal_wrapped(|ui| self.nav(ui));
+            });
+        } else {
+            egui::SidePanel::left("nav")
+                .exact_width(170.)
+                .resizable(false)
+                .show(ctx, |ui| {
+                    ui.add_space(12.);
+                    ui.heading("MeshLit");
+                    ui.add_space(16.);
+                    self.nav(ui);
+                    ui.add_space(18.);
+                    if self.tab == Tab::Chat && !self.turns.is_empty() {
+                        self.stage(ui, 138.);
+                    }
+                    ui.strong(self.room.name());
+                    ui.label(self.room.species().role);
+                    ui.weak(self.activity(ctx).0.label());
+                });
+        }
+        if self.tab == Tab::Chat {
+            egui::TopBottomPanel::bottom("compose").show(ctx, |ui| {
+                let name = self.room.name();
+                ui.horizontal_wrapped(|ui| {
+                    if ui.button(format!("{name} · Change")).clicked() {
+                        self.tab = Tab::Room
+                    }
+                    if self.model_ready {
+                        ui.label("Qwen · on device");
+                    } else if self.readiness.is_some() || self.prepare.is_some() {
+                        ui.spinner();
+                        ui.label("Preparing local model");
+                    } else if self.bundled
+                        && self.model.is_none()
+                        && ui.button("Start local Qwen").clicked()
+                    {
+                        if let Err(e) = self.start_model(ctx) {
+                            self.error = Some(e.to_string())
+                        }
+                    }
+                });
+                if self.scene.is_some() {
+                    ui.horizontal_wrapped(|ui| {
+                        let scene = self.scene.as_ref().unwrap();
+                        ui.label(format!(
+                            "{} · {}",
+                            scene.prefs.role.name(),
+                            scene.prefs.backdrop.name()
+                        ));
+                        if ui.button("End scene").clicked() {
+                            self.end_scene();
+                        }
+                    });
+                }
+                let busy = self.queued || self.pending.is_some() || self.approval.is_some();
+                let edit = ui.add_enabled(
+                    !busy,
+                    egui::TextEdit::multiline(&mut self.draft)
+                        .desired_width(f32::INFINITY)
+                        .desired_rows(2)
+                        .hint_text(format!("Message {name} or type a routine…")),
+                );
+                ui.horizontal_wrapped(|ui| {
+                    if self.pending.is_some() || self.queued {
+                        ui.spinner();
+                        if ui.button("Stop reply").clicked() {
+                            self.pending.take();
+                            self.queued = false;
+                            self.notice = "Reply stopped.".into();
+                        }
+                    } else if self.approval.is_none() {
+                        let send = ui
+                            .add_enabled(!self.draft.trim().is_empty(), egui::Button::new("Send"))
+                            .clicked();
+                        let key = edit.has_focus()
+                            && ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter));
+                        if send || key {
+                            if let Err(e) = self.send(ctx) {
+                                self.error = Some(e.to_string())
+                            }
+                        }
+                    }
+                    if ui.button("New chat").clicked() {
+                        self.end_scene();
+                        self.error = None;
+                    }
+                });
+                ui.add_space(if cfg!(target_os = "android") { 18. } else { 4. });
+            });
+        }
+        egui::CentralPanel::default().show(ctx, |ui| {
+            if let Some(msg) = self.error.clone() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.colored_label(ui.visuals().error_fg_color, msg);
+                    if ui.small_button("Dismiss").clicked() {
+                        self.error = None
+                    }
+                });
+                ui.separator();
+            }
+            egui::ScrollArea::vertical()
+                .id_salt(("view", self.tab as u8))
+                .stick_to_bottom(self.tab == Tab::Chat)
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    match self.tab {
+                        Tab::Chat => self.chat_view(ui, compact),
+                        Tab::Room => self.pet_room(ui),
+                        Tab::Settings => self.settings(ui),
+                    }
+                });
+        });
+        if let Some((prompt, actions)) = self.approval.clone() {
+            egui::Modal::new("confirm_routine".into()).show(ctx, |ui| {
+                ui.set_max_width(350.);
+                ui.heading("Allow this routine?");
+                ui.label(&prompt);
+                ui.label("Remembering applies to the requested categories in Settings.");
+                ui.horizontal_wrapped(|ui| {
+                    if ui.button("Allow once").clicked() {
+                        self.approval = None;
+                        self.finish_routine(ctx, &prompt, &actions);
+                    }
+                    if ui.button("Always allow").clicked() {
+                        for a in &actions {
+                            if a.appearance() {
+                                self.room.appearance = Grant::Auto
+                            } else {
+                                self.room.care = Grant::Auto
+                            }
+                        }
+                        self.approval = None;
+                        self.finish_routine(ctx, &prompt, &actions);
+                    }
+                    if ui.button("Cancel").clicked() {
+                        self.approval = None;
+                    }
+                });
+            });
+        }
+    }
+    fn chat_view(&mut self, ui: &mut egui::Ui, compact: bool) {
+        if self.turns.is_empty() {
+            ui.heading(format!("Chat with {}", self.room.name()));
+            if compact {
+                self.stage(ui, 128.);
+            } else {
+                self.stage(ui, 184.);
+            }
+            ui.label(&self.notice);
+            ui.horizontal_wrapped(|ui| {
+                for (label, command) in [
+                    ("Play together", "play with my pet"),
+                    ("Switch companion", "switch to robot"),
+                    ("Try a routine", "switch to ghost and reduce motion"),
+                ] {
+                    if ui
+                        .add_enabled(
+                            self.pending.is_none() && !self.queued,
+                            egui::Button::new(label),
+                        )
+                        .clicked()
+                    {
+                        self.draft = command.into();
+                    }
+                }
+            });
+        }
+        for ((q, a), name) in self.turns.iter().zip(&self.names) {
+            ui.strong("You");
+            ui.label(q);
+            ui.add_space(2.);
+            ui.strong(name);
+            ui.label(a);
+            ui.separator();
+        }
+        if let Some(pending) = &self.pending {
+            ui.strong("You");
+            ui.label(&pending.prompt);
+            ui.spinner();
+        }
+    }
+    fn pet_room(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Companion room");
+        ui.horizontal_wrapped(|ui| {
+            for (i, sp) in SPECIES.iter().enumerate() {
+                if ui
+                    .add_enabled(
+                        self.pending.is_none() && !self.queued,
+                        egui::Button::image_and_text(
+                            (self.portraits[i].id(), egui::vec2(28., 28.)),
+                            sp.name,
+                        )
+                        .selected(self.room.active == sp.kind),
+                    )
+                    .on_hover_text(sp.role)
+                    .clicked()
+                {
+                    self.apply(ui.ctx(), &[Action::Switch(i)]);
+                    self.rename.clear();
+                }
+            }
+        });
+        self.stage(ui, 190.);
+        self.background_picker(ui);
+        if self.room.adult_conversation() {
+            self.scene_controls(ui);
+        }
+
+        let p = self.room.pet();
+        ui.heading(self.room.name());
+        ui.label(format!(
+            "{}  ·  {}",
+            self.room.species().role,
+            self.activity(ui.ctx()).0.label()
+        ));
+        ui.label(&self.notice);
+        ui.horizontal_wrapped(|ui| {
+            for (label, a) in [
+                ("Feed", Action::Feed),
+                ("Play", Action::Play),
+                (
+                    if p.asleep { "Wake" } else { "Rest" },
+                    if p.asleep {
+                        Action::Wake
+                    } else {
+                        Action::Sleep
+                    },
+                ),
+            ] {
+                if ui.button(label).clicked() {
+                    self.apply(ui.ctx(), &[a]);
+                }
+            }
+            if ui.button("Walk").clicked() {
+                self.animate(ui.ctx(), Move::Walk)
+            }
+        });
+        ui.weak(format!("{} meals  ·  {} games", p.meals, p.games));
+        ui.horizontal_wrapped(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut self.rename)
+                    .desired_width(150.)
+                    .char_limit(32)
+                    .hint_text("Nickname"),
+            );
+            if ui
+                .add_enabled(
+                    !self.rename.trim().is_empty() && (self.pending.is_none() && !self.queued),
+                    egui::Button::new("Rename"),
+                )
+                .clicked()
+            {
+                let name = self.rename.trim().to_owned();
+                self.apply(ui.ctx(), &[Action::Rename(name)]);
+                self.rename.clear();
+            }
+        });
+    }
+    fn end_scene(&mut self) {
+        self.pending.take();
+        self.queued = false;
+        self.approval = None;
+        self.scene = None;
+        self.premise.clear();
+        self.turns.clear();
+        self.names.clear();
+        self.draft.clear();
+        self.notice = self.room.species().greeting.into();
+    }
+    fn background_picker(&mut self, ui: &mut egui::Ui) {
+        let before = self.room.background;
+        egui::ComboBox::from_label("Room background")
+            .selected_text(before.name())
+            .show_ui(ui, |ui| {
+                for bg in Backdrop::ALL {
+                    ui.selectable_value(&mut self.room.background, bg, bg.name());
+                }
+            });
+        if before != self.room.background {
+            self.persist()
+        }
+    }
+    fn scene_controls(&mut self, ui: &mut egui::Ui) {
+        ui.group(|ui| {
+            ui.strong("Romantic scene");
+            let old = self.room.scene_prefs;
+            ui.horizontal_wrapped(|ui| {
+                for role in Role::ALL {
+                    ui.selectable_value(&mut self.room.scene_prefs.role, role, role.name());
+                }
+            });
+            egui::ComboBox::from_label("Date setting")
+                .selected_text(self.room.scene_prefs.backdrop.name())
+                .show_ui(ui, |ui| {
+                    for bg in Backdrop::DATES {
+                        ui.selectable_value(&mut self.room.scene_prefs.backdrop, bg, bg.name());
+                    }
+                });
+            if old.role != self.room.scene_prefs.role
+                || old.backdrop != self.room.scene_prefs.backdrop
+            {
+                self.persist();
+            }
+            ui.add(
+                egui::TextEdit::singleline(&mut self.premise)
+                    .char_limit(240)
+                    .desired_width(f32::INFINITY)
+                    .hint_text("Optional scene idea"),
+            );
+            if ui.button("Start a fresh scene").clicked() {
+                let scene = Scene::start(
+                    self.room.adult_conversation(),
+                    self.room.scene_prefs,
+                    &self.premise,
+                );
+                self.end_scene();
+                self.scene = scene;
+                self.tab = Tab::Chat;
+                self.notice = format!(
+                    "Meet {} at {}.",
+                    self.room.name(),
+                    self.room.scene_prefs.backdrop.name()
+                );
+            }
+        });
+    }
+    fn settings(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Settings");
+        ui.add_space(6.);
+        ui.strong("Appearance");
+        let changed = ui.checkbox(&mut self.room.light, "Light theme").changed()
+            | ui.checkbox(&mut self.room.large_text, "Larger text")
+                .changed()
+            | ui.checkbox(&mut self.room.motion, "Animate companions")
+                .changed();
+        if changed {
+            self.theme(ui.ctx());
+            self.persist()
+        }
+        ui.separator();
+        ui.strong("Conversation tone");
+        if ui
+            .checkbox(&mut self.room.mature_chat, "I am 18+ and want mature chat")
+            .changed()
+        {
+            self.end_scene();
+            self.persist();
+        }
+        ui.label("Available with Sable, Rook, Marina and Nila. Your local model determines its replies. Changing this setting starts a fresh chat.");
+        ui.separator();
+        ui.strong("Composer permissions");
+        ui.label("Choose how your companion handles routines you type.");
+        for (i, title) in ["Companion care and selection", "App appearance"]
+            .iter()
+            .enumerate()
+        {
+            ui.label(*title);
+            let grant = if i == 0 {
+                &mut self.room.care
+            } else {
+                &mut self.room.appearance
+            };
+            let prev = *grant;
+            ui.horizontal_wrapped(|ui| {
+                for (value, name) in [
+                    (Grant::Auto, "Automatic"),
+                    (Grant::Ask, "Ask once per task"),
+                    (Grant::Off, "Off"),
+                ] {
+                    ui.selectable_value(grant, value, name);
+                }
+            });
+            if prev != *grant {
+                self.persist()
+            }
+        }
+        ui.separator();
+        ui.strong("Local model");
+        if ui
+            .checkbox(
+                &mut self.room.auto_model,
+                "Start bundled Qwen on the first chat message",
+            )
+            .changed()
+        {
+            self.persist()
+        }
+        ui.label("llama.cpp server port on this device");
+        ui.horizontal_wrapped(|ui| {
+            let enabled = (self.pending.is_none() && !self.queued) && self.model.is_none();
+            ui.add_enabled(
+                enabled,
+                egui::TextEdit::singleline(&mut self.port)
+                    .char_limit(5)
+                    .desired_width(85.),
+            );
+            if ui
+                .add_enabled(enabled, egui::Button::new("Save port"))
+                .clicked()
+            {
+                if Chat::new(&self.port).is_ok() {
+                    self.room.port = self.port.clone();
+                    self.persist()
+                } else {
+                    self.error = Some("Enter a port from 1 to 65535.".into())
+                }
+            }
+            if self.model.is_some()
+                && (self.pending.is_none() && !self.queued)
+                && ui.button("Stop bundled model").clicked()
+            {
+                self.model.take();
+                self.readiness = None;
+                self.model_ready = false;
+                self.port = self.room.port.clone();
+            }
+        });
+        ui.separator();
+        ui.collapsing("Available composer routines",|ui|{
+            ui.label("Switch to a companion by species or name, feed my pet, play with my pet, put my pet to sleep, wake my pet, rename my pet to …, light mode, dark mode, larger text, standard text, reduce motion, enable animation.");
+            ui.label("Combine steps with “ and ”. Example: switch to robot and play with my pet.");});
+    }
+}

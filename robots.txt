@@ -37,7 +37,6 @@ Disallow: /feature-*/build/
 Disallow: /app/build/
 
 # ---------------------------------------------------------------------------
-# Sitemap. Point crawlers at the canonical docs index when one exists.
-# Update the host below if you publish under a different domain.
-# ---------------------------------------------------------------------------
-# Sitemap: https://meshlit.app/sitemap.xml
+# Product site and public agent guide
+Sitemap: https://imon.com.bd/sitemap.xml
+# https://imon.com.bd/meshlit/llms.txt

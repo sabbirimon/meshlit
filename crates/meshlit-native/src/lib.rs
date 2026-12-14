@@ -27,6 +27,8 @@ pub const HYPERL_ABI_VERSION: u32 = 1;
 /// The runtime revision string the C engine reports.
 pub const HL_RUNTIME_REVISION: &str = "hyperl-cpu/1";
 
+pub mod chat;
+pub mod companion;
 pub mod gibberlink;
 pub mod hyperl;
 pub mod terminal;
@@ -116,7 +118,9 @@ pub fn hyperl_version() -> String {
 
 /// The number of hardware threads the host can see.
 pub fn hardware_threads() -> usize {
-    std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1)
+    std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
 }
 
 /// The revision the C engine identifies itself with.

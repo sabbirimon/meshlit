@@ -24,7 +24,7 @@ Phase names are independent workstreams, not a unified numbered stage or an over
 
 ## Coverage and maintenance
 
-175 active, 19 historical, 8 protected, 1 template, 6 third-party; 210 Markdown documents including this index.
+180 active, 19 historical, 8 protected, 1 template, 6 third-party; 215 Markdown documents including this index.
 
 Active files receive current tracking links. Historical records retain exact dated claims; protected licences/attribution/versioned policies, third-party texts and PR templates are indexed without content edits. Runtime evidence is read from the named ledger, never inferred from a document date or checksum.
 
@@ -86,6 +86,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/ANDROID_MULTICORE_PLAN_2026-11-02.md](ANDROID_MULTICORE_PLAN_2026-11-02.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/ANDROID_SECURITY_TOOL_INTEGRATIONS.md](ANDROID_SECURITY_TOOL_INTEGRATIONS.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/ANDROID_SETTINGS_AUDIT.md](ANDROID_SETTINGS_AUDIT.md) | Android/shared reference; desktop ports have separate acceptance |
+| [docs/ARCHITECTURE_AFTER_THE_JVM.md](ARCHITECTURE_AFTER_THE_JVM.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/AUDIT_TELEMETRY.md](AUDIT_TELEMETRY.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/BLUE_TEAM_AND_PACKET_ANALYSIS.md](BLUE_TEAM_AND_PACKET_ANALYSIS.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/BUILT_IN_AGENT_DESIGN.md](BUILT_IN_AGENT_DESIGN.md) | Android/shared reference; desktop ports have separate acceptance |
@@ -95,6 +96,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/CHECKPOINT_2026-10-31.md](CHECKPOINT_2026-10-31.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/CLIENT_HUB.md](CLIENT_HUB.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/COLIBRI.md](COLIBRI.md) | Android/shared reference; desktop ports have separate acceptance |
+| [docs/COMPANIONS.md](COMPANIONS.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/CONNECTED_CAPABILITIES_2026-11-02.md](CONNECTED_CAPABILITIES_2026-11-02.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/CONTINUATION_2026_10_08.md](CONTINUATION_2026_10_08.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/CROSS_PLATFORM_HOSTING_PLAN_2026-11-06.md](CROSS_PLATFORM_HOSTING_PLAN_2026-11-06.md) | Android/shared reference; desktop ports have separate acceptance |
@@ -168,6 +170,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/desktop/CROSS_PLATFORM_PRERELEASE.md](desktop/CROSS_PLATFORM_PRERELEASE.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/DOLPHIN.md](desktop/DOLPHIN.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/ENGINE_AND_SHARDING.md](desktop/ENGINE_AND_SHARDING.md) | desktop/server; individual acceptance gates apply |
+| [docs/desktop/INFERENCE_PROFILES.md](desktop/INFERENCE_PROFILES.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/ONLINE_MODELS_AND_CODE_WORKSPACE.md](desktop/ONLINE_MODELS_AND_CODE_WORKSPACE.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/RECOVERY.md](desktop/RECOVERY.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/SEARCH_AND_MANAGEMENT.md](desktop/SEARCH_AND_MANAGEMENT.md) | desktop/server; individual acceptance gates apply |
@@ -176,6 +179,8 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/desktop/STABILIZATION_NEXT.md](desktop/STABILIZATION_NEXT.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/STABILIZATION_PLAN.md](desktop/STABILIZATION_PLAN.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/STUDIO_BASELINE_2026-10-26.md](desktop/STUDIO_BASELINE_2026-10-26.md) | desktop/server; individual acceptance gates apply |
+| [docs/desktop/STUDIO_DASHBOARD.md](desktop/STUDIO_DASHBOARD.md) | desktop/server; individual acceptance gates apply |
+| [docs/desktop/STUDIO_PACKAGE_AUDIT_2026-11-23.md](desktop/STUDIO_PACKAGE_AUDIT_2026-11-23.md) | desktop/server; individual acceptance gates apply |
 | [docs/desktop/TERMINAL.md](desktop/TERMINAL.md) | desktop/server; individual acceptance gates apply |
 | [docs/device-aware-model-runtime.md](device-aware-model-runtime.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/hugging-face-integration.md](hugging-face-integration.md) | Android/shared reference; desktop ports have separate acceptance |

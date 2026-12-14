@@ -4,6 +4,16 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Native companion preview · 14 December 2026
+
+Twelve original characters share a Rust companion room, six illustrated backgrounds and a local Qwen chat worker. Room selection, nicknames, care counters, appearance and permission choices persist. Adult human profiles have opt-in romantic scenes with a separate setting and role. The private premise and transcript live in memory. Multi-step composer routines validate their complete scope before changing settings.
+
+Five companion tests, 29 native host unit tests, the console subprocess test and nine crawler service tests passed. The Intel Mac bundle includes Qwen2.5 0.5B. The Android x86_64 NativeActivity launched on an API 34 emulator and rendered the shared workspace. ARM64 handset validation and archived Studio feature parity remain open. See [the guide](docs/COMPANIONS.md).
+
+## Native rewrite audit · 14 December 2026
+
+Public and private native branch tips matched at 77ec9af. The ledger records 54 features removed with the JVM and 38 archived operations. The Rust host reaches three native engines. Graph admission now checks its retained-element budget and both operand indices before allocating output vectors. The Python crawler companion passed nine fixture tests. The native crawl command passed a loopback FastAPI integration check for credentials, exact domain scope and a marked fixture response. The Rust chat client generated a reply using the real bundled Qwen2.5 0.5B GGUF. The Android rewrite remains open.
+
 ## Optional upstream integrations — 2026-11-14
 
 [Suparagent and Mesh-LLM](docs/SUPARAGENT_AND_MESH_LLM.md) have explicit ownership:

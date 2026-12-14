@@ -4,7 +4,7 @@
   "index": "docs/DOCUMENTATION_STATUS.md",
   "phaseLedger": "docs/phase-progress.json",
   "countsExcludingGeneratedIndex": {
-    "active": 175,
+    "active": 180,
     "historical": 19,
     "protected": 8,
     "template": 1,
@@ -79,14 +79,14 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Current regressions, limitations and verification",
-      "contentSha256WithoutTrackingBlock": "a139b10194d95f03dc56d924d7e7f071dca461a921f2b0720cb1140876021951"
+      "contentSha256WithoutTrackingBlock": "75a8bdb9d924b8c51a212fd691e57cc31cfe2bafa57d0f711b46ec3dd9963610"
     },
     {
       "path": "BUILD.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit build and validation",
-      "contentSha256WithoutTrackingBlock": "e1acebc9a93b5216daf97d4d368504d9da050bb73792c7149f9c23e578100adb"
+      "contentSha256WithoutTrackingBlock": "de901cff9290b002d196ee0f4c86d2b5ccd6f08c58a1d474f414073d6eccfdc4"
     },
     {
       "path": "BUILD_MILESTONES.md",
@@ -128,28 +128,28 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit implementation and qualification plan",
-      "contentSha256WithoutTrackingBlock": "80fd03de7ecbb018a2ee531c42cd9b65937f1601c20b8195b959084408e35d5e"
+      "contentSha256WithoutTrackingBlock": "6b456434d37cbcc192bec5df5251cc0100b87edf51fa6a4b30779edc2b1cec41"
     },
     {
       "path": "PROGRESS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit progress and evidence",
-      "contentSha256WithoutTrackingBlock": "7f495c8a283374bbf923d4a337e0c664a2b3a9383406c4fa29842c344030bdde"
+      "contentSha256WithoutTrackingBlock": "3abb4133af37a36bd7da020a01dd1e45719ca0311b2a5475192d5621d914d481"
     },
     {
       "path": "README.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit \u2014 Many devices. One mind.",
-      "contentSha256WithoutTrackingBlock": "4f1cc1030fe16512f9fb45009b9f68f63de75ae0ce2bb377afa2678f47c50384"
+      "contentSha256WithoutTrackingBlock": "46d5c5d78b90a365422fb04b3f3ae1562bb7d8801bfcc11d80014cdb895eac39"
     },
     {
       "path": "REQUESTS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Current user requests and implementation tracking",
-      "contentSha256WithoutTrackingBlock": "b70464f216cbd3f57c2307ee2d94e5c2535182621e1e07a0b1661aa1bffafb62"
+      "contentSha256WithoutTrackingBlock": "cfd23b58dab37855528b72e7d3047a440120a7d995f319c09b7465c5165c68c1"
     },
     {
       "path": "SECURITY.md",
@@ -170,7 +170,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit current implementation and acceptance queue",
-      "contentSha256WithoutTrackingBlock": "ab6e6ffc89fe73763c5713b864ebf147cc526ec65e6abcaa45b2b2e8e7f8168a"
+      "contentSha256WithoutTrackingBlock": "49da64561ddef840f2ffcae6ec9c3c33d9c96aaf17b136e28b973fdf5970ce76"
     },
     {
       "path": "app/BUILD_GUIDE.md",
@@ -254,7 +254,7 @@
       "class": "active",
       "scope": "optional host/schema/reference; not a bundled qualified service",
       "title": "Optional private Crawl4AI companion",
-      "contentSha256WithoutTrackingBlock": "4692c9b96a5ce3debdd6d73e78de54ebb202812d26c023ca918357df2d4d469e"
+      "contentSha256WithoutTrackingBlock": "2adab82ac0e01167a497e46f77007c051a65299fd0076eda5676fd67a1ac874f"
     },
     {
       "path": "companions/cyber/README.md",
@@ -401,7 +401,7 @@
       "class": "active",
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "Android old/new inventory and desktop parity",
-      "contentSha256WithoutTrackingBlock": "4b738e592489d6bc72b3ce675863a21d11a32e0d5a848496d9af8d26eaa99334"
+      "contentSha256WithoutTrackingBlock": "bde7091ce0dc7220ec384fec9d018a882fccbe6b5009de65308745d10688f415"
     },
     {
       "path": "docs/ANDROID_MULTICORE_PLAN_2026-11-02.md",
@@ -423,6 +423,13 @@
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Android settings, tools and voice audit",
       "contentSha256WithoutTrackingBlock": "f94df0dbecf3adcfe5dfedb808f414901e0e2c6da8a266909d8902ee703389ed"
+    },
+    {
+      "path": "docs/ARCHITECTURE_AFTER_THE_JVM.md",
+      "class": "active",
+      "scope": "Android/shared reference; desktop ports have separate acceptance",
+      "title": "Meshlit after the JVM",
+      "contentSha256WithoutTrackingBlock": "9a29fd8da6f089c085e043d78ee872e18ef2cd5409aa6e922caa11458a2a3d17"
     },
     {
       "path": "docs/AUDIT_TELEMETRY.md",
@@ -486,6 +493,13 @@
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Colibri: optional host inference",
       "contentSha256WithoutTrackingBlock": "507bc48f8ba47bc21d67c0e14fc6f23258e5ea265498b6daee88e04f21387309"
+    },
+    {
+      "path": "docs/COMPANIONS.md",
+      "class": "active",
+      "scope": "Android/shared reference; desktop ports have separate acceptance",
+      "title": "MeshLit Companions for Android and Intel Mac",
+      "contentSha256WithoutTrackingBlock": "623f303cfc7aa926088ad5b6d16dd216c363e0a4af19ddb19ea87ef9f76d7c5a"
     },
     {
       "path": "docs/CONNECTED_CAPABILITIES_2026-11-02.md",
@@ -821,7 +835,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Stitch Glass UI \u2014 Design System Skill",
-      "contentSha256WithoutTrackingBlock": "006d4e7f83138aae80ea3f2ff22d2326f60ca17049d9c4a3006ed7522df56a0c"
+      "contentSha256WithoutTrackingBlock": "88f024041e2d7ec8a24ca48a9c23f53b742d0bed760454f65ec2570b49f7e124"
     },
     {
       "path": "docs/STUDIO_AGREEMENTS_PLAN_2026-11-06.md",
@@ -877,7 +891,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "Meshlit \u2014 UI Audit (v2 build no. 1)",
-      "contentSha256WithoutTrackingBlock": "57afa294870dc2992c90329433951b71e30456d63df9fec21f6f34fc537297df"
+      "contentSha256WithoutTrackingBlock": "b8aa0d09e99c180e369e005e8aabf76bc43798da8414440df4bea1190d4e2cd6"
     },
     {
       "path": "docs/UI_REFERENCE_REDESIGN.md",
@@ -1069,6 +1083,13 @@
       "contentSha256WithoutTrackingBlock": "f708f8a23782ceaf0e92ca47c32553ce724ec2bc3a2655960d534637f5d0fce2"
     },
     {
+      "path": "docs/desktop/INFERENCE_PROFILES.md",
+      "class": "active",
+      "scope": "desktop/server; individual acceptance gates apply",
+      "title": "Inference settings in Studio 2.0.46 preview",
+      "contentSha256WithoutTrackingBlock": "67290a94829c8fe9bff56174f027664ec112834cec5611df68a1ea5cc226bb33"
+    },
+    {
       "path": "docs/desktop/ONLINE_MODELS_AND_CODE_WORKSPACE.md",
       "class": "active",
       "scope": "desktop/server; individual acceptance gates apply",
@@ -1123,6 +1144,20 @@
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "Studio baseline and first dashboard increment",
       "contentSha256WithoutTrackingBlock": "b87b38cf67263b59d3fbb6b036fba8e2bb26d3fff5980fb8722bee7d5974db16"
+    },
+    {
+      "path": "docs/desktop/STUDIO_DASHBOARD.md",
+      "class": "active",
+      "scope": "desktop/server; individual acceptance gates apply",
+      "title": "Studio home",
+      "contentSha256WithoutTrackingBlock": "95003d4a97334f1d91c5550da0e3fe16b2e04647dd6165d86d6d4a67b90d20c1"
+    },
+    {
+      "path": "docs/desktop/STUDIO_PACKAGE_AUDIT_2026-11-23.md",
+      "class": "active",
+      "scope": "desktop/server; individual acceptance gates apply",
+      "title": "Studio desktop installer audit and native migration baseline",
+      "contentSha256WithoutTrackingBlock": "575f22c4601c600f897eb5ab21cfbe4970e655a900aa560820ea0d78b8e68a4e"
     },
     {
       "path": "docs/desktop/TERMINAL.md",

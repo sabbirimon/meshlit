@@ -1,0 +1,351 @@
+// SPDX-License-Identifier: Apache-2.0
+mod model;
+mod room;
+mod scene;
+mod stage;
+mod workspace;
+use room::{Action, Grant, Room, SPECIES};
+use stage::Move;
+use std::path::PathBuf;
+#[derive(Clone, Copy, PartialEq)]
+enum Tab {
+    Chat,
+    Room,
+    Settings,
+}
+
+use eframe::egui::{self, Color32};
+use meshlit_native::chat::Chat;
+use std::{
+    collections::VecDeque,
+    error::Error,
+    io::{Read, Write},
+    process::{Child, Command, Stdio},
+    sync::mpsc::{self, Receiver, TryRecvError},
+    thread,
+};
+
+type Turn = (String, String);
+const MAX_TRANSCRIPT: usize = 64;
+
+struct Pending {
+    process: Child,
+    reply: Receiver<Result<String, String>>,
+    prompt: String,
+}
+
+impl Drop for Pending {
+    fn drop(&mut self) {
+        let _ = self.process.kill();
+        let _ = self.process.wait();
+    }
+}
+
+struct Desktop {
+    room: Room,
+    backdrops: Vec<egui::TextureHandle>,
+    scene: Option<scene::Scene>,
+    premise: String,
+    path: PathBuf,
+    tab: Tab,
+    portraits: Vec<egui::TextureHandle>,
+    animation: Option<(Move, f64)>,
+    approval: Option<(String, Vec<Action>)>,
+    names: VecDeque<String>,
+    notice: String,
+    rename: String,
+    prepare: Option<Receiver<Result<(), String>>>,
+    model: Option<model::Model>,
+    model_ready: bool,
+    queued: bool,
+    readiness: Option<Receiver<bool>>,
+    bundled: bool,
+    port: String,
+    turns: VecDeque<Turn>,
+    draft: String,
+    error: Option<String>,
+    pending: Option<Pending>,
+}
+
+impl Desktop {
+    fn start_model(&mut self, ctx: &egui::Context) -> Result<(), Box<dyn Error>> {
+        let model = model::Model::start()?;
+        self.port = model.port.to_string();
+        let port = model.port;
+        let (tx, rx) = mpsc::channel();
+        let ctx = ctx.clone();
+        thread::spawn(move || {
+            for _ in 0..480 {
+                let up = minreq::get(format!("http://127.0.0.1:{port}/health"))
+                    .with_timeout(1)
+                    .with_max_redirects(0)
+                    .send_lazy()
+                    .is_ok_and(|r| r.status_code == 200);
+                if up {
+                    let _ = tx.send(true);
+                    ctx.request_repaint();
+                    return;
+                }
+                thread::sleep(std::time::Duration::from_millis(250));
+            }
+            let _ = tx.send(false);
+            ctx.request_repaint();
+        });
+        self.model = Some(model);
+        self.readiness = Some(rx);
+        self.model_ready = false;
+        self.error = None;
+        Ok(())
+    }
+
+    fn send(&mut self, ctx: &egui::Context) -> Result<(), Box<dyn Error>> {
+        let prompt = self.draft.trim().to_owned();
+        if prompt.is_empty() || prompt.len() > 8192 {
+            return Err("Enter 1 to 8192 UTF-8 bytes.".into());
+        }
+        if let Some(actions) = Action::sequence(&prompt) {
+            match self.room.policy(&actions) {
+                Grant::Off => return Err("This routine is disabled in Settings.".into()),
+                Grant::Ask => self.approval = Some((prompt, actions)),
+                Grant::Auto => self.finish_routine(ctx, &prompt, &actions),
+            }
+            return Ok(());
+        }
+        if self.room.auto_model && self.model.is_none() && self.bundled {
+            self.start_model(ctx)?;
+        }
+        if self.readiness.is_some() || (self.room.auto_model && self.prepare.is_some()) {
+            self.queued = true;
+            return Ok(());
+        }
+        Chat::new(&self.port).map_err(|_| "Enter a port between 1 and 65535.")?;
+        let history: Vec<_> = self
+            .turns
+            .iter()
+            .skip(self.turns.len().saturating_sub(4))
+            .collect();
+        let mut voice = self.room.persona();
+        if let Some(scene) = &self.scene {
+            voice.push(' ');
+            voice.push_str(&scene.instruction());
+        }
+        let data =
+            serde_json::to_vec(&(history, &prompt, voice, self.model.as_ref().map(|m| &m.key)))?;
+        #[cfg(target_os = "android")]
+        let executable = model::android_bin("libmeshlit_worker.so")?;
+        #[cfg(not(target_os = "android"))]
+        let executable = std::env::current_exe()?;
+        let mut process = Command::new(executable)
+            .args(["--chat-worker", &self.port])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        let mut stdin = process.stdin.take().unwrap();
+        let mut stdout = process.stdout.take().unwrap();
+        let mut stderr = process.stderr.take().unwrap();
+        let (tx, rx) = mpsc::channel();
+        let context = ctx.clone();
+        thread::spawn(move || {
+            let reply = (|| -> Result<String, Box<dyn Error>> {
+                stdin.write_all(&data)?;
+                drop(stdin);
+                let mut answer = String::new();
+                stdout.read_to_string(&mut answer)?;
+                if answer.is_empty() {
+                    let mut message = String::new();
+                    stderr.read_to_string(&mut message)?;
+                    return Err(format!("Local model request failed. {}", message.trim()).into());
+                }
+                Ok(serde_json::from_str(&answer)?)
+            })();
+            let _ = tx.send(reply.map_err(|e| e.to_string()));
+            context.request_repaint();
+        });
+        self.pending = Some(Pending {
+            process,
+            reply: rx,
+            prompt,
+        });
+        self.error = None;
+        Ok(())
+    }
+
+    fn update_reply(&mut self) {
+        let Some(job) = &self.pending else { return };
+        let result = match job.reply.try_recv() {
+            Ok(result) => result,
+            Err(TryRecvError::Empty) => return,
+            Err(TryRecvError::Disconnected) => Err("Local chat worker disconnected.".into()),
+        };
+        let job = self.pending.take().unwrap();
+        match result {
+            Ok(answer) => {
+                self.record(job.prompt.clone(), answer);
+                self.notice = self.room.species().greeting.into();
+                self.draft.clear();
+            }
+            Err(error) => self.error = Some(error),
+        }
+    }
+}
+
+impl eframe::App for Desktop {
+    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        self.update_reply();
+        if let Some(result) = self.readiness.as_ref().and_then(|r| r.try_recv().ok()) {
+            self.readiness = None;
+            self.model_ready = result;
+            if !result {
+                self.model.take();
+                self.queued = false;
+                self.port = self.room.port.clone();
+                self.error = Some("The bundled model could not start.".into());
+            }
+        }
+        if let Some(model) = &mut self.model {
+            if let Ok(Some(_)) = model.process.try_wait() {
+                self.model.take();
+                self.model_ready = false;
+                self.readiness = None;
+                self.queued = false;
+                self.port = self.room.port.clone();
+                self.error = Some("The bundled model stopped.".into());
+            }
+            ctx.request_repaint_after(std::time::Duration::from_secs(1));
+        }
+        if let Some(result) = self.prepare.as_ref().and_then(|r| r.try_recv().ok()) {
+            self.prepare = None;
+            match result {
+                Ok(()) => self.bundled = true,
+                Err(message) => {
+                    self.queued = false;
+                    self.error = Some(message)
+                }
+            }
+        }
+        if self.queued && self.prepare.is_none() && self.readiness.is_none() {
+            self.queued = false;
+            if let Err(e) = self.send(ctx) {
+                self.error = Some(e.to_string())
+            }
+        }
+        self.workspace(ctx);
+    }
+}
+
+fn run(
+    options: eframe::NativeOptions,
+    path: PathBuf,
+    #[cfg(target_os = "android")] app: android_activity::AndroidApp,
+) -> eframe::Result<()> {
+    eframe::run_native(
+        "MeshLit",
+        options,
+        Box::new(move |cc| {
+            let (room, error) = match Room::load(&path) {
+                Ok(r) => (r, None),
+                Err(e) => (
+                    Room::default(),
+                    Some(format!("Preferences could not be loaded: {e}")),
+                ),
+            };
+            #[cfg(target_os = "android")]
+            let prepare = {
+                let ctx = cc.egui_ctx.clone();
+                let (tx, rx) = mpsc::channel();
+                thread::spawn(move || {
+                    let result = model::prepare_android(&app).map_err(|e| e.to_string());
+                    let _ = tx.send(result);
+                    ctx.request_repaint();
+                });
+                Some(rx)
+            };
+            #[cfg(not(target_os = "android"))]
+            let prepare = None;
+            let desktop = Desktop {
+                port: room.port.clone(),
+                notice: room.species().greeting.into(),
+                room,
+                path,
+                tab: Tab::Chat,
+                portraits: stage::load(&cc.egui_ctx),
+                backdrops: stage::backgrounds(&cc.egui_ctx),
+                scene: None,
+                premise: String::new(),
+                animation: None,
+                approval: None,
+                names: VecDeque::new(),
+                rename: String::new(),
+                prepare,
+                model: None,
+                model_ready: false,
+                queued: false,
+                readiness: None,
+                bundled: model::files().is_some(),
+                turns: VecDeque::new(),
+                draft: String::new(),
+                error,
+                pending: None,
+            };
+            desktop.theme(&cc.egui_ctx);
+            Ok(Box::new(desktop))
+        }),
+    )
+}
+
+pub fn desktop_main() -> eframe::Result<()> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    if let [mode, port] = args.as_slice() {
+        if mode == "--chat-worker" {
+            if let Err(e) = meshlit_native::chat::worker(port) {
+                eprintln!("{e}");
+                std::process::exit(1)
+            }
+            return Ok(());
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let path = if cfg!(target_os = "macos") {
+            std::env::var_os("HOME").map(|s| PathBuf::from(s).join("Library/Application Support"))
+        } else if cfg!(windows) {
+            std::env::var_os("APPDATA").map(PathBuf::from)
+        } else {
+            std::env::var_os("XDG_CONFIG_HOME")
+                .map(PathBuf::from)
+                .or_else(|| std::env::var_os("HOME").map(|s| PathBuf::from(s).join(".config")))
+        };
+        let path = path
+            .ok_or_else(|| {
+                eframe::Error::AppCreation("User settings directory unavailable".into())
+            })?
+            .join("MeshLit/companions.json");
+        let options = eframe::NativeOptions {
+            viewport: egui::ViewportBuilder::default()
+                .with_inner_size([960., 710.])
+                .with_min_inner_size([320., 420.]),
+            ..Default::default()
+        };
+        run(options, path)
+    }
+    #[cfg(target_os = "android")]
+    {
+        Ok(())
+    }
+}
+
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: android_activity::AndroidApp) {
+    let Some(path) = app.internal_data_path() else {
+        return;
+    };
+    let options = eframe::NativeOptions {
+        android_app: Some(app.clone()),
+        ..Default::default()
+    };
+    if let Err(e) = run(options, path.join("companions.json"), app) {
+        eprintln!("MeshLit: {e}")
+    }
+}

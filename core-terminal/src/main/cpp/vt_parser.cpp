@@ -102,8 +102,6 @@ void parse(const uint8_t* bytes, int32_t length, ActionBuffer& out) {
 
     // DCS accumulators.
     char    dcs_final = 0;
-    int32_t dcs_params[64] = {};
-    int32_t dcs_param_groups[16] = {};
     int32_t dcs_n_groups = 0;
     int32_t dcs_cur_start = 0;
     int32_t dcs_cur_count = 0;

@@ -1,4 +1,8 @@
 # Studio desktop installer audit and native migration baseline
+<!-- meshlit-document-tracking:start -->
+Tracking reconciled 2026-11-14: [Plan](../../PLAN.md) · [Progress](../../PROGRESS.md) · [Document status](../DOCUMENTATION_STATUS.md).
+Scope: desktop/server; individual acceptance gates apply. Phase labels in older sections retain their original scope.
+<!-- meshlit-document-tracking:end -->
 
 Audited on 23 November 2026. The published build 45 files match the GitHub release digests. Package inspection was read-only. This review did not install either package or run its contents. [Published release and build provenance](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.0-beta.5)
 

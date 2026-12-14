@@ -4,6 +4,15 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Companion acceptance · 14 December 2026
+
+Exercise long-running sessions, IME composition in additional languages, physical ARM64 performance, background/resume and low-memory recovery. Track these separately from x86_64 emulator launch and scoped routine tests.
+
+
+## Native follow-up · 14 December 2026
+
+Qualify the packaged desktop app on Windows and Linux. Restore Android chat with cancel and reconnect, then port saved history and approved workflows. Compare FreeHand-style task memory in Studio on a small local model and a capable model. Track these separately from the HyperL compute and SDK milestones.
+
 ## Optional upstream integrations — 2026-11-14
 
 [Suparagent and Mesh-LLM](docs/SUPARAGENT_AND_MESH_LLM.md) have explicit ownership:

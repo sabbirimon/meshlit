@@ -1,4 +1,8 @@
 # Meshlit — UI Audit (v2 build no. 1)
+<!-- meshlit-document-tracking:start -->
+Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
+Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
+<!-- meshlit-document-tracking:end -->
 
 > **Status: historical.** The JVM layer this document audits was removed on
 > 2026-12-11. The Android UI it describes no longer exists in this
@@ -8,10 +12,6 @@
 > `ohosApp/`. The findings below are kept as the record of that work.
 > The verification commands in this document no longer apply.
 
-<!-- meshlit-document-tracking:start -->
-Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
-Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
-<!-- meshlit-document-tracking:end -->
 
 This document tracks the open follow-ups for the v2 UI build
 (`com.meshlit.v2`, `versionName = 2.0.0-v2build1`). Most are

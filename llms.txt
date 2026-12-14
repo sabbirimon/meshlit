@@ -1,3 +1,15 @@
+# MeshLit local AI chat and animated companions for Android and Mac
+
+Run local AI chat with Qwen, twelve animated companions and six illustrated rooms. Get the Android or Intel Mac preview, build instructions and release checksums.
+
+- Product guide: https://imon.com.bd/meshlit/
+- Source: https://github.com/sabbirimon/meshlit/tree/companions-2026.12.14
+- Release assets and checksums: https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14
+- Native runtime: Rust, egui, C/C++ and llama.cpp. The Android package targets ARM64 and x86_64 on API 28+. The Mac archive targets Intel. Private conversation text and roleplay premises stay out of the preferences file.
+- User guide: https://github.com/sabbirimon/meshlit/blob/companions-2026.12.14/docs/COMPANIONS.md
+
+## Historical project context
+
 # Meshlit — Many devices. One mind.
 
 > Project owner: IMON (@sabbirimon).

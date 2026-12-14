@@ -54,6 +54,6 @@ for entry in sorted(root.iterdir()):
 assert data['modules'] == sorted(registered), 'Update registered module inventory'
 
 print(
-    f'Feature map valid: {len(ids)} features, '
-    f'{len(data["operations"])} operations, {len(data["modules"])} modules'
+    f'Feature map valid: {len(ids)} tracked features ({len(data.get("removedWithTheJvm", []))} removed with the JVM), '
+    f'{len(data["operations"])} current operations, {len(data.get("operationsRemovedWithTheJvm", []))} archived operations, {len(data["modules"])} modules'
 )

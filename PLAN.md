@@ -4,6 +4,19 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Companion scene qualification · 14 December 2026
+
+Build and test twelve distinct companion personas, animated care actions and persistent per-category grants. On the four adult human profiles, qualify the optional mature chat and relationship scenes, artwork selection and End scene. Verify that a mode change clears scene context, that the private scene premise is never saved in preferences, and that a fresh install defaults to general chat.
+
+
+## Companion workspace · 14 December 2026
+
+Share one Rust chat, companion room and preferences view across desktop and Android. Persist the selected companion, names, care history, visual preferences and owner-selected routine action permissions. Verify multi-step composer requests, denied actions and persistence before packaging. Android ships its own pinned starter model and native server, with device qualification tracked separately.
+
+## Native app recovery · 14 December 2026
+
+The native branch hosts the graph, audio and terminal engines. Restore an offline command entry point first, using the same Rust handlers as the CLI. Use the same local chat client in a Rust desktop window with an explicit model-server port and visible errors. Qualify a live turn there, then qualify model selection, cancellation and device reconnect on Android. Port workflow receipts, permission prompts and the crawler bridge against their existing private application fixtures. Pairing, peak memory, device changes and LittleBit model compatibility each need their own hardware evidence. See the [current source inventory](docs/ARCHITECTURE_AFTER_THE_JVM.md).
+
 ## Optional upstream integrations — 2026-11-14
 
 [Suparagent and Mesh-LLM](docs/SUPARAGENT_AND_MESH_LLM.md) have explicit ownership:

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updated": "2026-11-06",
+  "updated": "2026-12-14",
   "operations": [],
   "features": [
     {
@@ -242,7 +242,8 @@
       "title": "Crawl4AI companion and scoped MCP bridge",
       "status": "implemented",
       "sources": [
-        "companions/crawler/service.py"
+        "companions/crawler/service.py",
+        "crates/meshlit-native/src/companion.rs"
       ],
       "authority": [
         "crawler-opt-in"
@@ -838,7 +839,7 @@
         "ohosApp/entry/src/main/cpp/runtime_capabilities.cpp"
       ],
       "limitations": [
-        "NEXT local inference unavailable; no Android APK/JNI fallback; English default/\u7b80\u4f53\u4e2d\u6587 second; complete-response host client; rich-reader parity open"
+        "NEXT local inference unavailable; no Android APK/JNI fallback; English default/简体中文 second; complete-response host client; rich-reader parity open"
       ],
       "docs": [
         "docs/MULTIPLATFORM_NEXT.md",
@@ -1129,6 +1130,24 @@
       ],
       "limitations": [
         "Chat profiles do not imply persistent workers, browser agents, skill installation or reinforcement learning."
+      ]
+    },
+    {
+      "id": "native-companion-workspace",
+      "title": "Native companion chat, optional romantic scenes and offline routines",
+      "status": "native preview",
+      "sources": [
+        "crates/meshlit-desktop/src/workspace.rs",
+        "crates/meshlit-desktop/src/room.rs",
+        "crates/meshlit-desktop/src/scene.rs",
+        "crates/meshlit-desktop/src/stage.rs",
+        "crates/meshlit-desktop/src/model.rs"
+      ],
+      "authority": [
+        "SETTINGS"
+      ],
+      "limitations": [
+        "Android ARM64 and x86_64, Intel Mac. The archived JVM feature list refers to the earlier implementation."
       ]
     }
   ],

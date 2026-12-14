@@ -4,6 +4,22 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Build this native branch
+
+From the repository root, use the Rust toolchain and a C/C++ compiler.
+
+```sh
+cargo test --locked --manifest-path crates/meshlit-native/Cargo.toml
+cargo build --release --locked --manifest-path crates/meshlit-native/Cargo.toml
+crates/meshlit-native/target/release/meshlit-native status
+```
+
+Build the graphical client with `cargo build --release --locked --manifest-path crates/meshlit-desktop/Cargo.toml`. For a macOS app with the verified starter GGUF, run `python3 scripts/package-native-chat-macos.py --help` and supply the intended native llama-server binary and its expected digest. Open the extracted app and select **Start bundled Qwen**. **New chat** clears the local transcript and **Stop** closes an active request.
+
+Run `meshlit-native console` for offline commands. With a local llama.cpp server already listening, use `meshlit-native console --chat-port PORT`, then `/ask TEXT`. The host retains the last four successful turns in process memory. Use `/clear` to start a new conversation or `/quit` to exit.
+
+The output is the native desktop host. The Android and Studio packaging steps below describe earlier product revisions. See the [native migration inventory](docs/ARCHITECTURE_AFTER_THE_JVM.md) before using them.
+
 **Paused checkpoint — 2026-10-24:** see [source status and resumption gates](docs/PAUSED_CHECKPOINT_2026-10-24.md). The commands below are for use after work resumes; the latest build45 run did not finish lint or final device qualification.
 
 
@@ -111,3 +127,19 @@ python3 scripts/validate-feature-map.py
 ```
 
 Follow docs/MACOS_OFFLINE.md for pinned starter/native/JDK inputs. The checked packager creates Intel DMG/PKG with full model/native provenance, portable Java, ad-hoc integrity signing and no elevated install scripts. It requires fresh output/scratch paths. Recover both payloads and run actual `--local-check`, `--hyperl-check`, `--monitor-check` and render checks with external Java environment removed. See docs/DESKTOP_BUILD_LOG.md for current successes/failures and remaining clean-target/notarization gates. Docs-only changes do not imply a fresh APK or independent hardware run.
+
+## Build MeshLit Companions
+
+The desktop and Android workspaces share the Rust egui application. Install Rust, CMake, Ninja and a C/C++ toolchain. Android also needs the Android 34 platform, build-tools 37.0.0, NDK 28.2.13676358, cargo-ndk 4.1 and a development signing keystore. Set ANDROID_HOME and ANDROID_NDK_HOME to the installed SDK and NDK. Prepare the pinned GGUF using the bundled model instructions.
+
+```sh
+cargo test --locked --manifest-path crates/meshlit-desktop/Cargo.toml
+cargo run --release --locked --manifest-path crates/meshlit-desktop/Cargo.toml
+rustup target add aarch64-linux-android x86_64-linux-android
+sh scripts/build-android-model.sh arm64-v8a x86_64
+(cd crates/meshlit-desktop && cargo ndk -t arm64-v8a -t x86_64 --platform 28 --link-libcxx-shared -o ../../build/companion-libs build --release --locked --lib)
+(cd crates/meshlit-native && cargo ndk -t arm64-v8a -t x86_64 --platform 28 --link-libcxx-shared build --release --locked --bin meshlit-native)
+python3 scripts/package-companion-android.py --sdk "$ANDROID_HOME" --output build/meshlit-companions.apk
+```
+
+For Intel macOS, supply the local pinned llama-server executable and its trusted SHA-256 digest to `scripts/package-native-chat-macos.py`. The packager validates the GGUF, includes notices, signs the binaries ad hoc and verifies the app before archiving.
