@@ -1,5 +1,12 @@
 # Meshlit Studio
 
+## MeshLit Companions for Android and Intel Mac
+
+Run the bundled Qwen model locally, choose among twelve animated companions and six illustrated rooms, and manage offline routines from the composer.
+
+[December preview release](https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14) · [User guide](https://github.com/sabbirimon/meshlit/blob/companions-2026.12.14/docs/COMPANIONS.md) · [Product page](https://imon.com.bd/meshlit/) · [Plain-text project guide](https://imon.com.bd/meshlit/llms.txt)
+
+
 Run a local model on your phone, open a coding workspace on your desktop, or ask a connected provider to take a task. The chat composer brings the result back into the conversation. You choose the model, which tools it can use and which devices it can reach.
 
 [Download Studio](#download-studio) · [First local chat](#first-local-chat) · [GUI guide](docs/GUI_WORKFLOWS.md) · [Build from source](#build-and-run) · [Feature map](FEATURE_MAP.md)

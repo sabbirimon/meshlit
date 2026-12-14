@@ -41,3 +41,5 @@ Disallow: /app/build/
 # Update the host below if you publish under a different domain.
 # ---------------------------------------------------------------------------
 # Sitemap: https://meshlit.app/sitemap.xml
+
+# Project guide for agents: https://imon.com.bd/meshlit/llms.txt

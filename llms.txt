@@ -29,3 +29,11 @@ never assume planned capabilities are completed or expose credentials.
 - [Play review build and submission gates](https://github.com/sabbirimon/meshlit/blob/main/docs/PLAY_DISTRIBUTION.md)
 - [Privacy policy](https://github.com/sabbirimon/meshlit/blob/main/docs/PRIVACY_POLICY.md)
 - [Terms of use](https://github.com/sabbirimon/meshlit/blob/main/docs/TERMS_OF_USE.md)
+
+## MeshLit Companions for Android and Intel Mac
+
+Run the bundled Qwen model locally, choose among twelve animated companions and six illustrated rooms, and manage offline routines from the composer.
+
+- Product documentation: https://imon.com.bd/meshlit/llms.txt
+- Versioned source: https://github.com/sabbirimon/meshlit/tree/companions-2026.12.14
+- Downloads and checksums: https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14
