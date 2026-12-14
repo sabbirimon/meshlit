@@ -1,8 +1,8 @@
-# MeshLit Studio
+# MeshLit Studio · Local AI chat for Android and desktop
 
-Run a local model on your phone, open a coding workspace on your desktop, or ask a connected provider to take a task. The chat composer brings the result back into the conversation. You choose the model, which tools it can use and which devices it can reach.
+MeshLit Studio runs offline AI chat with a bundled Qwen model on Android and Intel Mac. The desktop coding workspace can also send a request to a connected model provider or a paired device. From the chat composer, you choose the model, the tools it can use and the devices it can reach.
 
-## December preview · 14 December 2026
+## Android companions and desktop ARTEX report viewer · 14 December 2026
 
 | What you can try | Where it works |
 | --- | --- |
