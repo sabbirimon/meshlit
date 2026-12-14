@@ -1,18 +1,17 @@
-# Meshlit Studio
-
-## MeshLit product roadmap and development status
-
-Track shipped desktop and Android capabilities, ARTEX findings review, upcoming device pairing and the next physical-device acceptance test. [Roadmap and next-agent handoff](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/architecture/UPGRADE_PLAN.md) · [Product milestones](https://imon.com.bd/meshlit/#roadmap) · [How to review ARTEX findings](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/ARTEX_REPORT_REVIEW.md)
-
-
-## MeshLit Companions for Android and Intel Mac
-
-Run the bundled Qwen model locally, choose among twelve animated companions and six illustrated rooms, and manage offline routines from the composer.
-
-[December preview release](https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14) · [User guide](https://github.com/sabbirimon/meshlit/blob/companions-2026.12.14/docs/COMPANIONS.md) · [Product page](https://imon.com.bd/meshlit/) · [Plain-text project guide](https://imon.com.bd/meshlit/llms.txt)
-
+# MeshLit Studio
 
 Run a local model on your phone, open a coding workspace on your desktop, or ask a connected provider to take a task. The chat composer brings the result back into the conversation. You choose the model, which tools it can use and which devices it can reach.
+
+## December preview · 14 December 2026
+
+| What you can try | Where it works |
+| --- | --- |
+| **Review ARTEX findings offline** | Open an exported report, search findings and filter by severity in the standalone Intel Mac app or Studio 2.0.53 extension. [Download the desktop preview](https://github.com/sabbirimon/meshlit/releases/tag/desktop-review-2026.12.14) · [Report walkthrough](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/ARTEX_REPORT_REVIEW.md) |
+| **Chat with a local companion** | Run the bundled Qwen model on Android or Intel Mac. Choose from twelve companions and six rooms, and manage offline routines from chat. [Companion downloads](https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14) · [User guide](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/COMPANIONS.md) |
+
+**What we verified.** The Intel Mac native host passed 30 Rust tests. Six Studio-runtime tests covered Suparagent profiles and the Mesh-LLM preset. Live provider calls and physical phone reconnects still need end-to-end checks. [Audit results](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/PROGRESS.md)
+
+**What comes next.** Install each Studio edition in a clean editor profile and test the actions it promises. Then pair a physical ARM64 phone with a desktop and verify cancellation, reconnect and access revocation. [Acceptance checklist](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/TODO.md#next-agent-acceptance-queue) · [Project roadmap](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/architecture/UPGRADE_PLAN.md)
 
 [Download Studio](#download-studio) · [First local chat](#first-local-chat) · [GUI guide](docs/GUI_WORKFLOWS.md) · [Build from source](#build-and-run) · [Feature map](FEATURE_MAP.md)
 
@@ -24,11 +23,13 @@ Open **+ → Automaton** to inspect Conway plans and skills, run a Meshlit task 
 
 ## Download Studio
 
+For the December Intel Mac app and Studio 2.0.53 extension, use the [desktop preview](https://github.com/sabbirimon/meshlit/releases/tag/desktop-review-2026.12.14). For the December Android companion, use the [companion preview](https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14).
+
 **Automaton preview 2.0.51** includes the Studio extension and experimental ARM64 Android build. [Preview downloads and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.51-studio.1)
 
 **Studio 2.0.50** adds offline sandbox tasks in Android chat and the desktop composer. Download the ARM64 Android debug preview or install the desktop VSIX over an existing Studio desktop installation. [Latest public release and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.50-studio.1) · [User guide and examples](docs/USER_GUIDE.md#run-a-local-sandbox-task-in-studio-2050)
 
-The earlier full desktop installers below provide the base application. For Android, choose the 2.0.50 APK above.
+The earlier full desktop installers below provide the base application. The 2.0.50 APK above is available for testing that release.
 
 Choose a package from the **v2.0.49-studio.2 preview**. The release includes a SHA-256 checksum for each download. [Release notes and checksums](https://github.com/sabbirimon/meshlit/releases/tag/v2.0.49-studio.2)
 
