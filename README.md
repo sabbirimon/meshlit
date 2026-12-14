@@ -1,5 +1,10 @@
 # Meshlit Studio
 
+## MeshLit product roadmap and development status
+
+Track shipped desktop and Android capabilities, ARTEX findings review, upcoming device pairing and the next physical-device acceptance test. [Roadmap and next-agent handoff](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/architecture/UPGRADE_PLAN.md) · [Product milestones](https://imon.com.bd/meshlit/#roadmap) · [How to review ARTEX findings](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/ARTEX_REPORT_REVIEW.md)
+
+
 ## MeshLit Companions for Android and Intel Mac
 
 Run the bundled Qwen model locally, choose among twelve animated companions and six illustrated rooms, and manage offline routines from the composer.

@@ -37,3 +37,8 @@ Run the bundled Qwen model locally, choose among twelve animated companions and 
 - Product documentation: https://imon.com.bd/meshlit/llms.txt
 - Versioned source: https://github.com/sabbirimon/meshlit/tree/companions-2026.12.14
 - Downloads and checksums: https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14
+
+## MeshLit product roadmap and development status
+
+- Development roadmap and next-agent handoff: https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/architecture/UPGRADE_PLAN.md
+- Public roadmap: https://imon.com.bd/meshlit/#roadmap
