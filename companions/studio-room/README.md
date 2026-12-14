@@ -23,3 +23,5 @@ All twelve characters and six rooms are included. To chat offline, install MeshL
 Device pairing and OS-protected access use Studio’s existing controls. Web and agent requests can leave the computer. Local companion chat uses the on-device model.
 
 The wardrobe supports separate clothing layers, an accessory and a tattoo for each human companion. Type `sound on` for cues or `voice on` for spoken replies. Preview or replay Warm, Playful, Wise and Robot voices in the voice controls.
+
+Studio 2.0.53 also opens exported ARTEX findings directly from either composer with `/artex`. Search, filter by severity, inspect reported status, and copy counts only.

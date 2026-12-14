@@ -10,6 +10,13 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Development roadmap
+
+[Review ARTEX reports in MeshLit Desktop](docs/ARTEX_REPORT_REVIEW.md) with local JSON import, search and counts-only copy.
+
+The [MeshLit native roadmap and next-agent handoff](docs/architecture/UPGRADE_PLAN.md) records shipped capabilities, open Gemini Carbon phases, the ARTEX findings review and the physical two-device acceptance test.
+
+
 **Desktop Studio** now includes the same companion room. Type `/companions` in General Chat. Preview four voice styles, toggle sound cues independently and customize each human companion’s wardrobe. [Illustrated feature list](https://imon.com.bd/meshlit/#companion-features) · [Studio and native controls](docs/COMPANIONS.md#desktop-studio-sound-and-wardrobe)
 
 

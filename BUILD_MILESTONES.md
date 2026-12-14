@@ -4,6 +4,11 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Current qualification milestone
+
+The [MeshLit native roadmap and next-agent handoff](docs/architecture/UPGRADE_PLAN.md) records shipped capabilities, open Gemini Carbon phases, the ARTEX findings review and the physical two-device acceptance test.
+
+
 ## Studio and physical layer milestones — 2026-11-06
 
 | Milestone | Current evidence | Next gate |

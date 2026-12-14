@@ -4,6 +4,11 @@ Tracking reconciled 2026-11-14: [Plan](../../PLAN.md) · [Progress](../../PROGRE
 Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Current native architecture and milestones
+
+The [MeshLit native roadmap and next-agent handoff](UPGRADE_PLAN.md) records shipped capabilities, open Gemini Carbon phases, the ARTEX findings review and the physical two-device acceptance test.
+
+
 This directory holds architecture-level documentation for Meshlit:
 diagrams, design rationale, cross-cutting concerns. Phase 0+ will fill
 this in.

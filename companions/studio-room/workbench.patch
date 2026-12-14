@@ -89,7 +89,7 @@
                  if(msg.op==='moreTools'&&!active){await composer.menu();return;}
                  if(msg.op==='composerPin'&&!active&&typeof msg.command==='string'){await composer.shortcut(msg.command);return;}
                  if(msg.op==='send'&&!active&&typeof msg.text==='string'){
-+                    const destination={'/companions':'meshlit.companion.open','/settings':'meshlit.studio.settings','/permissions':'meshlit.studio.permissions'}[msg.text.trim().toLowerCase()];
++                    const destination={'/artex':'meshlit.artex.review','/companions':'meshlit.companion.open','/settings':'meshlit.studio.settings','/permissions':'meshlit.studio.permissions'}[msg.text.trim().toLowerCase()];
 +                    if(destination){await vscode.commands.executeCommand(destination);return;}
                      const automaton=/^\/automaton(?:\s+([\s\S]*))?$/i.exec(msg.text.trim());
                      if(automaton){await openAutomaton(automaton[1]||'',true);return;}

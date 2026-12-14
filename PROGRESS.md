@@ -4,6 +4,11 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Released baseline and remaining evidence
+
+The December preview qualified packaged local chat on Intel Mac and the Android emulator. Studio 2.0.52 exposed 42 distinct controls across five dashboards. All four Mac voices produced audio. Physical Android speech and sustained multi-device decoding remain open. The follow-up desktop preview restores offline ARTEX report review, with search, severity filters, reported verification and counts-only copy. Historical Android candidates and the 2.0.48 Mac package contain the earlier Kotlin implementation. See the [phase-by-phase status and ARTEX audit](docs/architecture/UPGRADE_PLAN.md).
+
+
 The packaged Studio 2.0.52 extension installed in an isolated editor profile. An extension-host test opened the companion room and Settings and enumerated 42 distinct controls across five dashboards. The installed Rust bridge returned “4” from the local Studio model and passed adult opt-in, wardrobe, scene exit and voice preference checks. Android emulator tests verified a local composer reply and the end-scene flow. Physical Android audio playback still needs device testing.
 
 

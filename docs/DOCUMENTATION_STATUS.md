@@ -24,7 +24,7 @@ Phase names are independent workstreams, not a unified numbered stage or an over
 
 ## Coverage and maintenance
 
-181 active, 19 historical, 8 protected, 1 template, 6 third-party; 216 Markdown documents including this index.
+183 active, 19 historical, 8 protected, 1 template, 6 third-party; 218 Markdown documents including this index.
 
 Active files receive current tracking links. Historical records retain exact dated claims; protected licences/attribution/versioned policies, third-party texts and PR templates are indexed without content edits. Runtime evidence is read from the named ledger, never inferred from a document date or checksum.
 
@@ -88,6 +88,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/ANDROID_SECURITY_TOOL_INTEGRATIONS.md](ANDROID_SECURITY_TOOL_INTEGRATIONS.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/ANDROID_SETTINGS_AUDIT.md](ANDROID_SETTINGS_AUDIT.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/ARCHITECTURE_AFTER_THE_JVM.md](ARCHITECTURE_AFTER_THE_JVM.md) | Android/shared reference; desktop ports have separate acceptance |
+| [docs/ARTEX_REPORT_REVIEW.md](ARTEX_REPORT_REVIEW.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/AUDIT_TELEMETRY.md](AUDIT_TELEMETRY.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/BLUE_TEAM_AND_PACKET_ANALYSIS.md](BLUE_TEAM_AND_PACKET_ANALYSIS.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/BUILT_IN_AGENT_DESIGN.md](BUILT_IN_AGENT_DESIGN.md) | Android/shared reference; desktop ports have separate acceptance |
@@ -160,6 +161,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/VOICE_AND_VISION.md](VOICE_AND_VISION.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/architecture/PRODUCTION_CHANNELS.md](architecture/PRODUCTION_CHANNELS.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/architecture/README.md](architecture/README.md) | Android/shared reference; desktop ports have separate acceptance |
+| [docs/architecture/UPGRADE_PLAN.md](architecture/UPGRADE_PLAN.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/architecture/current-state.md](architecture/current-state.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/architecture/deepseek-harness.md](architecture/deepseek-harness.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/architecture/federation.md](architecture/federation.md) | Android/shared reference; desktop ports have separate acceptance |

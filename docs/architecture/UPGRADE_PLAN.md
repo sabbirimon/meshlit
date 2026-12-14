@@ -1,0 +1,36 @@
+# MeshLit native roadmap and next-agent handoff
+<!-- meshlit-document-tracking:start -->
+Tracking reconciled 2026-11-14: [Plan](../../PLAN.md) · [Progress](../../PROGRESS.md) · [Document status](../DOCUMENTATION_STATUS.md).
+Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
+<!-- meshlit-document-tracking:end -->
+
+Updated 14 December 2026 against the [Companions preview](https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14). The phase numbers follow the Gemini Carbon blueprint. Priorities below reflect dependencies. A legacy implementation, a passing unit test and a successful packaged-device run are different kinds of evidence.
+
+## Start here next session
+
+Start with one physical ARM64 phone and one desktop. Record their package revisions, OS versions, transport and model digest. Complete a local chat, cancel a second request and reconnect. Then submit one uniquely identified job to the paired peer, interrupt transport and reconnect. Check both ends for completion, cancellation or a recorded failure and for duplicate execution. Revoke the pairing and verify the old peer loses access. Keep synthetic test conversations and anonymized receipts. This first milestone is job routing. Model-layer placement has a separate gate.
+
+## Phase coverage and upcoming tasks
+
+| Phase | Current evidence | Missing work and completion check |
+| --- | --- | --- |
+| 0 · Inventory | The companion release inventory tracked 106 features. Desktop findings review brings the development count to 107. It records 54 removed with the JVM and 38 archived operations. Older desktop and Android branches retain individual implementations. | Map remaining user journeys to their entry points, licenses, target packages and tests. Finish the file-level migration matrix and original design-token comparison. |
+| 1 · Chat and companions | Native Android and Intel Mac chat, the Studio room, 12 offline characters, six backgrounds, deterministic routines and saved approvals shipped. | Qualify ARM64 audio, keyboard input, suspend/resume and low-memory recovery. Add independently editable style and avatar history, accessible activity states, memory pause/edit/delete and opt-in session recall. Exercise a named teammate handoff and a reviewed saved routine after restart. |
+| 2 · Model activity | Local chat supports cancellation. Studio has model and tool activity surfaces. | Normalize provider-supported summaries, answer deltas, tool calls, approvals, usage and continuation metadata. Test cancellation and fragmented events across local and configured provider fixtures. Check observability exports for secrets and private model state. |
+| 3 · Routing and compute | The packaged local model answers real prompts. Known care and appearance routines run without model inference. Older Studio has scoped multi-worker experiments. | Add per-model byte budgets, pinned slots, eviction, thermal admission and a measured routing decision. Compare one local decode with the same model split across peers. Capture placement, output agreement and interrupted-worker behavior. |
+| 4 · Pairing | Studio exposes device setup and previously approved device controls. Older USB and WAN experiments provide reference receipts. | Qualify offline LAN and relay paths, expiring enrollment, revocation and reconnect on two physical devices. Repeat with three peers and verify stale credentials and duplicate job IDs are rejected. |
+| 5 · Permissions and tools | The native crawler bridge and scoped companion grants exist. Studio groups web, device and named-agent approvals. | Implement per-tool scope, credential isolation, signed skill manifests, structured action receipts, durable approval and replay. Verify a revoked grant blocks retries and a resumed job performs a mutation once. Evaluate task-local memory and budget accounting in Studio. Embedded JavaScript Code Mode and remote Code Mode remain deferred design decisions. |
+| 6 · HyperL integration | HyperL ships a separate native SDK with measured CPU and Metal examples. | Consume a versioned worker contract. Verify model selection, cancellation, output provenance and numerical agreement before exposing a route. The compute roadmap owns kernel qualification. |
+| 7 · Release qualification | Public and private preview artifacts have matching published checksums. Mac and Android emulator chat and packaged Studio settings were exercised. | Test physical ARM64, extended sessions, offline speech, accessibility, Windows, Linux and Apple silicon packages. Record exact builds and devices for each result. |
+
+## ARTEX in earlier versions
+
+The historical public Strong Stools branch contains Android and Kotlin desktop entry points for importing and reviewing findings from an external ARTEX installation. Its shared parser, desktop client and UI are present in source. The December native companion branch has no corresponding ARTEX importer entry point. Inspection of the Studio 2.0.51 and 2.0.52 VSIX packages found no ARTEX integration. A source entry alone cannot establish which historical installer shipped it. [Historical findings feature](https://github.com/sabbirimon/meshlit/commit/29a40f3)
+
+The follow-up [desktop review preview](https://github.com/sabbirimon/meshlit/releases/tag/desktop-review-2026.12.14) restores **local findings import** in standalone MeshLit and Studio 2.0.53. Both use one Rust parser. The older reference suites passed 11 parser tests and 15 desktop tests. Packaged classes were also confirmed in historical Android candidates and the 2.0.48 Mac DMG. [How and why to use ARTEX findings review](../ARTEX_REPORT_REVIEW.md)
+
+Next qualify the native Android import journey, accessibility and larger sanitized reports. Record the exact package and device.
+
+## Where to record results
+
+Update the release evidence in [Progress](../../PROGRESS.md), close the corresponding [to-do item](../../TODO.md) and attach the smallest reproducible artifact. Record actual versus expected behavior, target hardware and any skipped configuration. Historical Studio cluster results belong to their original revisions. [Companion guide](../COMPANIONS.md) · [Illustrated product guide](https://imon.com.bd/meshlit/)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Local standard-I/O bridge for the desktop Studio companion panel.
+mod artex;
 #[allow(dead_code)]
 #[path = "model.rs"]
 mod model;
@@ -268,6 +269,14 @@ impl Host {
     }
 }
 fn main() -> Result<()> {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if let [mode, path] = args.as_slice() {
+        if mode == "--artex-review" {
+            let report = artex::load(std::path::Path::new(path))?;
+            println!("{}", serde_json::to_string(&report)?);
+            return Ok(());
+        }
+    }
     let base = std::env::var_os("HOME").ok_or("Home directory unavailable")?;
     let mut host = Host {
         path: PathBuf::from(base).join("Library/Application Support/MeshLit/companions.json"),

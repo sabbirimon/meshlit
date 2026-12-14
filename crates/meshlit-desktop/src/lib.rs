@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+#[cfg(not(target_os = "android"))]
+mod artex;
+#[cfg(not(target_os = "android"))]
+mod artex_view;
 mod model;
 mod room;
 mod scene;
@@ -15,6 +19,8 @@ enum Tab {
     Chat,
     Room,
     Settings,
+    #[cfg(not(target_os = "android"))]
+    Artex,
 }
 
 use eframe::egui::{self, Color32};
@@ -51,6 +57,8 @@ struct Desktop {
     premise: String,
     path: PathBuf,
     tab: Tab,
+    #[cfg(not(target_os = "android"))]
+    artex: artex_view::Review,
     dressed: Option<(String, wardrobe::Look, egui::TextureHandle)>,
     portraits: Vec<egui::TextureHandle>,
     animation: Option<(Move, f64)>,
@@ -281,6 +289,8 @@ fn run(
                 room,
                 path,
                 tab: Tab::Chat,
+                #[cfg(not(target_os = "android"))]
+                artex: Default::default(),
                 dressed: None,
                 portraits: stage::load(&cc.egui_ctx),
                 backdrops: stage::backgrounds(&cc.egui_ctx),

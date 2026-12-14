@@ -4,6 +4,11 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: workflow guidance; current owner instructions and scoped evidence govern. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Next-agent starting point
+
+The [MeshLit native roadmap and next-agent handoff](docs/architecture/UPGRADE_PLAN.md) records shipped capabilities, open Gemini Carbon phases, the ARTEX findings review and the physical two-device acceptance test.
+
+
 ## Studio and mixed-device handoff — 2026-11-06
 
 Read the dated [plan](PLAN.md#studio-chat-workspace-windows-and-mixed-device-compute--2026-11-06),

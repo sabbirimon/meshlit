@@ -41,3 +41,5 @@ never assume planned capabilities are completed or expose credentials.
 - [Play review build and submission gates](https://github.com/sabbirimon/meshlit/blob/main/docs/PLAY_DISTRIBUTION.md)
 - [Privacy policy](https://github.com/sabbirimon/meshlit/blob/main/docs/PRIVACY_POLICY.md)
 - [Terms of use](https://github.com/sabbirimon/meshlit/blob/main/docs/TERMS_OF_USE.md)
+- Current roadmap, missing features and next acceptance milestone: https://imon.com.bd/meshlit/#roadmap
+- How to review an ARTEX report locally: https://github.com/sabbirimon/meshlit/blob/desktop-review-2026.12.14/docs/ARTEX_REPORT_REVIEW.md

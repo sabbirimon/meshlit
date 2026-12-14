@@ -1,6 +1,48 @@
 {
-  "name":"companion-room","publisher":"meshlit","displayName":"MeshLit Companion Room","description":"Animated companions, local chat and grouped automation settings in MeshLit Studio.","version":"1.0.0",
-  "engines":{"vscode":"^1.95.0"},"main":"./extension.cjs","activationEvents":["onView:meshlit.companion.start"],"license":"Apache-2.0",
-  "capabilities":{"untrustedWorkspaces":{"supported":"limited","description":"Local companion care is available. Device and agent operations require a trusted workspace."}},
-  "contributes":{"commands":[{"command":"meshlit.companion.open","title":"MeshLit: Open Companion Room","icon":"$(heart)"}],"views":{"explorer":[{"id":"meshlit.companion.start","name":"MeshLit Companions"}]},"viewsWelcome":[{"view":"meshlit.companion.start","contents":"[Open companion room](command:meshlit.companion.open)"}]}
+  "name": "companion-room",
+  "publisher": "meshlit",
+  "displayName": "MeshLit Companion Room",
+  "description": "Animated companions, local chat and grouped automation settings in MeshLit Studio.",
+  "version": "1.0.0",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onView:meshlit.companion.start"
+  ],
+  "license": "Apache-2.0",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Local companion care is available. Device and agent operations require a trusted workspace."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "meshlit.companion.open",
+        "title": "MeshLit: Open Companion Room",
+        "icon": "$(heart)"
+      },
+      {
+        "command": "meshlit.artex.review",
+        "title": "MeshLit: Review ARTEX Findings"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "meshlit.companion.start",
+          "name": "MeshLit Companions"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "meshlit.companion.start",
+        "contents": "[Open companion room](command:meshlit.companion.open)"
+      }
+    ]
+  }
 }

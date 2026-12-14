@@ -4,6 +4,17 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Next-agent acceptance queue
+
+- [ ] Run the physical ARM64 and desktop pairing journey, including cancel, dropout, reconnect, duplicate detection and revocation.
+- [ ] Qualify physical speech output and keyboard input, background/resume, and a sustained session. Record hardware, package digests and elapsed time.
+- [ ] Port one missing Android journey end to end. For ARTEX, qualify Android file selection and compare its offline report handling with the restored desktop viewer.
+- [ ] Implement persistent, user-editable memory and reviewed workflows. Verify pause, deletion and once-only execution after interruption.
+- [ ] Qualify one provider event stream and model-pool budget before expanding routing and distributed decode.
+
+[Full queue and acceptance criteria](docs/architecture/UPGRADE_PLAN.md)
+
+
 Remaining companion qualification includes physical Android audio routing, accessibility with third-party TTS engines, and non-Intel desktop Studio packages.
 
 

@@ -9,6 +9,7 @@ const categories = ['web','device','agent'];
 const modes = ['Ask','Auto','Off'];
 const commands = {devices:'meshlit.studio.pair',control:'meshlit.studio.control',settings:'meshlit.studio.settings'};
 function activate(context) {
+  require('./artex-review.cjs').register(context);
   let panel;
   const readModes = () => Object.fromEntries(categories.map(k=>[k,context.workspaceState.get('room.'+k,'Ask')]));
   context.subscriptions.push(vscode.window.registerTreeDataProvider('meshlit.companion.start',{getChildren:()=>[],getTreeItem:x=>x}));
@@ -55,6 +56,7 @@ function activate(context) {
           busy=false;await post({modes:readModes(),notice:'Permission saved.'});return;
         }
         if(msg.op==='send' && typeof msg.text==='string'){
+          if(msg.text.trim().toLowerCase()==='/artex'){await vscode.commands.executeCommand('meshlit.artex.review');busy=false;await post({notice:'ARTEX file selection closed.'});return;}
           const match=msg.text.trim().match(/^\/(web|agent|devices|control|settings)(?:\s+([\s\S]+))?$/i);
           if(match){
             const name=match[1].toLowerCase(), arg=(match[2]||'').trim();

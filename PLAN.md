@@ -4,6 +4,11 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Delivery order after the December preview
+
+First qualify one phone and one desktop, including a dropped connection and revoked grant. Then add memory-aware model routing, scoped workflow replay and distributed compute. All eight blueprint phases have an explicit acceptance check in the [native upgrade roadmap](docs/architecture/UPGRADE_PLAN.md).
+
+
 Desktop Studio now hosts the native companion room. Searchable settings, grouped permissions, four speech styles and per-character wardrobes are included in the preview. Follow-up qualification covers physical Android speech engines and additional desktop architectures.
 
 

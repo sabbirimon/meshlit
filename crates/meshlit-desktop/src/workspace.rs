@@ -153,6 +153,8 @@ impl Desktop {
             (Tab::Chat, "Chat"),
             (Tab::Room, "Companions"),
             (Tab::Settings, "Settings"),
+            #[cfg(not(target_os = "android"))]
+            (Tab::Artex, "ARTEX findings"),
         ] {
             if ui.selectable_label(self.tab == tab, label).clicked() {
                 self.tab = tab
@@ -272,6 +274,8 @@ impl Desktop {
                         Tab::Chat => self.chat_view(ui, compact),
                         Tab::Room => self.pet_room(ui),
                         Tab::Settings => self.settings(ui),
+                        #[cfg(not(target_os = "android"))]
+                        Tab::Artex => self.artex.show(ui),
                     }
                 });
         });

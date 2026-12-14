@@ -1149,6 +1149,23 @@
       "limitations": [
         "Android ARM64 and x86_64, Intel Mac. The archived JVM feature list refers to the earlier implementation."
       ]
+    },
+    {
+      "id": "native-desktop-artex-review",
+      "title": "Offline ARTEX findings review in standalone desktop and Studio",
+      "status": "native preview",
+      "sources": [
+        "crates/meshlit-desktop/src/artex.rs",
+        "crates/meshlit-desktop/src/artex_view.rs",
+        "companions/studio-room/artex-review.cjs",
+        "docs/ARTEX_REPORT_REVIEW.md"
+      ],
+      "authority": [
+        "HUMAN"
+      ],
+      "limitations": [
+        "Local JSON exports only. Intel Mac preview. Android companion edition has no native report picker."
+      ]
     }
   ],
   "modules": [

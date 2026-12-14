@@ -4,6 +4,11 @@ Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md)
 Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## December native backlog
+
+The [MeshLit native roadmap and next-agent handoff](architecture/UPGRADE_PLAN.md) records shipped capabilities, open Gemini Carbon phases, the ARTEX findings review and the physical two-device acceptance test.
+
+
 Updated 2026-10-23. This is a current delivery checklist, not a claim that a visible menu implements its backend. Detailed Android and Studio evidence lives in [PROGRESS](../PROGRESS.md), [TODO](../TODO.md), and the [Desktop feature tracker](DESKTOP_FEATURE_TRACKER.md).
 
 ## First: prove the device experience
