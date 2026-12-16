@@ -1,6 +1,17 @@
 # MeshLit Studio · Local AI chat for Android and desktop
 
-MeshLit Studio runs offline AI chat with a bundled Qwen model on Android and Intel Mac. The desktop coding workspace can also send a request to a connected model provider or a paired device. From the chat composer, you choose the model, the tools it can use and the devices it can reach.
+MeshLit Studio runs offline AI chat with a bundled Qwen model on Android, Windows, Linux and macOS. The desktop coding workspace can also send a request to a connected model provider or a paired device. From the chat composer, you choose the model, the tools it can use and the devices it can reach.
+
+## Download MeshLit Desktop · 16 December 2026
+
+**[Windows x64](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-Windows-X64.zip) · [Linux x64 (glibc 2.43+)](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-Linux-X64.zip) · [Mac · Apple silicon (macOS 26+)](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-macOS-ARM64.zip) · [Mac · Intel](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-macOS-Intel.zip)**
+
+Extract the entire ZIP. Open **MeshLit.exe**, **./MeshLit** (Ubuntu 26.04, glibc 2.43+) or **MeshLit.app**. Chat offline with Qwen and choose an avatar. **Settings → Local models** lets you keep up to four GGUF models in memory when RAM and CPU capacity permit. Switching models starts a fresh chat. In **ARTEX findings**, draft a local review or explicitly send severity totals to a configured HTTPS model provider. The imported report stays local.
+
+Use **Settings → Local models → Auto** to route prompts by keyword to a resident coding, analysis or companion model. **Selected only** pins the model for chat. See the release notes for the optional adult text model.
+
+[Release notes and other platforms](https://github.com/sabbirimon/meshlit/releases/tag/desktop-2026.12.16.1) · [SHA-256 checksums](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/SHA256SUMS.txt)
+These portable desktop builds have no publisher signature or Apple notarization. Earlier preview and extension instructions below apply to their listed versions.
 
 ## Android companions and desktop ARTEX report viewer · 14 December 2026
 
