@@ -13,6 +13,10 @@ Use **Settings → Local models → Auto** to route prompts by keyword to a resi
 [Release notes and other platforms](https://github.com/sabbirimon/meshlit/releases/tag/desktop-2026.12.16.1) · [SHA-256 checksums](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/SHA256SUMS.txt)
 These portable desktop builds have no publisher signature or Apple notarization. Earlier preview and extension instructions below apply to their listed versions.
 
+## MeshLit wireless pairing and local model routing
+
+[Read the Mac and AQUOS R7 test report](https://github.com/sabbirimon/meshlit/blob/90288c3762b4ffffac5163fca91f54912d045b58/docs/MAC_R7_LINK.md). The native preview verified five HyperL sums directly over Wi-Fi and five through the encrypted imon.com.bd gateway. Both devices used the same Wi-Fi. Desktop testing also covered local intent classification, follow-up routing and idle model reload. These results cover preview source after the downloads above.
+
 ## Android companions and desktop ARTEX report viewer · 14 December 2026
 
 | What you can try | Where it works |
