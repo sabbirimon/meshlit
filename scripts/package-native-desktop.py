@@ -48,6 +48,7 @@ def package(target, runtime, out):
         if digest(resources / worker) != info["server_sha256"] or digest(resources / manifest["filename"]) != manifest["sha256"]:
             raise ValueError("Bundled model or server mismatch")
         (resources / worker).chmod(0o755)
+        subprocess.run([resources / worker, "--version"], check=True, timeout=30)
         shutil.copy2(ROOT / "crates/meshlit-desktop/target/release" / ("meshlit-desktop" + extension), binaries / launcher)
         for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "core-hyperl/LICENSE"):
             shutil.copy2(ROOT / name, notices / ("HyperL-LICENSE" if "/" in name else name))

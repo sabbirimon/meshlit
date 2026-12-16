@@ -11,7 +11,7 @@ jobs:
       matrix:
         include:
           - { os: windows-2022, target: Windows-X64 }
-          - { os: ubuntu-22.04, target: Linux-X64 }
+          - { os: ubuntu-24.04, target: Linux-X64 }
           - { os: macos-15, target: macOS-ARM64 }
           - { os: macos-15-intel, target: macOS-Intel }
     runs-on: ${{ matrix.os }}
