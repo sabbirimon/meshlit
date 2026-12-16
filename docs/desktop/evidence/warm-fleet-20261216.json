@@ -1,0 +1,32 @@
+{
+  "system": "Intel macOS",
+  "workers": "llama-server child processes only, summed RSS sampled at 50 ms plus ps overhead",
+  "sha256": {
+    "qwen2.5-0.5b-instruct-q4_k_m.gguf": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "qwen2.5-1.5b-instruct-q4_k_m.gguf": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "llama-server": "7a8d3797cf13d4cf7feb708da3618c6727248b686ab9175d8f0e61a3406c255e"
+  },
+  "runs": [
+    {
+      "duration_s": 18.494,
+      "samples": 72,
+      "concurrent_samples": 47,
+      "unique_workers": 3,
+      "highest_combined_rss_kib": 1933896
+    },
+    {
+      "duration_s": 28.292,
+      "samples": 70,
+      "concurrent_samples": 51,
+      "unique_workers": 3,
+      "highest_combined_rss_kib": 1933932
+    },
+    {
+      "duration_s": 25.476,
+      "samples": 70,
+      "concurrent_samples": 51,
+      "unique_workers": 3,
+      "highest_combined_rss_kib": 1935300
+    }
+  ]
+}

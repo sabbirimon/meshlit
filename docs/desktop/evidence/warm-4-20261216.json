@@ -1,0 +1,150 @@
+{
+  "model": "qwen2.5-0.5b-instruct-q4_k_m",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "mac_server": "9d93afd3babf90222291065c6945057f588079b0bd6f822c92cdbfb2a6173e6c",
+  "android_rpc": "7e6643e456d28e39d8b0c3ccf6b6a2662898b239bf0821698b69703291bb66fe",
+  "phone": "A202SH",
+  "android": "14",
+  "transport": "USB ADB forward, loopback on both ends",
+  "seed": 42,
+  "prompt": "Once upon a time",
+  "threads_per_device": 2,
+  "phone_layers": 4,
+  "local": {
+    "startup_seconds": 0.851,
+    "token_ids": [
+      11,
+      1052,
+      572,
+      264,
+      883,
+      6941,
+      3757,
+      879,
+      572,
+      1602,
+      1661,
+      518,
+      6888,
+      13,
+      1260,
+      10245,
+      311,
+      11625,
+      5322,
+      323,
+      1281,
+      28117,
+      13,
+      3776,
+      1899,
+      11,
+      566,
+      6635,
+      311,
+      8645,
+      5561,
+      448
+    ],
+    "warm_tokens_per_second": [
+      23.117,
+      34.022,
+      37.377
+    ],
+    "warm_median": 34.022,
+    "repeatable": true,
+    "arithmetic": [
+      {
+        "question": "7 + 8",
+        "reply": "15",
+        "correct": true
+      },
+      {
+        "question": "3 * 4",
+        "reply": "12",
+        "correct": true
+      },
+      {
+        "question": "14 - 7",
+        "reply": "7",
+        "correct": true
+      }
+    ],
+    "tokens": 32,
+    "tokens_per_second": 25.859,
+    "reply_sha256": "34ec98d7033477f23e36684908b7135edba83d1f01be6aee9c9793ecfc5c3d6d"
+  },
+  "split": {
+    "startup_seconds": 6.976,
+    "token_ids": [
+      11,
+      1052,
+      572,
+      264,
+      883,
+      6941,
+      3757,
+      879,
+      572,
+      1602,
+      1661,
+      518,
+      6888,
+      13,
+      1260,
+      10245,
+      311,
+      11625,
+      5322,
+      323,
+      1281,
+      28117,
+      13,
+      3776,
+      1899,
+      11,
+      566,
+      6635,
+      311,
+      8645,
+      5561,
+      448
+    ],
+    "warm_tokens_per_second": [
+      14.24,
+      15.725,
+      16.655
+    ],
+    "warm_median": 15.725,
+    "repeatable": true,
+    "arithmetic": [
+      {
+        "question": "7 + 8",
+        "reply": "15",
+        "correct": true
+      },
+      {
+        "question": "3 * 4",
+        "reply": "12",
+        "correct": true
+      },
+      {
+        "question": "14 - 7",
+        "reply": "7",
+        "correct": true
+      }
+    ],
+    "tokens": 32,
+    "tokens_per_second": 9.16,
+    "reply_sha256": "34ec98d7033477f23e36684908b7135edba83d1f01be6aee9c9793ecfc5c3d6d",
+    "worker_cpu_ticks_during_generation": 139,
+    "placements": {
+      "cpu": 21,
+      "rpc": 4
+    }
+  },
+  "matching_output": true,
+  "first_different_token_1_based": null,
+  "worker_and_forward_removed": true,
+  "arithmetic_verified": true
+}

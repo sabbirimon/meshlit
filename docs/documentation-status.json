@@ -79,7 +79,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Current regressions, limitations and verification",
-      "contentSha256WithoutTrackingBlock": "d2ef012ca363bfc0421c86312789ae30cc4f7e20fab80d03454e8e7ec5cfcacd"
+      "contentSha256WithoutTrackingBlock": "c38eb6f7a6df1d480d75e354c84beb533e9e7f8ec90f078f0d1a77ac51c0fbc3"
     },
     {
       "path": "BUILD.md",
@@ -128,28 +128,28 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit implementation and qualification plan",
-      "contentSha256WithoutTrackingBlock": "f8dfadfa0a257a6aaffa8d060184fe81afe714497d97c759352f721f057434d3"
+      "contentSha256WithoutTrackingBlock": "5f47ed86169d09f1c29ee7d21f58c74b14e0420222314b216865df3d07c0cfce"
     },
     {
       "path": "PROGRESS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit progress and evidence",
-      "contentSha256WithoutTrackingBlock": "3819e6862466f2740a08f3cfa419775e9c1a02ea0d46e09e16443d7ac3f1fe35"
+      "contentSha256WithoutTrackingBlock": "42a72eea8ce4b0457e3be210d4530e43fb8d15f648998a9b8a16bda8a0863a32"
     },
     {
       "path": "README.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit \u2014 Many devices. One mind.",
-      "contentSha256WithoutTrackingBlock": "6f52bd88ab1cd4e9c26dffb5b66bb7848726a275ea0b00c8fab8002bd93216db"
+      "contentSha256WithoutTrackingBlock": "5eb852a487afd3499bbb094b7d858bbdc3bcbca1362ce0c345a3dd67c012195d"
     },
     {
       "path": "REQUESTS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Current user requests and implementation tracking",
-      "contentSha256WithoutTrackingBlock": "22c93b5a3cdd83b11762ab270f8aaabd620854a3e48fb87c55d6e9af6dfcaede"
+      "contentSha256WithoutTrackingBlock": "87ae8b5f32ec9c79ee02122a88751dd468b9fdb1849e2d0cfdb397ab345052be"
     },
     {
       "path": "SECURITY.md",
@@ -170,7 +170,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit current implementation and acceptance queue",
-      "contentSha256WithoutTrackingBlock": "daca062db87240135e55385b50334b53d6ec5cbba57ee61d2eac7dda98e9bb81"
+      "contentSha256WithoutTrackingBlock": "1ca40d0d1399fac43cb330c8d01ec39dc50124bb483784348969c781fe434a68"
     },
     {
       "path": "app/BUILD_GUIDE.md",
@@ -569,7 +569,7 @@
       "class": "active",
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "docs/DESKTOP_RELEASE.md",
-      "contentSha256WithoutTrackingBlock": "c1ce4da9f9e692046f8c836150ff389dec4e91cd16cff7c162e1ba23eb882aeb"
+      "contentSha256WithoutTrackingBlock": "44975c3848b0d4e8563ae68a02f1811d83ad0d49eff2ff95a66137a575bfb2d5"
     },
     {
       "path": "docs/DESKTOP_STUDIO_PLAN.md",
@@ -646,7 +646,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "MeshLit wireless pairing on the AQUOS R7 and Intel Mac",
-      "contentSha256WithoutTrackingBlock": "61573ccea8a3dcfd5a5c5f01853a765cc0ce6a66d5d53e96756697f11b180bb8"
+      "contentSha256WithoutTrackingBlock": "76f4aab0935940134a6f0c209cea8e433073ef31b2a0940d5550c154a2cab830"
     },
     {
       "path": "docs/MATH_RESEARCH_2026-10-26.md",
@@ -1024,7 +1024,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "MeshLit native roadmap and next-agent handoff",
-      "contentSha256WithoutTrackingBlock": "da1957a887aae4ad039a8908201e5e8a84dfef14bc7dc89f2c2904d081ad1e2c"
+      "contentSha256WithoutTrackingBlock": "f8cec3d268d1c8c7e8d184594453f905f3467a293bb524a30352652159ade73f"
     },
     {
       "path": "docs/architecture/current-state.md",

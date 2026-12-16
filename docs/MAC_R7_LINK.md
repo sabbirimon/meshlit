@@ -34,7 +34,7 @@ The following developer measurements use one pinned Qwen2.5 0.5B Q4_K_M model, t
 | [12](desktop/evidence/r7-layers-12-20261216.json) | 36.72 | 17.88 | 7.95 s | No | 3/3 |
 | [20](desktop/evidence/r7-layers-20-20261216.json) | 36.52 | 18.99 | 11.04 s | No | 3/3 |
 
-All three runs showed both placements, phone model allocation and rising worker CPU counters during decoding. The worker and tunnel were removed each time. The script fails the exact-text gate on different output even if all arithmetic answers pass. Keep this model local for speed on this Mac. No oversized-model claim follows. The next experiment is a first-divergent-token comparison with matched kernels and repeated warm trials.
+All three runs showed both placements, phone model allocation and rising worker CPU counters during decoding. The worker and tunnel were removed each time. The script fails the exact-text gate on different output even if all arithmetic answers pass. Keep this model local for speed on this Mac. No oversized-model claim follows. The follow-up below checks repeatability and isolates the first difference.
 
 Use the pinned vendor checkout, Python 3.11+, Android NDK 28.2.13676358 and a trusted ARM64 phone. Substitute the current USB transport number. The script emits JSON on stdout before reporting any generation mismatch.
 
@@ -47,7 +47,32 @@ cargo build --release --locked --manifest-path crates/meshlit-desktop/Cargo.toml
 
 For manual pairing automation, the example reads a JSON array via a private stdin pipe in the order route, operation, temporary record path, local passphrase, initial invitation, local port and local bearer. Use `wan` or a private socket address and `remember`, `resume` or `team`. Supply only test credentials. Keep secrets out of command arguments, logs, tracked files and public artifacts. For the one-shot CI check push a disposable `qualify/wan-*` branch with the tester's base64 PEM public encryption key as the only commit body. Decrypt the sealed invite locally with RSA-OAEP SHA-256 and join the waiting runner. Remove the test key and branch after use.
 
+### Repeated decoding and the first different token
+
+The same binaries ran the same greedy prompt again. Each configuration generated an initial response, three warm responses with prompt caching disabled, and a separate top-two probability trace. All five returned the same token IDs within each configuration. Each row pairs its own Mac baseline with a split run. The figures below are medians of the three timed warm runs. Background activity varied, so compare within a row.
+
+| Phone layers and raw trace | Mac tokens/s | Split tokens/s | First different token, starting at 1 |
+|---|---:|---:|---|
+| [4](desktop/evidence/warm-4-20261216.json) | 34.02 | 15.73 | All 32 matched |
+| [12](desktop/evidence/warm-12-20261216.json) | 25.42 | 16.78 | 8 · Mac chose “who”, split chose “.” |
+| [20](desktop/evidence/warm-20-20261216.json) | 25.82 | 17.19 | 27 · Mac chose “he”, split chose “John” |
+
+At both differences, the same two tokens led the ranking in opposite orders. Their absolute log probability gaps were below 0.09. This identifies where generation changed. It does not identify the kernel responsible. The exact-match check still fails for both splits. Compare intermediate activations with matched kernels next. Repeat with `--warm-runs 3` on the qualification command above.
+
+### Two local models on Intel Mac
+
+The [three-run memory trace](desktop/evidence/warm-fleet-20261216.json) uses the paired preview’s extracted server and starter Qwen 0.5B with a separate 1.5B Q4_K_M file. The Rust integration test loaded both, routed a programming follow-up, simulated inactivity, reloaded the parked model and switched back. Each run observed two simultaneous server processes and a third process after reload. The highest combined RSS sampled in each run was 1,933,896, 1,933,932 and 1,935,300 KiB respectively (about 1.85 GiB). RSS can count shared pages twice and miss short spikes. It excludes the desktop client. These tests exercise residency and sequential routing, not concurrent long generations or a minimum RAM recommendation.
+
+To reproduce on Intel macOS, extract the preview and copy the trusted test executable beside the extracted server and starter in a temporary directory outside the app bundle. Use a trusted second model and compare the recorded hashes. The sampler waits 50 ms between process snapshots, plus the time taken by `ps`.
+
+```sh
+cargo test --locked --manifest-path crates/meshlit-desktop/Cargo.toml --lib --no-run
+python3 scripts/measure-fleet-rss.py "$TEST_BINARY" "$SECOND_GGUF" --runs 3
+```
+
 ### Paired preview checksums
+
+[Download the paired preview](https://github.com/sabbirimon/meshlit/releases/tag/peers-2026.12.16). Use these hashes for this release only. The final section below preserves earlier internal checksums for comparison.
 
 ```
 b97d6978f9eeee1be7d2973bf31801bca41bce65d443b5917a2ae248a8802191  MeshLit-Desktop-macOS-Intel.zip
@@ -104,7 +129,7 @@ cargo build --locked --release --manifest-path crates/meshlit-native/Cargo.toml 
 python3 scripts/qualify-mac-android-link.py --transport 4 --model A202SH --wifi "$(ipconfig getifaddr en0)" --gateway
 ```
 
-Qualification builds use Android development signing and Mac ad hoc signing. SHA-256 values follow.
+These earlier one-shot qualification builds used Android development signing and Mac ad hoc signing. The following hashes identify only those earlier builds.
 
 ```
 0480c5cccc9f4cf55149eb30061039ed1978515c42a93b1415903efc3db6270d  MeshLit-Desktop-macOS-Intel.zip

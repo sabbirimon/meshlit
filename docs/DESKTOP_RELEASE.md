@@ -3,7 +3,9 @@
 Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
 Scope: desktop/server; individual acceptance gates apply. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
-## Wireless preview after desktop-2026.12.16.1
+## Wireless pairing preview
+
+[Get peers-2026.12.16](https://github.com/sabbirimon/meshlit/releases/tag/peers-2026.12.16) for Android ARM64 or Intel Mac. Check the release’s SHA256SUMS.txt. The APK uses development signing and the Mac app uses an ad hoc signature without Apple notarization. Keep your existing Android data if the signatures do not match. The Windows, Linux and Apple silicon packages listed below predate pairing.
 
 Open **Settings → Pair devices** on each device. Select **Same Wi-Fi** and enter the host’s private IPv4 address with a port above 1023 on both devices. Or use **WAN gateway** for an encrypted room at imon.com.bd. Both parties must choose the same mode.
 

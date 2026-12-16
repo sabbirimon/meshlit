@@ -8,7 +8,9 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 
 [Mac and AQUOS R7 evidence](docs/MAC_R7_LINK.md) covers encrypted peer storage, foreground reconnection, independent answers and five verified calculations between a remote Linux host and the R7 through imon.com.bd. For two-model answers, open Settings → Pair devices and remember the same peer on both sides. Model prompts are never automatically replayed.
 
-The separate USB layer experiment was slower than local Qwen on this Mac. Only the four-layer split reproduced the complete story. Next, investigate the first token differences at 12 and 20 layers, qualify cellular handoff and test the peer UI on Windows, Linux and Apple silicon.
+[Paired preview downloads](https://github.com/sabbirimon/meshlit/releases/tag/peers-2026.12.16) cover Android ARM64 and Intel Mac. Three routing tests loaded Qwen 0.5B and 1.5B together, switched models and reloaded an idle worker. Their highest observed combined worker RSS was 1.85 GiB.
+
+The slower USB experiment matched all 32 tokens at four layers. At 12 and 20 layers the two leading choices flipped at tokens 8 and 27 respectively. Next, compare matched numerical kernels, qualify cellular handoff and test the peer UI on Windows, Linux and Apple silicon.
 
 ## Companion room and mature scenes · 14 December 2026
 

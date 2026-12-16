@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import secrets
 import socket
+import statistics
 import subprocess as sp
 import tempfile
 import time
@@ -33,6 +34,13 @@ def main():
     parser.add_argument("--transport", type=int, required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--layers", type=int, choices=range(1, 24), default=12)
+    parser.add_argument(
+        "--warm-runs",
+        type=int,
+        choices=range(1, 11),
+        default=3,
+        help="Repeated timed generations after the first reply",
+    )
     args = parser.parse_args()
     adb = ["adb", "-t", str(args.transport)]
 
@@ -142,18 +150,40 @@ def main():
                         time.sleep(0.2)
                     ready = round(time.monotonic() - start, 3)
                     before = ticks() if ticks else None
-                    result = request(
-                        "completion",
-                        dict(
-                            prompt=proof["prompt"],
-                            seed=42,
-                            n_predict=32,
-                            temperature=0,
-                            cache_prompt=False,
-                            stream=False,
-                        ),
-                    )
+
+                    def story(**extra):
+                        reply = request(
+                            "completion",
+                            dict(
+                                prompt=proof["prompt"],
+                                seed=proof["seed"],
+                                n_predict=32,
+                                temperature=0,
+                                cache_prompt=False,
+                                stream=False,
+                                return_tokens=True,
+                                **extra,
+                            ),
+                        )
+                        if (
+                            len(reply["tokens"]) != 32
+                            or reply["tokens_predicted"] != 32
+                            or not reply["content"]
+                        ):
+                            raise RuntimeError("Incomplete generation")
+                        return reply
+
+                    result = story()
                     delta = ticks() - before if ticks else None
+                    warm = [story() for _ in range(args.warm_runs)]
+                    speeds = [
+                        round(row["timings"]["predicted_per_second"], 3) for row in warm
+                    ]
+                    # A separate probe avoids charging probability extraction to the timed runs.
+                    trace = story(n_probs=2)
+                    stable = all(
+                        row["tokens"] == result["tokens"] for row in warm + [trace]
+                    )
                     checks = []
                     for question, expected in [
                         ("7 + 8", "15"),
@@ -185,11 +215,13 @@ def main():
                         )
                     log.seek(0)
                     detail = log.read()
-                    if result["tokens_predicted"] != 32 or not result["content"]:
-                        raise RuntimeError("Incomplete generation")
                     m = dict(
                         startup_seconds=ready,
-                        sample=result["content"],
+                        token_ids=result["tokens"],
+                        warm_tokens_per_second=speeds,
+                        warm_median=statistics.median(speeds),
+                        repeatable=stable,
+                        trace=trace["completion_probabilities"] if stable else None,
                         arithmetic=checks,
                         tokens=result["tokens_predicted"],
                         tokens_per_second=round(
@@ -284,6 +316,27 @@ def main():
         proof["matching_output"] = (
             proof["local"]["reply_sha256"] == proof["split"]["reply_sha256"]
         )
+        local, split = proof["local"], proof["split"]
+        traces = {mode: proof[mode].pop("trace") for mode in ("local", "split")}
+        mismatch = next(
+            (
+                i
+                for i, (a, b) in enumerate(zip(local["token_ids"], split["token_ids"]))
+                if a != b
+            ),
+            None,
+        )
+        proof["first_different_token_1_based"] = (
+            None if mismatch is None else mismatch + 1
+        )
+        if mismatch is not None and all(traces.values()):
+            proof["choices_at_divergence"] = {
+                mode: [
+                    {k: row[k] for k in ("id", "token", "logprob")}
+                    for row in rows[mismatch]["top_logprobs"]
+                ]
+                for mode, rows in traces.items()
+            }
         proof["worker_and_forward_removed"] = True
         proof["arithmetic_verified"] = all(
             row["correct"]
@@ -293,7 +346,9 @@ def main():
         print(json.dumps(proof, indent=2))
         if not proof["arithmetic_verified"]:
             raise ValueError("Incorrect arithmetic")
-        if not proof["matching_output"]:
+        if not local["repeatable"] or not split["repeatable"]:
+            raise ValueError("Generation changed on repeat or tracing")
+        if mismatch is not None or not proof["matching_output"]:
             raise ValueError("Different generated text")
 
 
