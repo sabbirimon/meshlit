@@ -16,6 +16,10 @@ const PORTRAITS: [&[u8]; 12] = [
     include_bytes!("../assets/beach.png"),
     include_bytes!("../assets/sari.png"),
 ];
+pub fn fit(texture: &egui::TextureHandle, side: f32) -> Vec2 {
+    let dim = texture.size_vec2();
+    dim * (side / dim.x.max(dim.y).max(1.))
+}
 pub fn load(ctx: &egui::Context) -> Vec<egui::TextureHandle> {
     PORTRAITS
         .iter()
@@ -24,6 +28,22 @@ pub fn load(ctx: &egui::Context) -> Vec<egui::TextureHandle> {
             let image = image::load_from_memory(bytes)
                 .expect("packaged companion portrait")
                 .to_rgba8();
+            // Trim invisible margins in the display texture, leaving original files intact.
+            let (mut x0, mut y0) = image.dimensions();
+            let (mut x1, mut y1) = (0, 0);
+            for (x, y, p) in image.enumerate_pixels() {
+                if p[3] > 12 {
+                    x0 = x0.min(x);
+                    y0 = y0.min(y);
+                    x1 = x1.max(x);
+                    y1 = y1.max(y);
+                }
+            }
+            let image = if x1 >= x0 && y1 >= y0 {
+                image::imageops::crop_imm(&image, x0, y0, x1 - x0 + 1, y1 - y0 + 1).to_image()
+            } else {
+                image
+            };
             ctx.load_texture(
                 sp.kind,
                 egui::ColorImage::from_rgba_unmultiplied(
@@ -184,10 +204,17 @@ pub fn paint(
         Color32::from_black_alpha(48),
         egui::Stroke::NONE,
     ));
-    let box_ = Rect::from_center_size(
-        Pos2::new(center + dx, floor - size * 0.5 + dy),
-        Vec2::splat(size),
-    );
+    let dim = fit(texture, size);
+    let box_ = Rect::from_center_size(Pos2::new(center + dx, floor - dim.y * 0.5 + dy), dim);
+    if matches!(action, Move::Think | Move::Arrive) {
+        for i in 0..5 {
+            let a = t * 0.9 + i as f32 * std::f32::consts::TAU / 5.;
+            let c = box_.center() + egui::vec2(a.cos(), a.sin()) * size * 0.5;
+            let radius = 1.8 + 0.9 * (a * 2.).sin();
+            p.circle_filled(c, radius * 2.8, tint.gamma_multiply(0.18));
+            p.circle_filled(c, radius, tint);
+        }
+    }
     let mut mesh = egui::Mesh::with_texture(texture.id());
     mesh.add_rect_with_uv(
         box_,

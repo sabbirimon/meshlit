@@ -209,6 +209,11 @@ impl Desktop {
                     }
                     if self.model_ready {
                         if let Some(model) = &self.model {
+                            #[cfg(not(target_os = "android"))]
+                            if !self.fleet.router.status.is_empty() {
+                                ui.weak(&self.fleet.router.status);
+                                return;
+                            }
                             ui.label(format!("{} · on device", model.name()));
                         }
                     } else if self.readiness.is_some() || self.prepare.is_some() {
@@ -402,7 +407,7 @@ impl Desktop {
                     .add_enabled(
                         self.pending.is_none() && !self.queued,
                         egui::Button::image_and_text(
-                            (self.portraits[i].id(), egui::vec2(28., 28.)),
+                            (self.portraits[i].id(), stage::fit(&self.portraits[i], 36.)),
                             sp.name,
                         )
                         .selected(self.room.active == sp.kind),
@@ -494,6 +499,8 @@ impl Desktop {
         });
     }
     pub(super) fn end_scene(&mut self) {
+        #[cfg(not(target_os = "android"))]
+        self.fleet.router.status.clear();
         voice::stop();
         self.pending.take();
         self.queued = false;
@@ -694,6 +701,7 @@ impl Desktop {
                 && (self.pending.is_none() && !self.queued)
                 && ui.button("Unload selected model").clicked()
             {
+                self.end_scene();
                 self.model.take();
                 self.readiness = None;
                 self.model_ready = false;

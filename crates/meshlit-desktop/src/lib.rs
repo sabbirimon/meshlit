@@ -9,6 +9,8 @@ mod artex_view;
 mod fleet;
 mod model;
 mod room;
+#[cfg(not(target_os = "android"))]
+mod router;
 mod scene;
 mod sound;
 mod stage;
@@ -154,7 +156,14 @@ impl Desktop {
             self.queued = true;
             return Ok(());
         }
-        Chat::new(&self.port).map_err(|_| "Enter a port between 1 and 65535.")?;
+        #[cfg(not(target_os = "android"))]
+        let (port, key) = self.destination(&prompt)?;
+        #[cfg(target_os = "android")]
+        let (port, key) = (
+            self.port.clone(),
+            self.model.as_ref().map(|m| m.key.clone()),
+        );
+        Chat::new(&port).map_err(|_| "Enter a port between 1 and 65535.")?;
         let history: Vec<_> = self
             .turns
             .iter()
@@ -165,8 +174,7 @@ impl Desktop {
             voice.push(' ');
             voice.push_str(&scene.instruction());
         }
-        let data =
-            serde_json::to_vec(&(history, &prompt, voice, self.model.as_ref().map(|m| &m.key)))?;
+        let data = serde_json::to_vec(&(history, &prompt, voice, key))?;
         #[cfg(target_os = "android")]
         let executable = model::android_bin("libmeshlit_worker.so")?;
         #[cfg(not(target_os = "android"))]
@@ -180,7 +188,7 @@ impl Desktop {
                 .ok_or("Android library directory missing")?,
         );
         let mut process = command
-            .args(["--chat-worker", &self.port])
+            .args(["--chat-worker", &port])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

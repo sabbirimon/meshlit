@@ -4,6 +4,14 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop packaging and assisted review · 16 December 2026
+
+The desktop router selects one resident model per prompt. Twelve checks passed on Intel Mac, including two real Qwen servers, role selection and switching back without restarting. The optional 0.6B Q4_K_M model passed two local adult romance prompts. This is a smoke test only.
+
+The [desktop release guide](docs/DESKTOP_RELEASE.md) covers four portable targets. [ARTEX review](docs/ARTEX_REPORT_REVIEW.md) now has a local draft and an explicit counts-only HTTPS request. The standalone app supports memory-aware loading of additional GGUF workers and switching the active chat. Mobile and the earlier VSIX have separate capabilities.
+
+Next, record peak memory under real multi-model workloads, test a consented staging provider and qualify a lower Linux and Apple silicon runtime baseline. Check the extracted app on every target before promoting the release. Simultaneous model residency does not imply parallel decoding or distributed inference.
+
 ## Studio release audit · 14 December 2026
 
 The native host passed 30 Rust tests on Intel macOS. Six Studio-runtime tests passed for Suparagent profile import/export and Mesh-LLM preset routing. Live provider behavior still needs a configured endpoint. These suites exercise separate source paths from the installed extension.

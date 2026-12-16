@@ -61,4 +61,4 @@ jobs:
           echo "0ff4554d44cf16f4ebccb5a88ecd8e6af127e07548b40fe51320ef8a05954357  MeshLit-Companions-Android-2026.12.apk" | sha256sum -c -
           echo "b0d9d0b1fc71e5075bcdcbc957eac089b1af218f9cc13dddb2efe69001b77e80  MeshLit-Studio-2.0.53-Intel-Mac.vsix" | sha256sum -c -
           sha256sum *.zip *.apk *.vsix > SHA256SUMS.txt
-          gh release create desktop-2026.12.16 --draft --target "$GITHUB_SHA" --title "MeshLit Desktop · Windows, Linux and macOS" --notes-file ../docs/DESKTOP_RELEASE.md ./*
+          gh release create desktop-2026.12.16.1 --draft --target "$GITHUB_SHA" --title "MeshLit Desktop · Windows, Linux and macOS" --notes-file ../docs/DESKTOP_RELEASE.md ./*

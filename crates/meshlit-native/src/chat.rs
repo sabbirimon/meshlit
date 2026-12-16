@@ -66,7 +66,7 @@ impl Chat {
             messages.push(json!({"role": "assistant", "content": assistant}));
         }
         messages.push(json!({"role": "user", "content": prompt}));
-        let body = json!({"messages": messages, "max_tokens": 256, "stream": false});
+        let body = json!({"messages": messages, "max_tokens": 256, "chat_template_kwargs":{"enable_thinking":false}, "stream": false});
         let reply = super::companion::post(
             self.port,
             "/v1/chat/completions",

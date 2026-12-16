@@ -4,7 +4,7 @@
   "index": "docs/DOCUMENTATION_STATUS.md",
   "phaseLedger": "docs/phase-progress.json",
   "countsExcludingGeneratedIndex": {
-    "active": 183,
+    "active": 184,
     "historical": 19,
     "protected": 8,
     "template": 1,
@@ -128,21 +128,21 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit implementation and qualification plan",
-      "contentSha256WithoutTrackingBlock": "1838d483a1eb2e54360bd24ae213cfb89476f1b6473732f04b446b903bca951d"
+      "contentSha256WithoutTrackingBlock": "36f46490dd65ba2fd8c0d881314e5e1959986c820230b584bbfce19cc82a2e95"
     },
     {
       "path": "PROGRESS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit progress and evidence",
-      "contentSha256WithoutTrackingBlock": "85984d307216373784ca519da4ff94e171564635ea84efaa5c723fb3890ec0e6"
+      "contentSha256WithoutTrackingBlock": "3d1b0a9117a30d853470b0ad31294ce9ddc2c9d3f22f205fec8c1eb8a25ada45"
     },
     {
       "path": "README.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit \u2014 Many devices. One mind.",
-      "contentSha256WithoutTrackingBlock": "9aa098e24b757aff55790b4659076a2dae7be6ef67638f99356347707b131825"
+      "contentSha256WithoutTrackingBlock": "cdb948eece584b5a8b76c9bbf048c01e0a35e1d56e2fffe4e8338d1585a12d2e"
     },
     {
       "path": "REQUESTS.md",
@@ -170,7 +170,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit current implementation and acceptance queue",
-      "contentSha256WithoutTrackingBlock": "cf62cefa3d4bc9251224fe04e035e0944055dd66e77639b9bdde930850291256"
+      "contentSha256WithoutTrackingBlock": "e0388a127dc194ad457aa2cc573a871e1a8e4227fec004ab7882f56b8630712b"
     },
     {
       "path": "app/BUILD_GUIDE.md",
@@ -443,7 +443,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "How to review an ARTEX report in MeshLit Desktop",
-      "contentSha256WithoutTrackingBlock": "983363f8a370a0a2490244c371b22e0dcac2d4b6ab4b9eb23ff6aee35560097d"
+      "contentSha256WithoutTrackingBlock": "57ccae53fdf59d36f23c38d75c4b82e6bad6adac20db9ebd869e71d9ff8115a1"
     },
     {
       "path": "docs/AUDIT_TELEMETRY.md",
@@ -563,6 +563,13 @@
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "Desktop and server feature tracker",
       "contentSha256WithoutTrackingBlock": "84bb1b4722e410247a9e00073a7c22fbe0b792efea0e49dea7fc178704da72e6"
+    },
+    {
+      "path": "docs/DESKTOP_RELEASE.md",
+      "class": "active",
+      "scope": "desktop/server; individual acceptance gates apply",
+      "title": "docs/DESKTOP_RELEASE.md",
+      "contentSha256WithoutTrackingBlock": "a5a132e6b384a097e41b71075257dd5191b20bbbab57f72ea9bb498335e458bf"
     },
     {
       "path": "docs/DESKTOP_STUDIO_PLAN.md",
@@ -1010,7 +1017,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "MeshLit native roadmap and next-agent handoff",
-      "contentSha256WithoutTrackingBlock": "81250cb14f62736346387bb06ff241e786854b54df154902050c8c9c1bc1c9c7"
+      "contentSha256WithoutTrackingBlock": "7d75173f1f92514b664c996c155be4f8463c500bbe48d6df78fed6152944c9bf"
     },
     {
       "path": "docs/architecture/current-state.md",

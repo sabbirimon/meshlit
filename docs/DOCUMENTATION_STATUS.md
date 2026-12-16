@@ -24,7 +24,7 @@ Phase names are independent workstreams, not a unified numbered stage or an over
 
 ## Coverage and maintenance
 
-183 active, 19 historical, 8 protected, 1 template, 6 third-party; 218 Markdown documents including this index.
+184 active, 19 historical, 8 protected, 1 template, 6 third-party; 219 Markdown documents including this index.
 
 Active files receive current tracking links. Historical records retain exact dated claims; protected licences/attribution/versioned policies, third-party texts and PR templates are indexed without content edits. Runtime evidence is read from the named ledger, never inferred from a document date or checksum.
 
@@ -106,6 +106,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/DESKTOP_COMPANIONS.md](DESKTOP_COMPANIONS.md) | desktop/server; individual acceptance gates apply |
 | [docs/DESKTOP_EVOLUTION_PLAN.md](DESKTOP_EVOLUTION_PLAN.md) | desktop/server; individual acceptance gates apply |
 | [docs/DESKTOP_FEATURE_TRACKER.md](DESKTOP_FEATURE_TRACKER.md) | desktop/server; individual acceptance gates apply |
+| [docs/DESKTOP_RELEASE.md](DESKTOP_RELEASE.md) | desktop/server; individual acceptance gates apply |
 | [docs/DESKTOP_STUDIO_PLAN.md](DESKTOP_STUDIO_PLAN.md) | desktop/server; individual acceptance gates apply |
 | [docs/DEVICE_COMPATIBILITY.md](DEVICE_COMPATIBILITY.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/DISCOVERY_AND_COMMUNITY.md](DISCOVERY_AND_COMMUNITY.md) | Android/shared reference; desktop ports have separate acceptance |

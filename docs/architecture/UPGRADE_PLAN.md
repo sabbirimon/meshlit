@@ -4,6 +4,12 @@ Tracking reconciled 2026-11-14: [Plan](../../PLAN.md) · [Progress](../../PROGRE
 Scope: Android/shared reference; desktop ports have separate acceptance. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop packaging and assisted review · 16 December 2026
+
+The [desktop release guide](../../docs/DESKTOP_RELEASE.md) covers four portable targets. [ARTEX review](../../docs/ARTEX_REPORT_REVIEW.md) now has a local draft and an explicit counts-only HTTPS request. The standalone app supports memory-aware loading of additional GGUF workers and switching the active chat. Mobile and the earlier VSIX have separate capabilities.
+
+Next, record peak memory under real multi-model workloads, test a consented staging provider and qualify a lower Linux and Apple silicon runtime baseline. Check the extracted app on every target before promoting the release. Simultaneous model residency does not imply parallel decoding or distributed inference.
+
 Updated 14 December 2026 against the [Companions preview](https://github.com/sabbirimon/meshlit/releases/tag/companions-2026.12.14). The phase numbers follow the Gemini Carbon blueprint. Priorities below reflect dependencies. A legacy implementation, a passing unit test and a successful packaged-device run are different kinds of evidence.
 
 ## Start here next session

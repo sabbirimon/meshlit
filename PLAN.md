@@ -4,6 +4,12 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop packaging and assisted review · 16 December 2026
+
+The [desktop release guide](docs/DESKTOP_RELEASE.md) covers four portable targets. [ARTEX review](docs/ARTEX_REPORT_REVIEW.md) now has a local draft and an explicit counts-only HTTPS request. The standalone app supports memory-aware loading of additional GGUF workers and switching the active chat. Mobile and the earlier VSIX have separate capabilities.
+
+Next, record peak memory under real multi-model workloads, test a consented staging provider and qualify a lower Linux and Apple silicon runtime baseline. Check the extracted app on every target before promoting the release. Simultaneous model residency does not imply parallel decoding or distributed inference.
+
 ## Delivery order after the December preview
 
 First check the Studio release candidate against the features promised for its edition. Install the VSIX in a clean profile and exercise its visible entry points. Then qualify one phone and one desktop, including a dropped connection and revoked grant. Then add memory-aware model routing, scoped workflow replay and distributed compute. All eight blueprint phases have an explicit acceptance check in the [native upgrade roadmap](docs/architecture/UPGRADE_PLAN.md).
