@@ -1,0 +1,47 @@
+name: MeshLit cross-network check
+on:
+  push:
+    branches: ['qualify/wan-*']
+permissions:
+  contents: read
+jobs:
+  peer:
+    if: github.repository == 'sabbirimon/meshlit'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            crates/meshlit-native
+            core-hyperl/src/main/cpp
+            core-terminal/src/main/cpp
+            core-gibberlink/src/main/cpp
+      - name: Build the native check client
+        run: cargo build --locked --manifest-path crates/meshlit-native/Cargo.toml --bin meshlit-native
+      - name: Encrypt a fresh invite for the tester
+        run: |
+          set -euo pipefail
+          umask 077
+          git log -1 --format=%b | base64 -d > "$RUNNER_TEMP/recipient.pem"
+          openssl rand -hex 16 > "$RUNNER_TEMP/invite"
+          openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/recipient.pem" -in "$RUNNER_TEMP/invite" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out "$RUNNER_TEMP/invite.enc"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sealed-invite
+          path: ${{ runner.temp }}/invite.enc
+          retention-days: 1
+          if-no-files-found: error
+      - name: Await five verified sums from the physical peer
+        run: |
+          set -euo pipefail
+          sleep 6
+          crates/meshlit-native/target/debug/meshlit-native pair-test host wan < "$RUNNER_TEMP/invite" | tee result.json
+          jq -e '.verified == 5 and (.rtt_us | length) == 5' result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-results
+          path: result.json
+          retention-days: 7

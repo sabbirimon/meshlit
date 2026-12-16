@@ -9,6 +9,7 @@ mod artex_view;
 mod fleet;
 mod model;
 mod pairing;
+mod peer_store;
 mod room;
 #[cfg(not(target_os = "android"))]
 mod router;

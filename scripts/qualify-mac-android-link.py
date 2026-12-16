@@ -25,7 +25,14 @@ def main():
         action="store_true",
         help="Also test the production imon.com.bd bridge",
     )
+    parser.add_argument(
+        "--cellular",
+        action="store_true",
+        help="With --gateway, require a separate cellular route on the phone. Never changes network settings.",
+    )
     args = parser.parse_args()
+    if args.cellular and not args.gateway:
+        parser.error("--cellular requires --gateway")
     adb = ["adb", "-t", str(args.transport)]
     base = Path(__file__).resolve().parents[1] / "crates/meshlit-native/target"
     host = base / "release/meshlit-native"
@@ -44,7 +51,17 @@ def main():
         raise ValueError("Incorrect phone")
     if str(args.wifi) != invoke("ipconfig", "getifaddr", "en0"):
         raise ValueError("Check Mac en0 address")
-    if "dev wlan0 " not in shell("ip", "route", "get", str(args.wifi)):
+
+    def verify_cellular():
+        route = shell("ip", "route", "get", "1.1.1.1")
+        if not re.search(r"\bdev (?:rmnet|ccmni|wwan)[a-z0-9_]+\b", route) or shell(
+            "ip", "route", "show", "dev", "wlan0"
+        ):
+            raise ValueError("Phone must be on cellular data with Wi-Fi disconnected")
+
+    if args.cellular:
+        verify_cellular()
+    elif "dev wlan0 " not in shell("ip", "route", "get", str(args.wifi)):
         raise ValueError("Expected a direct Wi-Fi route")
     data = dict(
         model=args.model,
@@ -136,10 +153,12 @@ def main():
         if shell("sha256sum", worker).split()[0] != data["android_sha256"]:
             raise RuntimeError("Bad digest")
         shell("chmod", "700", worker)
-        for gateway, negative in [(False, False), (False, True)] + (
-            [(True, False)] if args.gateway else []
-        ):
+        cases = [] if args.cellular else [(False, False), (False, True)]
+        for gateway, negative in cases + ([(True, False)] if args.gateway else []):
             result = test(gateway, negative)
+            if args.cellular:
+                verify_cellular()
+                result["transport"] = "imon.com.bd WSS, Mac Wi-Fi to phone cellular"
             data["tests"].append(result)
 
     finally:

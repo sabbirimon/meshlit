@@ -581,7 +581,14 @@ impl Desktop {
     }
     fn settings(&mut self, ui: &mut egui::Ui) {
         ui.heading("Settings");
-        self.pairing.panel(ui);
+        let local = self
+            .model
+            .as_ref()
+            .filter(|_| self.model_ready && self.pending.is_none() && !self.queued);
+        #[cfg(not(target_os = "android"))]
+        let local = local.filter(|m| self.fleet.router.role(m) != router::Role::Adult);
+        self.pairing
+            .panel(ui, self.path.with_file_name("trusted-peer.v1"), local);
         ui.add_space(6.);
         ui.strong("Appearance and sound");
         let changed = ui.checkbox(&mut self.room.light, "Light theme").changed()

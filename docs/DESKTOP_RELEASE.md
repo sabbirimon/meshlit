@@ -5,7 +5,15 @@ Scope: desktop/server; individual acceptance gates apply. Phase labels in older 
 <!-- meshlit-document-tracking:end -->
 ## Wireless preview after desktop-2026.12.16.1
 
-In this build, open Settings → Pair devices. Use Same Wi-Fi and enter the host's private IPv4 address with a high port on both devices, or choose WAN gateway for imon.com.bd. On one device select Host and Create invite. Privately share the two lines as one 32-character code. Select Join on the other device and run the check within 75 seconds. Five verified sums complete the session. No ongoing trust or remote control is granted. See [Mac and R7 evidence](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/MAC_R7_LINK.md).
+Open **Settings → Pair devices** on each device. Select **Same Wi-Fi** and enter the host’s private IPv4 address with a port above 1023 on both devices. Or use **WAN gateway** for an encrypted room at imon.com.bd. Both parties must choose the same mode.
+
+For one test, choose **Host → Create invite** and share the two lines privately as a single 32-character code. On the other device choose **Join**, enter that code and press **Join and test** within 75 seconds. The connection closes after five verified sums.
+
+To retain a pairing, select **Remember this peer** on both devices before starting. Each user sets a separate local passphrase with at least 12 characters. The app stores one encrypted pairing per profile. Never share the passphrases. Reopen the same route, unlock each side and select **Reconnect**. Optional retry applies to connection checks only. To change peers or recover from a lost passphrase, use **Forget peer** on each device and pair again.
+
+For **Two-model answer**, start a general local model in Chat on both devices. Open the saved pairing on both and select this mode. Enter a short question on the original host only, then unlock and press **Run together** on both sides. Both models answer independently. The host compares the replies. Never treat agreement as proof of accuracy. A failed question is not automatically replayed.
+
+[Mac and R7 tests](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/MAC_R7_LINK.md) include the separate experimental USB layer split.
 
 Under Local models, choose Auto and optionally enable local intent classification. Only ambiguous ordinary prompts are classified. The selected model stays available. Idle background models can be unloaded after 5, 15 or 30 minutes. Never is the default. Multiple models require enough available memory and CPU slots.
 

@@ -17,6 +17,17 @@ pub(crate) fn post(
     } else {
         120
     };
+    post_timed(port, path, body, bearer, limit, timeout)
+}
+
+pub(crate) fn post_timed(
+    port: NonZeroU16,
+    path: &str,
+    body: Value,
+    bearer: Option<&str>,
+    limit: usize,
+    timeout: u64,
+) -> Result<Value, Box<dyn Error>> {
     let mut request = minreq::post(format!("http://127.0.0.1:{port}{path}"))
         .with_timeout(timeout)
         .with_max_redirects(0)
