@@ -646,7 +646,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "MeshLit wireless pairing on the AQUOS R7 and Intel Mac",
-      "contentSha256WithoutTrackingBlock": "8e06aefe596ed1918f1f929bc239a4bc52151a963a9858c527501b6dd9fb5bcc"
+      "contentSha256WithoutTrackingBlock": "18f444ed8563ac7a06ad254ca2826efd5ddea40496ad7d132885994abcb00d28"
     },
     {
       "path": "docs/MATH_RESEARCH_2026-10-26.md",

@@ -14,7 +14,7 @@ Open **Settings → Pair devices** in the new standalone app. Choose the same ro
 2. Within 75 seconds, choose Join on the second device, enter the invitation and press Join and test. For Wi-Fi use the host address on both sides.
 3. Wait for 5/5 on both devices. The host displays the median round trip. A failed connection needs a new invitation. If direct mode fails, check device isolation and local firewall permissions. The app never changes firewall rules or silently uses the relay.
 
-The host generates the invitation locally. The gateway receives a separately derived room identifier, endpoint network metadata and ciphertext. The invitation authenticates a Noise NNpsk0 handshake. This proves possession, not a person's identity. Share it only with the intended peer. The relay admits two native clients, limits upgrades by IP and closes each room after 90 seconds. Each direction is limited to eight binary frames up to 512 bytes each. The Worker has no message database. Ordinary infrastructure logs can still contain connection metadata.
+The host generates the invitation locally. The gateway receives a separately derived room identifier, endpoint network metadata and ciphertext. The invitation authenticates a Noise NNpsk0 handshake. This proves possession, not a person's identity. Share it only with the intended peer. The relay admits two native clients, limits upgrades by IP and rejects frames at the 90-second deadline and schedules room closure. Each direction is limited to eight binary frames up to 512 bytes each. The Worker has no message database. Ordinary infrastructure logs can still contain connection metadata.
 
 Pairing here means a short connection test with five randomly generated vectors. It grants no account access, shell, file transfer, trusted device entry or ongoing control. Public gateway deployment [cc62a8d](https://github.com/sabbirimon/sabbirimon/commit/cc62a8d) passed 1,210 Node tests including invalid upgrades and payload bounds. The Worker uses [Durable Object WebSockets](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) and a [rate limit binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
 
@@ -31,6 +31,10 @@ Pairing here means a short connection test with five randomly generated vectors.
 The Mac sent 64 random bytes per request. The phone converted them to F32 and computed a precise sum with MeshLit's embedded HyperL API. The Mac checked each reply against an independent integer sum. The timer excludes pairing, USB setup and UI entry. USB ADB provisioned the native test program and invitation, with no port tunnel. Wrong invitations failed on both peers in the direct test. Temporary files were removed. Earlier ICMP probes had losses and much higher latency. Five short samples are insufficient for a service guarantee.
 
 Both devices used the same Wi-Fi, including the round trips to the real public gateway. Separate carriers, mobile handoff, sustained throughput, NAT traversal, reconnection and persistent identity remain unqualified. The standalone pairing UI is distinct from the earlier Android WebRTC, Studio and layer-worker systems. Android Wireless Debugging is not required for app-to-app use.
+
+## Live gateway limits
+
+A separate Mac-only check against the public endpoint returned HTTP 409 for a join without a host and a third peer. Leaving one side propagated the disconnect. The idle socket closed after 94.12 seconds including alarm scheduling and network time. Clients should use the stated deadline, not depend on socket closure. The installed R7 APK SHA-256 matched the packaged file. Android Wireless Debugging appeared intermittently and was not used to carry the compute requests.
 
 ## Chat and decision engine
 
