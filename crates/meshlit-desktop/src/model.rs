@@ -7,6 +7,7 @@ use std::{
 };
 
 pub struct Model {
+    pub file: PathBuf,
     pub port: u16,
     pub key: String,
     pub process: Child,
@@ -28,6 +29,14 @@ pub fn files() -> Option<(PathBuf, PathBuf)> {
 }
 
 impl Model {
+    pub fn name(&self) -> String {
+        self.file
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    }
+
     pub fn start() -> io::Result<Self> {
         let (server, model) = files()
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Bundled model missing"))?;
@@ -42,6 +51,7 @@ impl Model {
         let mut random = [0u8; 32];
         getrandom::fill(&mut random).map_err(|e| io::Error::other(e.to_string()))?;
         let key: String = random.iter().map(|n| format!("{n:02x}")).collect();
+        let file = model.canonicalize()?;
         let process = Command::new(server)
             .env("LLAMA_API_KEY", &key)
             .arg("--model")
@@ -68,7 +78,12 @@ impl Model {
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .spawn()?;
-        Ok(Self { port, process, key })
+        Ok(Self {
+            port,
+            process,
+            key,
+            file,
+        })
     }
 }
 

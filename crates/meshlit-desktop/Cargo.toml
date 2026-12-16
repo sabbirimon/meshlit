@@ -21,6 +21,11 @@ sha2="0.10"
 android-activity = {version="0.6",features=["native-activity"]}
 eframe = {version="=0.31.1",default-features=false,features=["android-native-activity","default_fonts","glow"]}
 
+[target.'cfg(not(target_os = "android"))'.dependencies]
+sysinfo = { version = "0.33", default-features = false, features = ["system"] }
+ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
+url = "2"
+
 [lib]
 crate-type=["rlib","cdylib"]
 

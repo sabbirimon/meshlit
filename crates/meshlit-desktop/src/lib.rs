@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 #[cfg(not(target_os = "android"))]
+mod advisor;
+#[cfg(not(target_os = "android"))]
 mod artex;
 #[cfg(not(target_os = "android"))]
 mod artex_view;
+#[cfg(not(target_os = "android"))]
+mod fleet;
 mod model;
 mod room;
 mod scene;
@@ -59,6 +63,10 @@ struct Desktop {
     tab: Tab,
     #[cfg(not(target_os = "android"))]
     artex: artex_view::Review,
+    #[cfg(not(target_os = "android"))]
+    fleet: fleet::Fleet,
+    #[cfg(not(target_os = "android"))]
+    provider: advisor::Provider,
     dressed: Option<(String, wardrobe::Look, egui::TextureHandle)>,
     portraits: Vec<egui::TextureHandle>,
     animation: Option<(Move, f64)>,
@@ -81,7 +89,24 @@ struct Desktop {
 
 impl Desktop {
     fn start_model(&mut self, ctx: &egui::Context) -> Result<(), Box<dyn Error>> {
-        let model = model::Model::start()?;
+        #[cfg(not(target_os = "android"))]
+        if !self.fleet.parked.is_empty() {
+            let file = model::files()
+                .ok_or("Starter model unavailable")?
+                .1
+                .canonicalize()?;
+            if let Some(i) = self.fleet.parked.iter().position(|m| m.file == file) {
+                let model = self.fleet.parked.remove(i);
+                self.track_model(ctx, model);
+                return Ok(());
+            }
+            return self.load_file(ctx, &file);
+        }
+        self.track_model(ctx, model::Model::start()?);
+        Ok(())
+    }
+
+    fn track_model(&mut self, ctx: &egui::Context, model: model::Model) {
         self.port = model.port.to_string();
         let port = model.port;
         let (tx, rx) = mpsc::channel();
@@ -107,7 +132,6 @@ impl Desktop {
         self.readiness = Some(rx);
         self.model_ready = false;
         self.error = None;
-        Ok(())
     }
 
     fn send(&mut self, ctx: &egui::Context) -> Result<(), Box<dyn Error>> {
@@ -213,6 +237,10 @@ impl Desktop {
 impl eframe::App for Desktop {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.update_reply();
+        #[cfg(not(target_os = "android"))]
+        self.fleet
+            .parked
+            .retain_mut(|m| matches!(m.process.try_wait(), Ok(None)));
         if let Some(result) = self.readiness.as_ref().and_then(|r| r.try_recv().ok()) {
             self.readiness = None;
             self.model_ready = result;
@@ -220,7 +248,7 @@ impl eframe::App for Desktop {
                 self.model.take();
                 self.queued = false;
                 self.port = self.room.port.clone();
-                self.error = Some("The bundled model could not start.".into());
+                self.error = Some("The selected model could not start.".into());
             }
         }
         if let Some(model) = &mut self.model {
@@ -230,7 +258,7 @@ impl eframe::App for Desktop {
                 self.readiness = None;
                 self.queued = false;
                 self.port = self.room.port.clone();
-                self.error = Some("The bundled model stopped.".into());
+                self.error = Some("The selected model stopped.".into());
             }
             ctx.request_repaint_after(std::time::Duration::from_secs(1));
         }
@@ -291,6 +319,10 @@ fn run(
                 tab: Tab::Chat,
                 #[cfg(not(target_os = "android"))]
                 artex: Default::default(),
+                #[cfg(not(target_os = "android"))]
+                fleet: Default::default(),
+                #[cfg(not(target_os = "android"))]
+                provider: Default::default(),
                 dressed: None,
                 portraits: stage::load(&cc.egui_ctx),
                 backdrops: stage::backgrounds(&cc.egui_ctx),
@@ -319,6 +351,33 @@ fn run(
 
 pub fn desktop_main() -> eframe::Result<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    #[cfg(not(target_os = "android"))]
+    if args == ["--local-check"] {
+        let mut model = model::Model::start().expect("launch bundled server");
+        let mut chat = Chat::new(&model.port.to_string()).unwrap();
+        for _ in 0..240 {
+            assert!(model.process.try_wait().unwrap().is_none(), "server exited");
+            if minreq::get(format!("http://127.0.0.1:{}/health", model.port))
+                .with_timeout(1)
+                .with_max_redirects(0)
+                .send_lazy()
+                .is_ok_and(|r| r.status_code == 200)
+            {
+                let reply = chat
+                    .ask_authenticated(
+                        "What is two plus two? Answer briefly.",
+                        &Room::default().persona(),
+                        Some(&model.key),
+                    )
+                    .expect("inference failed");
+                println!("Local avatar reply: {reply}");
+                return Ok(());
+            }
+            thread::sleep(std::time::Duration::from_millis(250));
+        }
+        drop(model);
+        panic!("server readiness timeout");
+    }
     if let [mode, port] = args.as_slice() {
         if mode == "--chat-worker" {
             if let Err(e) = meshlit_native::chat::worker(port) {

@@ -9,9 +9,14 @@ pub struct Review {
     filter: String,
     level: String,
     page: usize,
+    reply: String,
+    pending: Option<std::sync::mpsc::Receiver<Result<String, String>>>,
+    reviewer: String,
 }
 impl Review {
     fn open(&mut self) {
+        self.reply.clear();
+        self.pending = None;
         self.report = None;
         self.filter.clear();
         self.level.clear();
@@ -22,7 +27,13 @@ impl Review {
             Err(e) => self.error = e,
         }
     }
-    pub fn show(&mut self, ui: &mut egui::Ui) {
+    pub fn show(
+        &mut self,
+        ui: &mut egui::Ui,
+        provider: &crate::advisor::Provider,
+        agent: &crate::room::Species,
+        available: bool,
+    ) -> Option<String> {
         ui.heading("ARTEX findings");
         ui.label("Drop an exported JSON report here or enter its local path. Findings and verification labels come from the report.");
         if let Some(p) = ui
@@ -47,10 +58,54 @@ impl Review {
         if !self.error.is_empty() {
             ui.colored_label(ui.visuals().error_fg_color, &self.error);
         }
-        let Some(report) = &self.report else {
-            return;
-        };
-        ui.label(&report.overview);
+        let report = self.report.as_ref()?;
+        ui.strong(&report.overview);
+        ui.label("The reviewer receives totals only. Report text, file paths and chat history stay on this device.");
+        if ui
+            .add_enabled(
+                available,
+                egui::Button::new("Draft local review in a fresh chat"),
+            )
+            .clicked()
+        {
+            return Some(crate::advisor::question(&report.overview));
+        }
+        if !available {
+            ui.weak("Finish the current reply or clear your draft first.");
+        }
+        if let Some(rx) = &self.pending {
+            match rx.try_recv() {
+                Ok(result) => {
+                    self.reply = result.unwrap_or_else(|error| error);
+                    self.pending = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.pending = None;
+                    self.error = "Review interrupted.".into();
+                }
+                Err(_) => {
+                    ui.spinner();
+                    ui.label("Waiting for the provider…");
+                }
+            }
+        } else if let Some(target) = provider.destination() {
+            ui.label(&target);
+            if ui.button("Send counts for cloud review").clicked() {
+                self.reply.clear();
+                self.reviewer = format!("{} · {target}", agent.name);
+                match provider.submit(ui.ctx().clone(), report.overview.clone(), agent.voice) {
+                    Ok(rx) => self.pending = Some(rx),
+                    Err(error) => self.error = error,
+                }
+            }
+        } else {
+            ui.weak("Configure an optional HTTPS reviewer in Settings.");
+        }
+        if !self.reply.is_empty() {
+            ui.strong(&self.reviewer);
+            ui.label(&self.reply);
+        }
+        ui.separator();
         if ui.button("Copy counts only").clicked() {
             ui.ctx().copy_text(report.overview.clone());
         }
@@ -120,5 +175,6 @@ impl Review {
                     ui.label(&f.summary);
                 });
         }
+        None
     }
 }

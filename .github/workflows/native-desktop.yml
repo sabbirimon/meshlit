@@ -1,0 +1,64 @@
+name: MeshLit native desktop release
+on:
+  push:
+    branches: ['release/desktop-2026-12-16']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, target: Windows-X64 }
+          - { os: ubuntu-22.04, target: Linux-X64 }
+          - { os: macos-15, target: macOS-ARM64 }
+          - { os: macos-15-intel, target: macOS-Intel }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cargo test --locked --release --lib --manifest-path crates/meshlit-desktop/Cargo.toml
+      - run: cargo build --locked --release --bin meshlit-desktop --manifest-path crates/meshlit-desktop/Cargo.toml
+      - name: Verify the target runtime and run local inference from an extracted ZIP
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 -o runtime.zip "https://github.com/sabbirimon/HyperL/releases/download/studio-2026.12.16/HyperL-Studio-${{ matrix.target }}.zip"
+          python scripts/package-native-desktop.py "${{ matrix.target }}" runtime.zip assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.target }}
+          path: assets/*.zip
+          if-no-files-found: error
+          compression-level: 0
+  stage:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: assets
+      - name: Stage a draft with all four targets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd assets
+          test "$(ls MeshLit-Desktop-*.zip | wc -l)" -eq 4
+          gh release download companions-2026.12.14 -p 'MeshLit-Companions-Android-2026.12.apk'
+          gh release download desktop-review-2026.12.14 -p '*.vsix'
+          echo "0ff4554d44cf16f4ebccb5a88ecd8e6af127e07548b40fe51320ef8a05954357  MeshLit-Companions-Android-2026.12.apk" | sha256sum -c -
+          echo "b0d9d0b1fc71e5075bcdcbc957eac089b1af218f9cc13dddb2efe69001b77e80  MeshLit-Studio-2.0.53-Intel-Mac.vsix" | sha256sum -c -
+          sha256sum *.zip *.apk *.vsix > SHA256SUMS.txt
+          gh release create desktop-2026.12.16 --draft --target "$GITHUB_SHA" --title "MeshLit Desktop · Windows, Linux and macOS" --notes-file ../docs/DESKTOP_RELEASE.md ./*

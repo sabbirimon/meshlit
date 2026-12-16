@@ -15,11 +15,11 @@ impl Desktop {
             egui::Visuals::dark()
         };
         if !self.room.light {
-            v.panel_fill = Color32::from_rgb(19, 26, 35);
-            v.extreme_bg_color = Color32::from_rgb(14, 19, 26);
-            v.widgets.inactive.weak_bg_fill = Color32::from_rgb(42, 54, 66);
-            v.selection.bg_fill = Color32::from_rgb(44, 98, 89);
-            v.override_text_color = Some(Color32::from_rgb(231, 236, 239));
+            v.panel_fill = Color32::from_rgb(20, 21, 24);
+            v.extreme_bg_color = Color32::from_rgb(12, 13, 16);
+            v.widgets.inactive.weak_bg_fill = Color32::from_rgb(38, 40, 46);
+            v.selection.bg_fill = Color32::from_rgb(70, 80, 172);
+            v.override_text_color = Some(Color32::from_rgb(247, 248, 248));
         }
         ctx.set_visuals(v);
         ctx.style_mut(|s| {
@@ -28,9 +28,24 @@ impl Desktop {
                 .insert(egui::TextStyle::Body, egui::FontId::proportional(size));
             s.text_styles
                 .insert(egui::TextStyle::Button, egui::FontId::proportional(size));
-            s.spacing.item_spacing = egui::vec2(8., 8.);
+            s.text_styles.insert(
+                egui::TextStyle::Heading,
+                egui::FontId::proportional(size + 7.),
+            );
+            s.spacing.item_spacing = egui::vec2(8., 10.);
+            for state in [
+                &mut s.visuals.widgets.inactive,
+                &mut s.visuals.widgets.hovered,
+                &mut s.visuals.widgets.active,
+            ] {
+                state.corner_radius = egui::CornerRadius::same(8);
+            }
             s.spacing.button_padding = egui::vec2(12., 7.);
-            s.spacing.interact_size.y = 36.;
+            s.spacing.interact_size.y = if cfg!(target_os = "android") {
+                44.
+            } else {
+                36.
+            };
         });
     }
 
@@ -193,7 +208,9 @@ impl Desktop {
                         self.tab = Tab::Room
                     }
                     if self.model_ready {
-                        ui.label("Qwen · on device");
+                        if let Some(model) = &self.model {
+                            ui.label(format!("{} · on device", model.name()));
+                        }
                     } else if self.readiness.is_some() || self.prepare.is_some() {
                         ui.spinner();
                         ui.label("Preparing local model");
@@ -237,7 +254,13 @@ impl Desktop {
                         }
                     } else if self.approval.is_none() {
                         let send = ui
-                            .add_enabled(!self.draft.trim().is_empty(), egui::Button::new("Send"))
+                            .add_enabled(
+                                !self.draft.trim().is_empty(),
+                                egui::Button::new(
+                                    egui::RichText::new("Send").color(Color32::WHITE),
+                                )
+                                .fill(Color32::from_rgb(79, 91, 194)),
+                            )
                             .clicked();
                         let key = edit.has_focus()
                             && ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter));
@@ -275,7 +298,29 @@ impl Desktop {
                         Tab::Room => self.pet_room(ui),
                         Tab::Settings => self.settings(ui),
                         #[cfg(not(target_os = "android"))]
-                        Tab::Artex => self.artex.show(ui),
+                        Tab::Artex => {
+                            let agent = self.room.species();
+                            ui.horizontal_wrapped(|ui| {
+                                self.stage(ui, 86.);
+                                ui.vertical(|ui| {
+                                    ui.strong(self.room.name());
+                                    ui.label(agent.role);
+                                    if ui.button("Change reviewer").clicked() {
+                                        self.tab = Tab::Room;
+                                    }
+                                });
+                            });
+                            if let Some(prompt) = self.artex.show(
+                                ui,
+                                &self.provider,
+                                agent,
+                                self.pending.is_none() && !self.queued && self.draft.is_empty(),
+                            ) {
+                                self.end_scene();
+                                self.draft = prompt;
+                                self.tab = Tab::Chat;
+                            }
+                        }
                     }
                 });
         });
@@ -448,7 +493,7 @@ impl Desktop {
             }
         });
     }
-    fn end_scene(&mut self) {
+    pub(super) fn end_scene(&mut self) {
         voice::stop();
         self.pending.take();
         self.queued = false;
@@ -613,7 +658,9 @@ impl Desktop {
             }
         }
         ui.separator();
-        ui.strong("Local model");
+        #[cfg(not(target_os = "android"))]
+        self.model_panel(ui);
+        ui.strong("Local server");
         if ui
             .checkbox(
                 &mut self.room.auto_model,
@@ -645,7 +692,7 @@ impl Desktop {
             }
             if self.model.is_some()
                 && (self.pending.is_none() && !self.queued)
-                && ui.button("Stop bundled model").clicked()
+                && ui.button("Unload selected model").clicked()
             {
                 self.model.take();
                 self.readiness = None;
@@ -654,6 +701,8 @@ impl Desktop {
             }
         });
         ui.separator();
+        #[cfg(not(target_os = "android"))]
+        self.provider.settings(ui);
         ui.collapsing("Available composer routines",|ui|{
             ui.label("Switch to a companion by species or name, feed my pet, play with my pet, put my pet to sleep, wake my pet, rename my pet to …, light mode, dark mode, larger text, standard text, reduce motion, enable animation.");
             ui.label("Combine steps with “ and ”. Example: switch to robot and play with my pet.");});
