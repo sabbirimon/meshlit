@@ -4,6 +4,17 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Wireless acceptance · 16 December 2026
+
+Test the Mac and R7 on the same Wi-Fi using a fresh invitation and a bounded HyperL computation. Separately exercise the imon.com.bd WAN hub with two outbound encrypted connections. Keep model endpoints, private prompts and permissions local. Verify wrong invitations, expiry and disconnect. A same-network relay check does not qualify separate internet providers.
+
+## Routing and capacity plan · 16 December 2026
+
+1. Preserve the current bundled offline path. Measure two-model residency, peak RSS, latencies and teardown before claiming a capacity improvement.
+2. Add an optional on-device intent classifier for ambiguous requests and follow-ups. Constrain its result to permitted local roles. Keep a fast default, transparent fallback, manual selection and adult consent checks. Do not issue additional cloud requests.
+3. Reclaim idle model memory without dropping the selected model or interrupting a request. Retain only session-local file references for user-authorized reload. Verify missing files and failed worker startup.
+4. Rebuild the native app. Test on native macOS and check other available targets. Keep mobile and the Studio extension separate until tested.
+
 ## Desktop packaging and assisted review · 16 December 2026
 
 The [desktop release guide](docs/DESKTOP_RELEASE.md) covers four portable targets. [ARTEX review](docs/ARTEX_REPORT_REVIEW.md) now has a local draft and an explicit counts-only HTTPS request. The standalone app supports memory-aware loading of additional GGUF workers and switching the active chat. Mobile and the earlier VSIX have separate capabilities.

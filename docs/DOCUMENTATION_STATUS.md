@@ -24,7 +24,7 @@ Phase names are independent workstreams, not a unified numbered stage or an over
 
 ## Coverage and maintenance
 
-184 active, 19 historical, 8 protected, 1 template, 6 third-party; 219 Markdown documents including this index.
+185 active, 19 historical, 8 protected, 1 template, 6 third-party; 220 Markdown documents including this index.
 
 Active files receive current tracking links. Historical records retain exact dated claims; protected licences/attribution/versioned policies, third-party texts and PR templates are indexed without content edits. Runtime evidence is read from the named ledger, never inferred from a document date or checksum.
 
@@ -116,6 +116,7 @@ Run `python3 scripts/update-doc-tracking.py --write` after updating plans, then 
 | [docs/LOCAL_INFERENCE_HOSTS_2026-11-02.md](LOCAL_INFERENCE_HOSTS_2026-11-02.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/LOCAL_MODEL_TOOLS.md](LOCAL_MODEL_TOOLS.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/MACOS_OFFLINE.md](MACOS_OFFLINE.md) | desktop/server; individual acceptance gates apply |
+| [docs/MAC_R7_LINK.md](MAC_R7_LINK.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/MATH_RESEARCH_2026-10-26.md](MATH_RESEARCH_2026-10-26.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/MEMORY_AND_VOICE.md](MEMORY_AND_VOICE.md) | Android/shared reference; desktop ports have separate acceptance |
 | [docs/MIXED_NATIVE_EXECUTION_2026-11-02.md](MIXED_NATIVE_EXECUTION_2026-11-02.md) | Android/shared reference; desktop ports have separate acceptance |

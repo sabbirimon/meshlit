@@ -74,6 +74,8 @@ impl Desktop {
             self.scene = None;
             self.premise.clear();
             self.turns.clear();
+            #[cfg(not(target_os = "android"))]
+            self.fleet.router.reset();
             self.names.clear();
         }
         if actions.iter().any(|a| matches!(a, Action::Spoken(false))) {
@@ -201,7 +203,14 @@ impl Desktop {
                 });
         }
         if self.tab == Tab::Chat {
-            egui::TopBottomPanel::bottom("compose").show(ctx, |ui| {
+            // NativeActivity can overlay the IME on the GL surface. Keep the input
+            // and Send together above the keyboard on phones.
+            let compose = if cfg!(target_os = "android") {
+                egui::TopBottomPanel::top("compose")
+            } else {
+                egui::TopBottomPanel::bottom("compose")
+            };
+            compose.show(ctx, |ui| {
                 let name = self.room.name();
                 ui.horizontal_wrapped(|ui| {
                     if ui.button(format!("{name} · Change")).clicked() {
@@ -254,7 +263,7 @@ impl Desktop {
                         ui.spinner();
                         if ui.button("Stop reply").clicked() {
                             self.pending.take();
-                            self.queued = false;
+                            self.cancel_route();
                             self.notice = "Reply stopped.".into();
                         }
                     } else if self.approval.is_none() {
@@ -271,6 +280,7 @@ impl Desktop {
                             && ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter));
                         if send || key {
                             if let Err(e) = self.send(ctx) {
+                                self.cancel_route();
                                 self.error = Some(e.to_string())
                             }
                         }
@@ -280,7 +290,7 @@ impl Desktop {
                         self.error = None;
                     }
                 });
-                ui.add_space(if cfg!(target_os = "android") { 18. } else { 4. });
+                ui.add_space(4.);
             });
         }
         egui::CentralPanel::default().show(ctx, |ui| {
@@ -500,7 +510,7 @@ impl Desktop {
     }
     pub(super) fn end_scene(&mut self) {
         #[cfg(not(target_os = "android"))]
-        self.fleet.router.status.clear();
+        self.fleet.router.reset();
         voice::stop();
         self.pending.take();
         self.queued = false;
@@ -571,6 +581,7 @@ impl Desktop {
     }
     fn settings(&mut self, ui: &mut egui::Ui) {
         ui.heading("Settings");
+        self.pairing.panel(ui);
         ui.add_space(6.);
         ui.strong("Appearance and sound");
         let changed = ui.checkbox(&mut self.room.light, "Light theme").changed()

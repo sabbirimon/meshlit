@@ -1,0 +1,40 @@
+{
+  "model": "A202SH",
+  "android": "14",
+  "host_sha256": "7260669e7c7d2afd0e1555fd6d101c4e1ccc5c79382172765b96eafe8fd29e80",
+  "android_sha256": "471e07c587b1ececdc46ff88d58cffe6475c609517197b65cdb0f68844b55fd5",
+  "provisioning": "USB ADB",
+  "protocol": "Noise_NNpsk0_25519_ChaChaPoly_SHA256",
+  "operation": "HyperL precise sum of 64 random bytes as F32",
+  "tests": [
+    {
+      "rtt_us": [
+        454642,
+        399508,
+        182692,
+        56587,
+        123668
+      ],
+      "verified": 5,
+      "transport": "direct Wi-Fi",
+      "median_us": 182692
+    },
+    {
+      "transport": "direct Wi-Fi",
+      "wrong_invite_rejected": true
+    },
+    {
+      "rtt_us": [
+        272790,
+        581363,
+        381352,
+        269939,
+        379813
+      ],
+      "verified": 5,
+      "transport": "imon.com.bd WSS via same Wi-Fi",
+      "median_us": 379813
+    }
+  ],
+  "temporary_files_removed": true
+}

@@ -23,6 +23,7 @@ Meshlit native host — Rust, C and the engine ABI without a JVM.
 Usage:
   meshlit-native console [--chat-port PORT]
   meshlit-native crawl PORT HTTPS_URL
+  meshlit-native pair-test host|join LAN_IP:PORT|wan  (read invite on stdin)
   meshlit-native status
   meshlit-native hyperl version
   meshlit-native hyperl sum <value> [<value> ...]
@@ -55,6 +56,27 @@ fn run(args: &[String]) -> i32 {
     let rest = &args[1..];
 
     match command {
+        "pair-test" if rest.len() == 2 && matches!(rest[0].as_str(), "host" | "join") => {
+            use std::io::Read;
+            let mut token = String::new();
+            if std::io::stdin()
+                .take(34)
+                .read_to_string(&mut token)
+                .is_err()
+            {
+                return 2;
+            }
+            match meshlit_native::link::check(rest[0] == "host", &rest[1], token.trim()) {
+                Ok(times) => {
+                    println!("{}", serde_json::json!({"verified":5,"rtt_us":times}));
+                    0
+                }
+                Err(e) => {
+                    eprintln!("pair-test: {e}");
+                    1
+                }
+            }
+        }
         "--help" | "-h" | "help" => {
             print!("{USAGE}");
             0

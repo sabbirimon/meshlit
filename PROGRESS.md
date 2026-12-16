@@ -4,6 +4,12 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Wireless pairing and local AI · 16 December 2026
+
+[Mac and AQUOS R7 tests](docs/MAC_R7_LINK.md) verified direct Wi-Fi, the imon.com.bd gateway, Android local chat and desktop model routing. The native pairing preview checks five HyperL sums and closes the connection. Existing release archives predate the preview.
+
+Next, test the gateway across two internet providers, interrupt the session and verify expiry, retry and refused access. Qualify the new packages on Windows, Linux and Apple silicon before updating stable downloads.
+
 ## Desktop packaging and assisted review · 16 December 2026
 
 The desktop router selects one resident model per prompt. Twelve checks passed on Intel Mac, including two real Qwen servers, role selection and switching back without restarting. The optional 0.6B Q4_K_M model passed two local adult romance prompts. This is a smoke test only.

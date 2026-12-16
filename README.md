@@ -10,6 +10,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Wireless pairing and local AI · 16 December 2026
+
+[Mac and AQUOS R7 tests](docs/MAC_R7_LINK.md) verified direct Wi-Fi, the imon.com.bd gateway, Android local chat and desktop model routing. The native pairing preview checks five HyperL sums and closes the connection. Existing release archives predate the preview.
+
 ## Download MeshLit Desktop · 16 December 2026
 
 **[Windows x64](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-Windows-X64.zip) · [Linux x64 (glibc 2.43+)](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-Linux-X64.zip) · [Mac · Apple silicon (macOS 26+)](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-macOS-ARM64.zip) · [Mac · Intel](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-macOS-Intel.zip)**

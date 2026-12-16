@@ -4,6 +4,12 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Wireless pairing and local AI · 16 December 2026
+
+[Mac and AQUOS R7 tests](docs/MAC_R7_LINK.md) verified direct Wi-Fi, the imon.com.bd gateway, Android local chat and desktop model routing. The native pairing preview checks five HyperL sums and closes the connection. Existing release archives predate the preview.
+
+Next, test the gateway across two internet providers, interrupt the session and verify expiry, retry and refused access. Qualify the new packages on Windows, Linux and Apple silicon before updating stable downloads.
+
 ## Desktop packaging and assisted review · 16 December 2026
 
 The [desktop release guide](docs/DESKTOP_RELEASE.md) covers four portable targets. [ARTEX review](docs/ARTEX_REPORT_REVIEW.md) now has a local draft and an explicit counts-only HTTPS request. The standalone app supports memory-aware loading of additional GGUF workers and switching the active chat. Mobile and the earlier VSIX have separate capabilities.

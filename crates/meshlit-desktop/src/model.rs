@@ -8,6 +8,8 @@ use std::{
 
 pub struct Model {
     pub file: PathBuf,
+    #[cfg(not(target_os = "android"))]
+    pub loaded_stamp: (u64, std::time::SystemTime),
     pub port: u16,
     pub key: String,
     pub process: Child,
@@ -52,6 +54,11 @@ impl Model {
         getrandom::fill(&mut random).map_err(|e| io::Error::other(e.to_string()))?;
         let key: String = random.iter().map(|n| format!("{n:02x}")).collect();
         let file = model.canonicalize()?;
+        #[cfg(not(target_os = "android"))]
+        let loaded_stamp = {
+            let meta = file.metadata()?;
+            (meta.len(), meta.modified()?)
+        };
         let process = Command::new(server)
             .env("LLAMA_API_KEY", &key)
             .arg("--model")
@@ -79,6 +86,8 @@ impl Model {
             .stderr(Stdio::null())
             .spawn()?;
         Ok(Self {
+            #[cfg(not(target_os = "android"))]
+            loaded_stamp,
             port,
             process,
             key,

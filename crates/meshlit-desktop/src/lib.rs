@@ -8,6 +8,7 @@ mod artex_view;
 #[cfg(not(target_os = "android"))]
 mod fleet;
 mod model;
+mod pairing;
 mod room;
 #[cfg(not(target_os = "android"))]
 mod router;
@@ -63,6 +64,7 @@ struct Desktop {
     premise: String,
     path: PathBuf,
     tab: Tab,
+    pairing: pairing::Pairing,
     #[cfg(not(target_os = "android"))]
     artex: artex_view::Review,
     #[cfg(not(target_os = "android"))]
@@ -157,6 +159,11 @@ impl Desktop {
             return Ok(());
         }
         #[cfg(not(target_os = "android"))]
+        if self.plan_route(ctx, &prompt)? {
+            self.queued = true;
+            return Ok(());
+        }
+        #[cfg(not(target_os = "android"))]
         let (port, key) = self.destination(&prompt)?;
         #[cfg(target_os = "android")]
         let (port, key) = (
@@ -223,6 +230,11 @@ impl Desktop {
         Ok(())
     }
 
+    fn cancel_route(&mut self) {
+        self.queued = false;
+        #[cfg(not(target_os = "android"))]
+        self.fleet.router.cancel();
+    }
     fn update_reply(&mut self) {
         let Some(job) = &self.pending else { return };
         let result = match job.reply.try_recv() {
@@ -233,6 +245,8 @@ impl Desktop {
         let job = self.pending.take().unwrap();
         match result {
             Ok(answer) => {
+                #[cfg(not(target_os = "android"))]
+                self.fleet.router.complete();
                 self.record(job.prompt.clone(), answer);
                 self.notice = self.room.species().greeting.into();
                 self.draft.clear();
@@ -254,19 +268,23 @@ impl eframe::App for Desktop {
             self.model_ready = result;
             if !result {
                 self.model.take();
-                self.queued = false;
+                self.cancel_route();
                 self.port = self.room.port.clone();
-                self.error = Some("The selected model could not start.".into());
+                self.error = Some("The requested model could not start.".into());
             }
+            #[cfg(not(target_os = "android"))]
+            self.finish_wake();
         }
         if let Some(model) = &mut self.model {
             if let Ok(Some(_)) = model.process.try_wait() {
                 self.model.take();
                 self.model_ready = false;
                 self.readiness = None;
-                self.queued = false;
+                self.cancel_route();
                 self.port = self.room.port.clone();
-                self.error = Some("The selected model stopped.".into());
+                self.error = Some("A local model stopped.".into());
+                #[cfg(not(target_os = "android"))]
+                self.finish_wake();
             }
             ctx.request_repaint_after(std::time::Duration::from_secs(1));
         }
@@ -280,9 +298,16 @@ impl eframe::App for Desktop {
                 }
             }
         }
-        if self.queued && self.prepare.is_none() && self.readiness.is_none() {
+        #[cfg(not(target_os = "android"))]
+        self.release_idle();
+        #[cfg(not(target_os = "android"))]
+        let routing = self.fleet.router.waiting();
+        #[cfg(target_os = "android")]
+        let routing = false;
+        if self.queued && !routing && self.prepare.is_none() && self.readiness.is_none() {
             self.queued = false;
             if let Err(e) = self.send(ctx) {
+                self.cancel_route();
                 self.error = Some(e.to_string())
             }
         }
@@ -325,6 +350,7 @@ fn run(
                 room,
                 path,
                 tab: Tab::Chat,
+                pairing: Default::default(),
                 #[cfg(not(target_os = "android"))]
                 artex: Default::default(),
                 #[cfg(not(target_os = "android"))]

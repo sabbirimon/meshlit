@@ -3,6 +3,12 @@
 Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
 Scope: desktop/server; individual acceptance gates apply. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
+## Wireless preview after desktop-2026.12.16.1
+
+In this build, open Settings → Pair devices. Use Same Wi-Fi and enter the host's private IPv4 address with a high port on both devices, or choose WAN gateway for imon.com.bd. On one device select Host and Create invite. Privately share the two lines as one 32-character code. Select Join on the other device and run the check within 75 seconds. Five verified sums complete the session. No ongoing trust or remote control is granted. See [Mac and R7 evidence](https://github.com/sabbirimon/meshlit/blob/feature/native-rust-c-goose-2026-12-11/docs/MAC_R7_LINK.md).
+
+Under Local models, choose Auto and optionally enable local intent classification. Only ambiguous ordinary prompts are classified. The selected model stays available. Idle background models can be unloaded after 5, 15 or 30 minutes. Never is the default. Multiple models require enough available memory and CPU slots.
+
 ## MeshLit Desktop · 16 December 2026
 
 Download the ZIP for Windows x64, Linux x64 (Ubuntu 26.04, glibc 2.43+), Apple silicon (macOS 26+, ARM64) or Intel Mac. Extract the complete folder and launch **MeshLit.exe**, **./MeshLit** or **MeshLit.app**. These standalone packages contain Qwen, a local CPU inference server and twelve avatars. Check SHA256SUMS.txt before opening. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed and unnotarized.

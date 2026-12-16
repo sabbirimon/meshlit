@@ -4,7 +4,7 @@
   "index": "docs/DOCUMENTATION_STATUS.md",
   "phaseLedger": "docs/phase-progress.json",
   "countsExcludingGeneratedIndex": {
-    "active": 184,
+    "active": 185,
     "historical": 19,
     "protected": 8,
     "template": 1,
@@ -128,21 +128,21 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit implementation and qualification plan",
-      "contentSha256WithoutTrackingBlock": "36f46490dd65ba2fd8c0d881314e5e1959986c820230b584bbfce19cc82a2e95"
+      "contentSha256WithoutTrackingBlock": "90a780a292d18e056b3419b8d980db9e6ee3d0ab3157b4bfd997630bc1a37c8f"
     },
     {
       "path": "PROGRESS.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit progress and evidence",
-      "contentSha256WithoutTrackingBlock": "3d1b0a9117a30d853470b0ad31294ce9ddc2c9d3f22f205fec8c1eb8a25ada45"
+      "contentSha256WithoutTrackingBlock": "e6b0734f01bf2588ca6b150715bb63878bbe31ab2a799c52e2cc5265fe21bb18"
     },
     {
       "path": "README.md",
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit \u2014 Many devices. One mind.",
-      "contentSha256WithoutTrackingBlock": "cdb948eece584b5a8b76c9bbf048c01e0a35e1d56e2fffe4e8338d1585a12d2e"
+      "contentSha256WithoutTrackingBlock": "e31ddf24f306276729a56fd5819d90bbe7c6aa5a133609a5bb9a261f8a98b1e3"
     },
     {
       "path": "REQUESTS.md",
@@ -170,7 +170,7 @@
       "class": "active",
       "scope": "cross-platform tracking; feature and device gates remain separate",
       "title": "Meshlit current implementation and acceptance queue",
-      "contentSha256WithoutTrackingBlock": "e0388a127dc194ad457aa2cc573a871e1a8e4227fec004ab7882f56b8630712b"
+      "contentSha256WithoutTrackingBlock": "ee7a9739bb9cc6f1c2a4c42b38af36ff07050225cff3bcf3c3f1008946b62f6e"
     },
     {
       "path": "app/BUILD_GUIDE.md",
@@ -569,7 +569,7 @@
       "class": "active",
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "docs/DESKTOP_RELEASE.md",
-      "contentSha256WithoutTrackingBlock": "a5a132e6b384a097e41b71075257dd5191b20bbbab57f72ea9bb498335e458bf"
+      "contentSha256WithoutTrackingBlock": "eab5e2141668470c8dabc38404cd103c22202b9b4a62cc6e1b1536a8b15abed1"
     },
     {
       "path": "docs/DESKTOP_STUDIO_PLAN.md",
@@ -640,6 +640,13 @@
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "Intel Mac offline desktop preview",
       "contentSha256WithoutTrackingBlock": "1b732af84fec61a87793170ba1d2218d36659f9dccf85582b1d2d21a5282c928"
+    },
+    {
+      "path": "docs/MAC_R7_LINK.md",
+      "class": "active",
+      "scope": "Android/shared reference; desktop ports have separate acceptance",
+      "title": "MeshLit wireless pairing on the AQUOS R7 and Intel Mac",
+      "contentSha256WithoutTrackingBlock": "8e06aefe596ed1918f1f929bc239a4bc52151a963a9858c527501b6dd9fb5bcc"
     },
     {
       "path": "docs/MATH_RESEARCH_2026-10-26.md",
@@ -1017,7 +1024,7 @@
       "class": "active",
       "scope": "Android/shared reference; desktop ports have separate acceptance",
       "title": "MeshLit native roadmap and next-agent handoff",
-      "contentSha256WithoutTrackingBlock": "7d75173f1f92514b664c996c155be4f8463c500bbe48d6df78fed6152944c9bf"
+      "contentSha256WithoutTrackingBlock": "081a39d4492ae8a1fe241269486fdff2aeefff72dd376564857ad07d5f615472"
     },
     {
       "path": "docs/architecture/current-state.md",

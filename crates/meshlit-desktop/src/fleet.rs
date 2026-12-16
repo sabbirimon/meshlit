@@ -2,7 +2,21 @@
 //! Session-only local model selection. Each resident GGUF owns a separate child.
 use super::*;
 use std::path::Path;
+use std::{
+    collections::HashMap,
+    time::{Duration, Instant, SystemTime},
+};
 use sysinfo::System;
+
+struct Sleeping {
+    path: PathBuf,
+    role: router::Role,
+    stamp: (u64, SystemTime),
+}
+fn stamp(file: &Path) -> std::io::Result<(u64, SystemTime)> {
+    let meta = file.metadata()?;
+    Ok((meta.len(), meta.modified()?))
+}
 
 const MIB: u64 = 1024 * 1024;
 const RESERVE: u64 = 1536 * MIB;
@@ -13,18 +27,115 @@ fn capacity(cores: usize, total: u64) -> usize {
         .min((total / (2 * 1024 * MIB)).clamp(1, 4) as usize)
 }
 
+fn available_for_load(system: &System) -> u64 {
+    // sysinfo 0.33 subtracts compressed pages from the macOS free + inactive
+    // pool even though those pages already contribute to used_memory.
+    // Include reclaimable memory only under normal system pressure.
+    #[cfg(target_os = "macos")]
+    {
+        let normal = Command::new("/usr/sbin/sysctl")
+            .args(["-n", "kern.memorystatus_vm_pressure_level"])
+            .output()
+            .is_ok_and(|r| r.status.success() && r.stdout == b"1\n");
+        if normal {
+            return system.total_memory().saturating_sub(system.used_memory());
+        }
+        return system.free_memory();
+    }
+    #[cfg(not(target_os = "macos"))]
+    system.available_memory()
+}
+
 fn fits(count: usize, slots: usize, free: u64, bytes: u64) -> bool {
     count < slots && bytes.saturating_add(512 * MIB).saturating_add(RESERVE) <= free
 }
 
 #[derive(Default)]
 pub struct Fleet {
+    pub used: HashMap<PathBuf, Instant>,
+    sleeping: Vec<Sleeping>,
+    idle_minutes: u32,
+    restoring: Option<model::Model>,
+    last_check: Option<Instant>,
     pub parked: Vec<model::Model>,
     pub path: String,
     pub router: router::Router,
 }
 
+impl Fleet {
+    pub(super) fn has_sleeping(&self) -> bool {
+        !self.sleeping.is_empty()
+    }
+}
 impl Desktop {
+    // Wake only a previously admitted file with unchanged metadata. The
+    // selected model stays alive while the specialist becomes ready.
+    pub(super) fn wake_role(
+        &mut self,
+        ctx: &egui::Context,
+        role: router::Role,
+    ) -> Result<bool, Box<dyn Error>> {
+        if self.fleet.idle_minutes == 0
+            || (role == router::Role::Adult && !self.room.adult_conversation())
+        {
+            return Ok(false);
+        }
+        let Some(saved) = self.fleet.sleeping.iter().find(|m| m.role == role) else {
+            return Ok(false);
+        };
+        if saved.path.canonicalize()? != saved.path || stamp(&saved.path)? != saved.stamp {
+            return Err("The idle model changed on disk. Load the file manually.".into());
+        }
+        let path = saved.path.clone();
+        self.load_file(ctx, &path)?;
+        self.fleet.restoring = self.fleet.parked.pop();
+        self.fleet.router.status = "Waking an idle model…".into();
+        Ok(true)
+    }
+    pub(super) fn finish_wake(&mut self) {
+        if let Some(m) = self.fleet.restoring.take() {
+            if let Some(woken) = self.model.replace(m) {
+                self.fleet.parked.push(woken);
+            }
+            self.model_ready = true;
+            self.port = self.model.as_ref().unwrap().port.to_string();
+        }
+    }
+    pub(super) fn release_idle(&mut self) {
+        let fleet = &mut self.fleet;
+        let minutes = fleet.idle_minutes;
+        if minutes == 0
+            || self.pending.is_some()
+            || self.readiness.is_some()
+            || self.queued
+            || self.approval.is_some()
+        {
+            return;
+        }
+        let now = Instant::now();
+        if fleet
+            .last_check
+            .is_some_and(|t| now.duration_since(t) < Duration::from_secs(5))
+        {
+            return;
+        }
+        fleet.last_check = Some(now);
+        let limit = Duration::from_secs(60 * u64::from(minutes));
+        fleet.parked.retain(|m| {
+            let used = fleet.used.entry(m.file.clone()).or_insert(now);
+            if now.duration_since(*used) < limit || fleet.sleeping.len() >= 16 {
+                return true;
+            }
+            let stamp = m.loaded_stamp;
+            fleet.sleeping.push(Sleeping {
+                path: m.file.clone(),
+                role: fleet.router.role(m),
+                stamp,
+            });
+            fleet.used.remove(&m.file);
+            false
+        });
+    }
     pub(super) fn load_file(
         &mut self,
         ctx: &egui::Context,
@@ -56,14 +167,16 @@ impl Desktop {
         let cores = thread::available_parallelism().map_or(1, usize::from);
         let slots = capacity(cores, system.total_memory());
         let count = self.fleet.parked.len() + usize::from(self.model.is_some());
-        if !fits(
-            count,
-            slots,
-            system.available_memory(),
-            file.metadata()?.len(),
-        ) {
+        let available = available_for_load(&system);
+        let bytes = file.metadata()?.len();
+        if !fits(count, slots, available, bytes) {
+            let need = bytes
+                .saturating_add(512 * MIB)
+                .saturating_add(RESERVE)
+                .div_ceil(MIB);
+            let free = available / MIB;
             return Err(format!(
-                "Insufficient free RAM or CPU slots. Unload a model first (limit {slots})."
+                "Models {count}/{slots} · {free} MiB available, {need} MiB required including reserve. Unload a model or free memory."
             )
             .into());
         }
@@ -71,7 +184,12 @@ impl Desktop {
             .ok_or("Install the complete desktop bundle.")?
             .0;
         let new = model::Model::start_with_files(server, file)?;
+        self.fleet.sleeping.retain(|m| m.path != new.file);
+        self.fleet.used.insert(new.file.clone(), Instant::now());
         if let Some(previous) = self.model.take() {
+            self.fleet
+                .used
+                .insert(previous.file.clone(), Instant::now());
             self.fleet.parked.push(previous);
         }
         self.track_model(ctx, new);
@@ -84,6 +202,20 @@ impl Desktop {
         let busy = self.pending.is_some() || self.queued || self.readiness.is_some();
         ui.add_enabled_ui(!busy, |ui| {
             self.fleet.router.controls(ui);
+            ui.horizontal_wrapped(|ui|{
+                ui.label("Unload idle background models");
+                for (minutes,label) in [(0,"Never"),(5,"5 min"),(15,"15 min"),(30,"30 min")]{
+                    ui.selectable_value(&mut self.fleet.idle_minutes,minutes,label);
+                }
+            });
+            if self.fleet.idle_minutes==0 { self.fleet.sleeping.clear(); }
+            else {
+                ui.weak("Auto can reload an idle specialist when its role is needed. The selected model stays ready. Set Never to forget idle paths.");
+                self.fleet.sleeping.retain(|m|ui.horizontal_wrapped(|ui|{
+                    ui.label(format!("Idle · {:?} · {}",m.role,m.path.file_name().unwrap_or_default().to_string_lossy()));
+                    !ui.button("Forget").clicked()
+                }).inner);
+            }
             if let Some(m) = self.model.as_ref() {
                 ui.horizontal_wrapped(|ui| {
                     ui.label(format!("Selected · {}", m.name()));
@@ -105,13 +237,15 @@ impl Desktop {
                 });
             }
             if let Some(i) = unload {
-                self.fleet.parked.remove(i);
+                let m=self.fleet.parked.remove(i);
+                self.fleet.used.remove(&m.file);
             }
             if let Some(i) = activate {
                 let mut next = self.fleet.parked.remove(i);
                 if matches!(next.process.try_wait(), Ok(None)) {
                     self.end_scene();
                     if let Some(active) = self.model.take() {
+                        self.fleet.used.insert(active.file.clone(),Instant::now());
                         self.fleet.parked.push(active);
                     }
                     self.port = next.port.to_string();
@@ -177,6 +311,7 @@ mod runtime_checks {
             room,
             path: Default::default(),
             tab: Tab::Settings,
+            pairing: Default::default(),
             artex: Default::default(),
             fleet: Default::default(),
             provider: Default::default(),
@@ -240,7 +375,56 @@ mod runtime_checks {
             .roles
             .insert(first.file.clone(), router::Role::Code);
         assert_eq!(app.destination("debug python").unwrap(), expected);
+        app.fleet.router.complete();
+        assert_eq!(app.destination("make it faster").unwrap(), expected);
         assert_eq!(app.destination("hello").unwrap().0, app.port);
+        app.fleet.idle_minutes = 5;
+        let path = app.fleet.parked[0].file.clone();
+        app.fleet
+            .used
+            .insert(path.clone(), Instant::now() - Duration::from_secs(360));
+        app.queued = true;
+        app.release_idle();
+        assert_eq!(app.fleet.parked.len(), 1);
+        app.queued = false;
+        app.release_idle();
+        assert!(app.fleet.parked.is_empty());
+        assert_eq!(app.fleet.sleeping.len(), 1);
+        let active = app.model.as_ref().unwrap().process.id();
+        assert!(app.plan_route(&ctx, "debug python").unwrap());
+        ready(&mut app);
+        app.finish_wake();
+        assert_eq!(app.model.as_ref().unwrap().process.id(), active);
+        assert!(app.fleet.sleeping.is_empty());
+        assert_eq!(app.fleet.parked[0].file, path);
+        let reloaded = app.fleet.parked[0].process.id();
+        assert_ne!(original, reloaded);
+        assert_eq!(
+            app.destination("debug python").unwrap().0,
+            app.fleet.parked[0].port.to_string()
+        );
+        app.fleet.router.reset();
+        app.fleet.router.semantic = true;
+        assert!(app
+            .plan_route(
+                &ctx,
+                "My web page throws a TypeError on click. How do I fix the handler?"
+            )
+            .unwrap());
+        for _ in 0..110 {
+            if !app.fleet.router.waiting() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+        assert_eq!(
+            app.destination("My web page throws a TypeError on click. How do I fix the handler?")
+                .unwrap()
+                .0,
+            app.fleet.parked[0].port.to_string()
+        );
+        assert!(app.fleet.router.status.starts_with("Local model"));
+        println!("Decision: {}", app.fleet.router.status);
         assert!(app.load_file(&ctx, &second).is_err());
         ask(&app);
         app.turns
@@ -282,7 +466,7 @@ mod runtime_checks {
             );
         }
         assert!(app.turns.is_empty());
-        assert_eq!(app.model.as_ref().unwrap().process.id(), original);
+        assert_eq!(app.model.as_ref().unwrap().process.id(), reloaded);
         assert!(app.fleet.parked[0].process.try_wait().unwrap().is_none());
         ask(&app);
     }

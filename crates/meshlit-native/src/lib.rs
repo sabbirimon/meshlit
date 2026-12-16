@@ -31,6 +31,7 @@ pub mod chat;
 pub mod companion;
 pub mod gibberlink;
 pub mod hyperl;
+pub mod link;
 pub mod terminal;
 
 /// Read a NUL-terminated C string into a `String`, lossily.
