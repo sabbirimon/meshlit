@@ -15,11 +15,13 @@ These portable desktop builds have no publisher signature or Apple notarization.
 
 ## MeshLit wireless pairing and local model routing
 
-[Download the paired preview for Android ARM64 and Intel Mac](https://github.com/sabbirimon/meshlit/releases/tag/peers-2026.12.16) · [Pairing guide](https://imon.com.bd/meshlit/#mac-r7) · [Measurements and raw logs](https://github.com/sabbirimon/meshlit/blob/52c9be8ff80e9a2000f254a4a49418f82b19cbd6/docs/MAC_R7_LINK.md)
+[Download the paired preview for Android ARM64 and Intel Mac](https://github.com/sabbirimon/meshlit/releases/tag/peers-2026.12.16) · [Pairing guide](https://imon.com.bd/meshlit/#mac-r7) · [Measurements and raw logs](https://github.com/sabbirimon/meshlit/blob/2e954b7d6b1a5920f846321ef9ae95c46010eec2/docs/MAC_R7_LINK.md)
 
 Use **Settings → Pair devices** to save one encrypted peer, then run a general local model in Chat on each device. Choose **Two-model answer** to compare independent replies to the same question. The host sees both answers when they differ. Connection checks can retry three times. Questions never retry automatically.
 
-The AQUOS R7 completed five checks with a remote Linux host through imon.com.bd at a median round trip of 405 ms. The separate USB test split one Qwen model across the phone and Mac. It ran slower than the Mac alone, so it remains a developer experiment. The preview uses a development-signed APK and an ad hoc Mac app without notarization.
+The AQUOS R7 completed five checks with a remote Linux host through imon.com.bd at a median round trip of 405 ms. On Intel Mac, Qwen 0.5B and 1.5B stayed loaded together and switched successfully across three tests. The highest combined worker memory sample was 1.85 GiB.
+
+The separate USB test split one Qwen model across the phone and Mac. It ran slower than the Mac alone, so it remains a developer experiment. The preview uses a development-signed APK and an ad hoc Mac app without notarization.
 
 ## Android companions and desktop ARTEX report viewer · 14 December 2026
 
