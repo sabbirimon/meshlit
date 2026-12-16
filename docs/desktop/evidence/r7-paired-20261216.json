@@ -1,0 +1,42 @@
+{
+  "device": "A202SH Android 14",
+  "host": "Intel macOS",
+  "transport": "WSS via imon.com.bd on same Wi-Fi",
+  "settings_ui": "Android",
+  "host_client": "qualify_peer",
+  "enrollment": {
+    "answer": null,
+    "attempts": 1,
+    "rtt_us": [
+      300760,
+      300571,
+      179653,
+      228173,
+      198371
+    ]
+  },
+  "reopened": {
+    "answer": null,
+    "attempts": 1,
+    "rtt_us": [
+      243296,
+      206285,
+      205676,
+      204730,
+      412467
+    ]
+  },
+  "phone_reconnect_attempt": 3,
+  "comparison": {
+    "9 + 6": "Both models returned the same text\n15",
+    "3 times 4": "Both models returned the same text\n12",
+    "14 minus 7": "Both models returned the same text\n7",
+    "Capital of France": "Both models returned the same text\nParis"
+  },
+  "prior_review_failure": {
+    "question": "9 + 6",
+    "peer": "15",
+    "host_rewrite": "11"
+  },
+  "test_pairing_forgotten": true
+}

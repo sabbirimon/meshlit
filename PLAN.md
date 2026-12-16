@@ -4,6 +4,12 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Paired models preview · 16 December 2026
+
+[Mac and AQUOS R7 evidence](docs/MAC_R7_LINK.md) covers encrypted peer storage, foreground reconnection, independent answers and five verified calculations between a remote Linux host and the R7 through imon.com.bd. For two-model answers, open Settings → Pair devices and remember the same peer on both sides. Model prompts are never automatically replayed.
+
+The separate USB layer experiment was slower than local Qwen on this Mac. Only the four-layer split reproduced the complete story. Next, investigate the first token differences at 12 and 20 layers, qualify cellular handoff and test the peer UI on Windows, Linux and Apple silicon.
+
 ## Wireless acceptance · 16 December 2026
 
 Test the Mac and R7 on the same Wi-Fi using a fresh invitation and a bounded HyperL computation. Separately exercise the imon.com.bd WAN hub with two outbound encrypted connections. Keep model endpoints, private prompts and permissions local. Verify wrong invitations, expiry and disconnect. A same-network relay check does not qualify separate internet providers.
