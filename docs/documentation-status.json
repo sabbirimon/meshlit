@@ -569,7 +569,7 @@
       "class": "active",
       "scope": "desktop/server; individual acceptance gates apply",
       "title": "docs/DESKTOP_RELEASE.md",
-      "contentSha256WithoutTrackingBlock": "a25899ac5c06a9d4b2771e235b01c1f2d1e7f300888cc3f4a626e4059d6b1bb2"
+      "contentSha256WithoutTrackingBlock": "d7188ea0e500839942c54d3f787009bc215cc9d78be30bf93d58db7d6a3c4cc0"
     },
     {
       "path": "docs/DESKTOP_STUDIO_PLAN.md",

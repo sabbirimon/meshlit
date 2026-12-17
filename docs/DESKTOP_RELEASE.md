@@ -13,11 +13,21 @@ Open **Puku Live** in the composer. Full builds include the Live workspace with 
 
 **Local models → Decision engine** routes by local role and prompt terms. Short continuations can follow the previous request. Automatic selection skips stopped workers. Selected only stays with the chosen model. Private conversations always use their managed local model. The separate **Decide** panel in Live asks a local model to select a label.
 
-To build the combined package, set `MESHLIT_LIVE_RUNTIME` to the absolute path of a trusted unpacked Puku Live 1.4.1 app when running `scripts/package-native-desktop.py`. The package contains a helper process with a separate window. Live uses Puku's existing local data and requires its usual CLI, accounts and device permissions. The camera, screen and microphone stay under user control. Closing or hiding Live can leave background tasks running. Quit Live from its menu to end them. Keep combined packages private. Standard builds omit this runtime.
+To build the combined package, set `MESHLIT_LIVE_RUNTIME` to the absolute path of a trusted unpacked Puku Live 1.4.4 app when running `scripts/package-native-desktop.py`. The package contains a helper process with a separate window. Live uses Puku's existing local data and requires its usual CLI, accounts and device permissions. The camera, screen and microphone stay under user control. Closing or hiding Live can leave background tasks running. Quit Live from its menu to end them. Keep combined packages private. Standard builds omit this runtime.
 
 The desktop source sync follows `sabbirimon/HyperL` branch `feature/native-mlir-engine`. It pins compatible C tensor sources and the Rust memory library by commit and SHA-256. Changes to licences, dependencies or the local graph ABI require review. MeshLit's multi-output graph adapter stays local. New source pins enter the next desktop build. Running applications do not replace executable files. Inspect the current pin with `python3 scripts/sync_hyperl.py`.
 
 The **HyperL desktop sync** workflow on main checks at 00:17 and 12:17 UTC. It runs native and desktop tests before updating `feature/live-desktop`. Manual dispatch also runs tests on unchanged pins. A rejected check leaves the previous revision in place.
+
+### Live desktop
+
+In a combined build choose **Puku Live → Desktop**. In a standalone Live window use the **Desktop** composer mode. Choose **Text instructions** for the bundled Qwen model, **Guide me** for screen help or **Control with review** for a short supervised task. Screen modes require the optional driver and a vision-capable model. An online model receives screenshots. For offline work choose Local only and a trusted local endpoint that handles images on the device. The helper uses the text model in this same MeshLit package even when opened outside Applications.
+
+Type a correction in **Change direction** or speak it in solo voice. Pause invalidates pending actions. Stop cancels remaining work. After resuming, check the new screen before approving input. The helper can perform up to seven input steps within three minutes. These controls use snapshots and the selected provider. Private MeshLit sessions remain separate.
+
+### Local database files
+
+In Live 1.4.4, open **Excerpt → SQLite / DuckDB**. Choose a trusted local file and preview a table. Attach only the excerpt you intend to share. Use **Change one record** for a simple table with one primary key. Back up the database, review the path and before/after values, then confirm or cancel. Each change requires its own confirmation. SQLite uniqueness conflicts abort the edit even on tables configured to replace rows. Close other writers first. Use SQLite for frequent small local updates and DuckDB for analytical reads. The helper leaves the original database format in place.
 
 ### History and private sessions in this build
 
@@ -29,7 +39,7 @@ Long normal conversations continue in new 64-exchange sections, with four turns 
 
 Private history keeps up to 64 exchanges encrypted in memory with AES-256-GCM and a fresh key per session. Only a model managed by this app can answer. The private window uses the selected model and unloads it at the end. The session key is discarded on exit. Messages can be visible during input, display and inference. System snapshots, swap, compromised devices, older files and backups fall outside this protection.
 
-Use **Previews** to open the Puku Live 1.4.1 browser and app rail. The **Puku Live** menu also opens its chat, Plan, Autopilot, agent teams, tools, local model decisions and activity views. The separate app controls its own permissions and saving choices. Its private mode requires its own opt-in.
+Use **Previews** to open the Puku Live 1.4.4 browser and app rail. The **Puku Live** menu also opens its chat, Plan, Autopilot, agent teams, tools, local model decisions and activity views. The separate app controls its own permissions and saving choices. Its private mode requires its own opt-in.
 
 ## MeshLit Desktop · 16 December 2026
 

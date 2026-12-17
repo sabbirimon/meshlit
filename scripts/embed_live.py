@@ -41,6 +41,13 @@ def embed(app: Path, source: Path):
                     CFBundleDisplayName='MeshLit Live', LSUIElement=True)
         info.write_bytes(plistlib.dumps(data))
     replace(root / 'main.cjs', "minHeight: 520,\n    title: 'Puku Live',", "minHeight: 520,\n    title: 'MeshLit Live',")
+    # Route the helper to the engine in this same package, including portable installs.
+    replace(root / 'main.cjs', '  backend = spawn(process.execPath,', """  const resources = process.platform === 'darwin'
+    ? join(process.resourcesPath, '../../../..', 'Resources')
+    : join(process.resourcesPath, '../..')
+  env.MESHLIT_SERVER = join(resources, process.platform === 'win32' ? 'llama-server.exe' : 'llama-server')
+  env.MESHLIT_MODEL = join(resources, 'qwen2.5-0.5b-instruct-q4_k_m.gguf')
+  backend = spawn(process.execPath,""")
     replace(root / 'main.cjs', 'function trusted(e) {', """ipcMain.on('mesh:return', e => {
   if (trusted(e) && !protectedView) main.hide()
 })
