@@ -28,7 +28,41 @@ const VIEWS: &[(&str, &str)] = &[
     ("Live settings", "prefs"),
 ];
 
+const MODES: &[(&str, &str)] = &[
+    ("Chat", "Chat"),
+    ("Plan", "Plan"),
+    ("Autopilot", "Autopilot"),
+    ("Research", "Research"),
+    ("Image", "Image"),
+    ("Desktop", "Desktop"),
+    ("Game", "Game"),
+    ("Voice", "voiceDesk"),
+    ("Activity", "showactivity"),
+    ("Notifications", "bell"),
+    ("Floating pet", "float"),
+    ("Permissions", "accessPick"),
+];
+
+fn bundled() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    #[cfg(target_os = "macos")]
+    let path = dir
+        .parent()?
+        .join("Helpers/MeshLit Live.app/Contents/MacOS/Puku Live");
+    #[cfg(not(target_os = "macos"))]
+    let path = dir
+        .join("Live")
+        .join(format!("Puku Live{}", std::env::consts::EXE_SUFFIX));
+    path.is_file().then_some(path)
+}
+
 fn program(config: &str) -> Result<PathBuf, String> {
+    if config.trim().is_empty() {
+        if let Some(path) = bundled() {
+            return Ok(path);
+        }
+    }
     let mut p = PathBuf::from(config.trim());
     #[cfg(target_os = "macos")]
     {
@@ -58,7 +92,7 @@ fn program(config: &str) -> Result<PathBuf, String> {
     Ok(p)
 }
 fn launch(path: &Path, view: &str) -> Result<(), String> {
-    if !VIEWS.iter().any(|(_, v)| *v == view) {
+    if !VIEWS.iter().chain(MODES).any(|(_, v)| *v == view) {
         return Err("Unknown Live panel".into());
     }
     let mut child = Command::new(path)
@@ -76,13 +110,16 @@ fn launch(path: &Path, view: &str) -> Result<(), String> {
 
 impl Desktop {
     fn open_live(&mut self, view: &str) {
+        if self.room.mature_chat {
+            return;
+        }
         if let Err(e) = program(&self.room.live_app).and_then(|p| launch(&p, view)) {
             self.error = Some(e)
         }
     }
     pub(super) fn live_settings(&mut self, ui: &mut egui::Ui) {
         ui.collapsing("Puku Live · desktop integration",|ui|{
-            ui.label("Use your installed Puku Live app for voice, browser windows, CLI tools and connected accounts. It has separate data and permissions. No chat is sent when you open a panel.");
+            ui.label("Leave the path blank for built-in Live. If absent, MeshLit looks for the standalone app. Live uses its own permissions and Puku data. Opening a panel sends no chat.");
             ui.label("Trusted application path");
             ui.add(egui::TextEdit::singleline(&mut self.room.live_app).desired_width(f32::INFINITY)
                 .hint_text(if cfg!(target_os="macos"){"/Applications/Puku Live.app"}else{"Full path to Puku Live.exe"}));
@@ -99,7 +136,19 @@ impl Desktop {
     }
     fn live_links(&mut self, ui: &mut egui::Ui) {
         ui.horizontal_wrapped(|ui| {
+            let embedded = self.room.live_app.trim().is_empty() && bundled().is_some();
+            if embedded {
+                for &(label, view) in MODES {
+                    if ui.button(label).clicked() {
+                        self.open_live(view);
+                    }
+                }
+                ui.end_row();
+            }
             for &(label, view) in VIEWS {
+                if embedded && view == "chat" {
+                    continue;
+                }
                 if ui.button(label).clicked() {
                     self.open_live(view)
                 }
@@ -120,7 +169,13 @@ impl Desktop {
         }
         ui.menu_button("Puku Live", |ui| {
             ui.set_max_width(320.);
-            ui.strong("Open in Puku Live");
+            ui.strong(
+                if self.room.live_app.trim().is_empty() && bundled().is_some() {
+                    "Built-in Live"
+                } else {
+                    "Open in Puku Live"
+                },
+            );
             ui.weak("Uses a separate window and its own permissions.");
             if ui
                 .add_enabled(
@@ -177,6 +232,7 @@ mod tests {
         let mut seen = std::collections::HashSet::new();
         assert!(VIEWS
             .iter()
+            .chain(MODES)
             .all(|(_, v)| v.bytes().all(|x| x.is_ascii_alphabetic()) && seen.insert(v)));
     }
 

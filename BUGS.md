@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## HyperL and Live desktop updates · 17 December 2026
+
+A stale native pin or stopped worker could leave desktop work behind the current engine. Source hashes now guard sync and automatic routing filters exited processes.
+
 ## Desktop chat integration · 17 December 2026
 
 A missing Puku Live executable produces an explicit path error. Confirm window activation on Windows before distributing a combined installer. New chat now clears pins and anchors. Normal pins persist with saved exchanges. Private chat never writes pins or transcripts.

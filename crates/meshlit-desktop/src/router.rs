@@ -20,7 +20,8 @@ fn classify(text: &str, mature: bool) -> Role {
             .split(|c: char| !c.is_alphanumeric())
             .any(|s| words.contains(&s))
     };
-    if lower.contains("```")
+    if lower.contains("কোড")
+        || lower.contains("```")
         || has(&[
             "code",
             "coder",
@@ -36,26 +37,52 @@ fn classify(text: &str, mature: bool) -> Role {
             "refactor",
             "traceback",
             "stacktrace",
-            "কোড",
+            "gcc",
+            "cargo",
+            "bug",
+            "build",
+            "compile",
+            "debugging",
+            "lint",
+            "docker",
+            "kubernetes",
+            "pytest",
+            "golang",
+            "cpp",
+            "java",
+            "kotlin",
+            "swift",
         ])
     {
         Code
-    } else if has(&[
-        "analysis",
-        "analyze",
-        "analyse",
-        "summarize",
-        "artex",
-        "triage",
-        "severity",
-        "review",
-        "reasoning",
-        "reasoner",
-        "math",
-        "compare",
-        "solve",
-        "বিশ্লেষণ",
-    ]) {
+    } else if lower.contains("বিশ্লেষণ")
+        || lower.contains("তুলনা")
+        || has(&[
+            "analysis",
+            "diagnose",
+            "explain",
+            "benchmark",
+            "evaluate",
+            "diagnostics",
+            "summarise",
+            "investigate",
+            "calculate",
+            "research",
+            "analyze",
+            "analyse",
+            "summarize",
+            "artex",
+            "triage",
+            "severity",
+            "review",
+            "reasoning",
+            "reasoner",
+            "math",
+            "compare",
+            "solve",
+            "বিশ্লেষণ",
+        ])
+    {
         Analysis
     } else if mature
         && has(&[
@@ -63,21 +90,54 @@ fn classify(text: &str, mature: bool) -> Role {
         ])
     {
         Adult
-    } else if has(&[
-        "companion",
-        "chat",
-        "story",
-        "roleplay",
-        "romance",
-        "romantic",
-        "poem",
-        "hello",
-        "গল্প",
-    ]) {
+    } else if lower.contains("গল্প")
+        || has(&[
+            "companion",
+            "chat",
+            "story",
+            "roleplay",
+            "romance",
+            "romantic",
+            "poem",
+            "hello",
+            "গল্প",
+        ])
+    {
         Companion
     } else {
         General
     }
+}
+
+// Reclassify the previous request only for short continuations. Never store prompts.
+fn intent(text: &str, previous: Option<&str>, mature: bool) -> (Role, bool) {
+    let task = classify(text, mature);
+    if task == General
+        && text.len() <= 96
+        && matches!(
+            text.trim()
+                .trim_end_matches(['.', '!', '?'])
+                .trim()
+                .to_ascii_lowercase()
+                .as_str(),
+            "continue"
+                | "go on"
+                | "keep going"
+                | "more"
+                | "why"
+                | "do it"
+                | "try again"
+                | "fix it"
+                | "next"
+                | "আরও"
+                | "চালিয়ে যাও"
+        )
+    {
+        if let Some(role @ (Code | Analysis | Companion)) = previous.map(|q| classify(q, false)) {
+            return (role, true);
+        }
+    }
+    (task, false)
 }
 
 fn infer(m: &model::Model) -> Role {
@@ -125,7 +185,7 @@ impl Router {
             ui.selectable_value(&mut self.manual, false, "Auto");
             ui.selectable_value(&mut self.manual, true, "Selected only");
         });
-        ui.weak("Auto matches prompt keywords to local roles, then tries General. The last four turns follow the chat. Roles last until you quit.");
+        ui.weak("Auto checks running models, matches the task and keeps short follow-ups with the previous role. The last four turns follow the chat. Roles last until you quit.");
     }
     pub fn picker(&mut self, ui: &mut egui::Ui, m: &model::Model) {
         if infer(m) == Adult {
@@ -153,18 +213,35 @@ impl Desktop {
             return Ok((self.port.clone(), None));
         }
         let mature = self.room.adult_conversation();
-        let task = if mature && self.scene.is_some() {
-            Adult
+        let (task, continued) = if mature && self.scene.is_some() {
+            (Adult, false)
         } else {
-            classify(prompt, mature)
+            intent(
+                prompt,
+                self.turns.back().map(|turn| turn.0.as_str()),
+                mature,
+            )
         };
-        let models: Vec<_> = self.model.iter().chain(&self.fleet.parked).collect();
+        let mut models = Vec::new();
+        for m in self.model.iter_mut().chain(self.fleet.parked.iter_mut()) {
+            if matches!(m.process.try_wait(), Ok(None)) {
+                models.push(m);
+            } else if r.manual {
+                return Err("The selected local model stopped. Reload it before continuing.");
+            }
+            if r.manual {
+                break;
+            }
+        }
+        if models.is_empty() {
+            return Err("No local model is running. Reload a model in Settings.");
+        }
         let roles: Vec<_> = models
             .iter()
             .map(|m| r.roles.get(&m.file).copied().unwrap_or_else(|| infer(m)))
             .collect();
         let i=choose(&roles,task,mature,r.manual).ok_or("Select a general model. Adult models require an adult human companion and mature chat. Use Selected only to keep one model for every prompt.")?;
-        let chosen = models[i];
+        let chosen = &models[i];
         let reason = if r.manual {
             "Selected only".to_string()
         } else if task == roles[i] {
@@ -172,7 +249,8 @@ impl Desktop {
         } else {
             format!("Auto · {task:?} → {:?} fallback", roles[i])
         };
-        r.status = format!("{reason} · {}", chosen.name());
+        let context = if continued { " · follow-up" } else { "" };
+        r.status = format!("{reason}{context} · {}", chosen.name());
         Ok((chosen.port.to_string(), Some(chosen.key.clone())))
     }
 }
@@ -180,6 +258,14 @@ impl Desktop {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn followups_and_bengali() {
+        assert_eq!(intent("continue!", Some("Debug Rust"), false), (Code, true));
+        assert_eq!(intent("continue", None, false), (General, false));
+        assert_eq!(intent("why?", Some("adult"), true), (General, false));
+        assert_eq!(intent("কোড ঠিক কর", None, false), (Code, false));
+        assert_eq!(intent("তুলনা কর", Some("code"), false), (Analysis, false));
+    }
     #[test]
     fn specialist_and_manual_routes() {
         let roles = [Analysis, General, Code, Companion, Adult];

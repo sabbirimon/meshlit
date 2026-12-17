@@ -117,3 +117,5 @@ ohosApp/signing-config*.json5
 # scripts/build-visual-guide.py and the PDF is 800KB of derived output;
 # the repository tracks no PDFs, so it is not source.
 output/
+
+/core-hyperl/crates/hyperl-memory/target/

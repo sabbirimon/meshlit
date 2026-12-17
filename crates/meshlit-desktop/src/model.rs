@@ -52,6 +52,12 @@ impl Model {
         getrandom::fill(&mut random).map_err(|e| io::Error::other(e.to_string()))?;
         let key: String = random.iter().map(|n| format!("{n:02x}")).collect();
         let file = model.canonicalize()?;
+        // Include working space for the context and the CPU server on desktop.
+        // Keep the smaller Android model on its existing mobile startup path.
+        #[cfg(not(target_os = "android"))]
+        let _startup = meshlit_native::hyperl::memory::reserve(
+            file.metadata()?.len().saturating_add(512 * 1024 * 1024),
+        )?;
         let process = Command::new(server)
             .env("LLAMA_API_KEY", &key)
             .arg("--model")

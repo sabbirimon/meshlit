@@ -11,6 +11,18 @@
   #include <omp.h>
 #endif
 
+#if defined(__ARM_NEON)
+static inline float hl_sum_lanes(float32x4_t value) {
+#if defined(__aarch64__)
+    return vaddvq_f32(value);
+#else
+    /* Adjacent-pair reduction also works on 32-bit NEON. */
+    float32x2_t pairs = vpadd_f32(vget_low_f32(value), vget_high_f32(value));
+    return vget_lane_f32(vpadd_f32(pairs, pairs), 0);
+#endif
+}
+#endif
+
 /* RMSNorm: y_i = (x_i / sqrt(mean(x^2) + eps)) * weight_i */
 hl_status_t hl_kernel_rmsnorm(hl_context_t *ctx, const hl_tensor_t *x, const hl_tensor_t *weight, float eps, hl_tensor_t *out) {
     (void)ctx;
@@ -18,6 +30,9 @@ hl_status_t hl_kernel_rmsnorm(hl_context_t *ctx, const hl_tensor_t *x, const hl_
     if (x->desc.dtype != HL_DTYPE_F32 || out->desc.dtype != HL_DTYPE_F32) return HL_ERROR_UNSUPPORTED_DTYPE;
 
     size_t n = hl_tensor_numel(&x->desc);
+    if (hl_tensor_numel(&out->desc) != n || !n ||
+        (weight && (!weight->data || weight->desc.dtype != HL_DTYPE_F32 || hl_tensor_numel(&weight->desc) != n)))
+        return HL_ERROR_SHAPE_MISMATCH;
     const float *x_data = (const float *)x->data;
     const float *w_data = weight ? (const float *)weight->data : NULL;
     float *out_data = (float *)out->data;
@@ -40,7 +55,7 @@ hl_status_t hl_kernel_rmsnorm(hl_context_t *ctx, const hl_tensor_t *x, const hl_
         float32x4_t vx = vld1q_f32(x_data + i);
         vsum = vmlaq_f32(vsum, vx, vx);
     }
-    sum_sq = vaddvq_f32(vsum);
+    sum_sq = hl_sum_lanes(vsum);
 #endif
 
     for (; i < n; ++i) {
@@ -136,6 +151,7 @@ hl_status_t hl_kernel_softmax(hl_context_t *ctx, const hl_tensor_t *x, hl_tensor
     if (x->desc.dtype != HL_DTYPE_F32 || out->desc.dtype != HL_DTYPE_F32) return HL_ERROR_UNSUPPORTED_DTYPE;
 
     size_t n = hl_tensor_numel(&x->desc);
+    if (!n || hl_tensor_numel(&out->desc) != n) return HL_ERROR_SHAPE_MISMATCH;
     const float *x_data = (const float *)x->data;
     float *out_data = (float *)out->data;
 
@@ -168,6 +184,10 @@ hl_status_t hl_kernel_gemv(hl_context_t *ctx, const hl_tensor_t *W, const hl_ten
     int64_t M = W->desc.shape[0];
     int64_t K = W->desc.shape[1];
 
+    if (W->desc.dtype != HL_DTYPE_F32 || x->desc.dtype != HL_DTYPE_F32 || y->desc.dtype != HL_DTYPE_F32 ||
+        (bias && bias->desc.dtype != HL_DTYPE_F32)) return HL_ERROR_UNSUPPORTED_DTYPE;
+    if (!hl_tensor_numel(&W->desc) || hl_tensor_numel(&x->desc) != (size_t)K || hl_tensor_numel(&y->desc) != (size_t)M ||
+        (bias && (!bias->data || hl_tensor_numel(&bias->desc) != (size_t)M))) return HL_ERROR_SHAPE_MISMATCH;
     const float *W_data = (const float *)W->data;
     const float *x_data = (const float *)x->data;
     const float *b_data = bias ? (const float *)bias->data : NULL;
@@ -198,7 +218,7 @@ hl_status_t hl_kernel_gemv(hl_context_t *ctx, const hl_tensor_t *W, const hl_ten
             float32x4_t vx = vld1q_f32(x_data + k);
             vdot = vmlaq_f32(vdot, vw, vx);
         }
-        dot = vaddvq_f32(vdot);
+        dot = hl_sum_lanes(vdot);
 #endif
 
         for (; k < K; ++k) {
@@ -226,6 +246,9 @@ hl_status_t hl_kernel_gemm(hl_context_t *ctx, const hl_tensor_t *A, const hl_ten
         return HL_ERROR_SHAPE_MISMATCH;
     }
 
+    if (!A->data || !B->data || !C->data) return HL_ERROR_INVALID_ARGUMENT;
+    if (A->desc.dtype != HL_DTYPE_F32 || B->desc.dtype != HL_DTYPE_F32 || C->desc.dtype != HL_DTYPE_F32)
+        return HL_ERROR_UNSUPPORTED_DTYPE;
     const float *a_ptr = (const float *)A->data;
     const float *b_ptr = (const float *)B->data;
     float *c_ptr = (float *)C->data;

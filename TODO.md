@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## HyperL and Live desktop updates · 17 December 2026
+
+Verify the bundled Live workspace on Windows, Linux and Apple silicon. Check the next upstream source change against both editions before publishing new installers.
+
 ## Desktop chat integration · 17 December 2026
 
 Verify the optional Puku Live handoff on Windows and check focus loss on the Studio extension before publishing replacement desktop binaries.

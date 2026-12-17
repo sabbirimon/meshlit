@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## HyperL and Live desktop updates · 17 December 2026
+
+The desktop port includes the native tensor update, HyperL memory admission, follow-up routing and optional full Live packaging. GitHub source updates and installed builds have separate lifecycles.
+
 ## Desktop chat integration · 17 December 2026
 
 The public and private desktop editions use the same native release revision for this feature branch. Each passed 23 default Rust tests on Intel macOS. The additional two-model test passed on both checkouts with local Qwen 0.5B and 1.5B files after pausing an idle VM to free memory. Checks covered pins, plain history, 66 exchanges, encrypted sessions, tamper rejection, focus loss and chat reset. The Studio extension is separate and needs a full Studio host test. The shared Intel Mac archive passed extraction and real local inference. Its SHA-256 is `2bd7bf45854e386e2e27e725ca993a84779ad4a1a5b544b1c5289e1315545cfe`. The linked app has its own settings and permissions. Windows activation and Linux behavior still need device tests.

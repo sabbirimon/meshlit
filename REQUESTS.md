@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## HyperL and Live desktop updates · 17 December 2026
+
+Check HyperL twice daily, update both desktop editions, preserve native features and expose the full Live workspace and enhanced local router.
+
 ## Desktop chat integration · 17 December 2026
 
 Native chat bubbles include copy, quote and pin actions. A companion menu links to separately installed Puku Live tools. Sharing a draft requires an explicit clipboard action. Normal desktop history defaults to local saving. The adult opt-in starts a separate encrypted memory session with local inference.

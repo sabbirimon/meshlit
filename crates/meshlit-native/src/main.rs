@@ -102,6 +102,7 @@ fn status() -> i32 {
     println!("meshlit-native");
     println!("  hyperl version:   {}", hyperl::version());
     println!("  hyperl revision:  {}", meshlit_native::runtime_revision());
+    println!("  HyperL source:    {}", hyperl::REVISION.trim());
     println!("  gibberlink codec: available");
     println!("  terminal parser:  {}", terminal::version());
     println!("  hardware threads: {}", meshlit_native::hardware_threads());

@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## HyperL and Live desktop updates · 17 December 2026
+
+Keep the native chat and model fleet available alongside the bundled Live workspace. Track tested engine revisions through the [desktop guide](docs/DESKTOP_RELEASE.md).
+
 ## Desktop chat integration · 17 December 2026
 
 Keep model routing, safety controls and local inference in MeshLit. Link the optional Puku Live desktop panels through fixed view identifiers. Keep private mode separate from saved chats, voice, system actions and companion handoffs. See the desktop guide for setup.

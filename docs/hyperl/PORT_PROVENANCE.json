@@ -12,11 +12,11 @@
     },
     {
       "file": "core-hyperl/src/main/cpp/engine.c",
-      "normalizedSha256": "b96d9f34fc355a5939f6a8fcb1b92332c0d45313403e7c018af2ecf9c0d5adb8"
+      "normalizedSha256": "09c7e16ee5cdf075d642697ebcab37b5449594b2f43c6df1e8792743c2a4be3c"
     },
     {
       "file": "core-hyperl/src/main/cpp/kernels.c",
-      "normalizedSha256": "dbcabdee373bf785cc66275d581611960b79bfffdb6b99686a4d4c2ba0f28787"
+      "normalizedSha256": "53d9dbb01f3675164f7622f0c026f7af616ef5905eacec5fc716d9d4eca73d63"
     },
     {
       "file": "core-hyperl/src/main/cpp/include/hyperl.h",
@@ -28,7 +28,7 @@
     },
     {
       "file": "core-hyperl/src/main/cpp/include/hyperl_engine.h",
-      "normalizedSha256": "49e830e989af987a97496816448bc2d20461e74895567ec5c0c8ccd6b5f2b1d7"
+      "normalizedSha256": "387b9574493c8a00280289b62e294d8872f6bcd180428bbb49fb566cb220e75d"
     }
   ],
   "upstreamCommit": "d330d2bc46c427421c9d3dc04aec9ec2e9170b76",
@@ -39,5 +39,26 @@
     "HyperLLibrary.kt",
     "HyperLSourceEmitter.kt",
     "PortableEmitter.kt"
-  ]
+  ],
+  "native": {
+    "revision": "0079c000daa1fb38dd240395c139b2ba1f2df753",
+    "hashes": {
+      "core-hyperl/src/main/cpp/engine.c": "09c7e16ee5cdf075d642697ebcab37b5449594b2f43c6df1e8792743c2a4be3c",
+      "core-hyperl/src/main/cpp/kernels.c": "53d9dbb01f3675164f7622f0c026f7af616ef5905eacec5fc716d9d4eca73d63",
+      "core-hyperl/src/main/cpp/kernels.h": "3c7c081c1a3257adaffd021c04abf6a23251972d3de7b70c4c8afdc341540d9f",
+      "core-hyperl/src/main/cpp/include/hyperl_engine.h": "387b9574493c8a00280289b62e294d8872f6bcd180428bbb49fb566cb220e75d",
+      "core-hyperl/src/main/cpp/engine_test.c": "3b52e405850eb2ab9acca9cb4a4f772a515ef5678b325fe51407013acf5515a0",
+      "core-hyperl/crates/hyperl-memory/src/lib.rs": "f5f299d37c17d251970220ced94db5d082f7a42d0fb9eb236339087b280b94c5",
+      "core-hyperl/crates/hyperl-memory/Cargo.toml": "908af3718d9fea3fed37edc19e5e21858961af8544b522064fbf4c212fcba8c1",
+      "core-hyperl/crates/hyperl-memory/Cargo.lock": "1625a6807b8bf34aea2b7701a1ba1dbf7db97b22f72499aa1606f66639643ed8"
+    },
+    "reviewed": {
+      "LICENSE": "17d3f8934f839f5667d3d2831e52d953600690025149f4c74aae20e06606c278",
+      "native/cpu.c": "95c4824394e759215896ba947aa71c9e3b038925462a1cc6c01bc6a3017c076c",
+      "native/include/hyperl.h": "ad6629f834778508e2f18b4ab8f473c46903c7240ee7d1ee0ec17609785da41d",
+      "native/include/hyperl_contract.h": "c5ab6184c3e067fc567c72ce793f8eaf2870551a94aaea7d3fbedcd14bc01a81",
+      "crates/hyperl-memory/Cargo.toml": "908af3718d9fea3fed37edc19e5e21858961af8544b522064fbf4c212fcba8c1",
+      "crates/hyperl-memory/Cargo.lock": "1625a6807b8bf34aea2b7701a1ba1dbf7db97b22f72499aa1606f66639643ed8"
+    }
+  }
 }

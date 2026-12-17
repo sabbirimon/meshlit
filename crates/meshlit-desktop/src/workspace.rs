@@ -747,6 +747,21 @@ impl Desktop {
     }
     fn settings(&mut self, ui: &mut egui::Ui) {
         ui.heading("Settings");
+        ui.collapsing("Built-in HyperL", |ui| {
+            let revision = meshlit_native::hyperl::REVISION.trim();
+            ui.monospace(format!("Native engine · {}", &revision[..12]));
+            ui.weak("Desktop builds include tested source updates. Install a newer build to change this version.");
+            if ui.button("Check memory budget").clicked() {
+                let status = meshlit_native::hyperl::memory::snapshot().map(|s|
+                    format!("{} MiB available for new work · {}% system ceiling · {} MiB reserved",
+                        s.headroom() / 1048576, s.limit(), s.margin() / 1048576)
+                ).unwrap_or_else(|e| e.to_string());
+                ui.data_mut(|d| d.insert_temp(egui::Id::new("hyperl-budget"), status));
+            }
+            if let Some(status) = ui.data(|d| d.get_temp::<String>(egui::Id::new("hyperl-budget"))) {
+                ui.label(status);
+            }
+        });
         #[cfg(not(target_os = "android"))]
         self.live_settings(ui);
         ui.add_space(6.);

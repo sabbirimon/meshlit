@@ -1,0 +1,73 @@
+name: HyperL desktop sync
+on:
+  schedule:
+    - cron: '17 0,12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hyperl-desktop-sync
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      source: ${{ steps.pin.outputs.source }}
+      base: ${{ steps.pin.outputs.base }}
+      changed: ${{ steps.pin.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: feature/live-desktop
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: sabbirimon/HyperL
+          ref: feature/native-mlir-engine
+          path: upstream
+          fetch-depth: 0
+          persist-credentials: false
+      - id: pin
+        run: |
+          python3 -B scripts/test_sync_hyperl.py
+          python3 scripts/sync_hyperl.py --upstream upstream
+          python3 scripts/check-hyperl-alpha6.py
+          python3 scripts/check-hyperl-port.py
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "source=$(git -C upstream rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet -- core-hyperl/REVISION; then echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Validate native contracts
+        if: steps.pin.outputs.changed == 'yes' || github.event_name == 'workflow_dispatch'
+        run: |
+          cmake -S core-hyperl/src/main/cpp -B "$RUNNER_TEMP/native"
+          cmake --build "$RUNNER_TEMP/native" --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/native" --output-on-failure
+          cargo test --locked --manifest-path core-hyperl/crates/hyperl-memory/Cargo.toml
+          cargo test --locked --manifest-path crates/meshlit-native/Cargo.toml
+          cargo test --locked --manifest-path crates/meshlit-desktop/Cargo.toml
+  publish:
+    needs: validate
+    if: needs.validate.outputs.changed == 'yes' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.validate.outputs.base }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: sabbirimon/HyperL
+          ref: ${{ needs.validate.outputs.source }}
+          path: upstream
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Recreate the tested update without executing upstream code
+        run: |
+          python3 scripts/sync_hyperl.py --upstream upstream
+          git add -u -- core-hyperl docs/hyperl/PORT_PROVENANCE.json
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Sync built-in HyperL $(cat core-hyperl/REVISION)"
+          git push origin HEAD:refs/heads/feature/live-desktop

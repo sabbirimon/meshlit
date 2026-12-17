@@ -5,7 +5,19 @@ Scope: desktop/server; individual acceptance gates apply. Phase labels in older 
 <!-- meshlit-document-tracking:end -->
 ## Optional Puku Live integration in source
 
-The desktop chat now supports message actions, pinned exchanges and navigation within a chat. Use Settings → Puku Live to choose a trusted companion application. On macOS point to Puku Live.app and on Windows to Puku Live.exe. The composer menu opens companion panels without sending chat history. The explicit copy command replaces the system clipboard. Private companion files are excluded from MeshLit source and builds.
+Open **Puku Live** in the composer. Full builds include the Live workspace with voice, browser previews, Plan, Autopilot, recording, decisions and connected tools. **← MeshLit** hides that workspace. The native chat, ARTEX and local model fleet stay open. A blank **Settings → Puku Live · desktop integration** path selects the bundled runtime first. A configured standalone application takes priority. Standard builds need an installed Puku Live app. Opening a panel never sends chat history. **Copy draft and open chat** replaces the system clipboard. Review the destination before pasting.
+
+### Built-in HyperL and Live · 17 December 2026
+
+**Settings → Built-in HyperL** shows the compiled revision. Use **Check memory budget** for a fresh estimate. Before starting desktop inference, MeshLit checks space for the model and 512 MiB of working memory. Graph execution accounts for both the native work buffers and the caller's outputs. Other applications may change the available memory after admission.
+
+**Local models → Decision engine** routes by local role and prompt terms. Short continuations can follow the previous request. Automatic selection skips stopped workers. Selected only stays with the chosen model. Private conversations always use their managed local model. The separate **Decide** panel in Live asks a local model to select a label.
+
+To build the combined package, set `MESHLIT_LIVE_RUNTIME` to the absolute path of a trusted unpacked Puku Live 1.4.1 app when running `scripts/package-native-desktop.py`. The package contains a helper process with a separate window. Live uses Puku's existing local data and requires its usual CLI, accounts and device permissions. The camera, screen and microphone stay under user control. Closing or hiding Live can leave background tasks running. Quit Live from its menu to end them. Keep combined packages private. Standard builds omit this runtime.
+
+The desktop source sync follows `sabbirimon/HyperL` branch `feature/native-mlir-engine`. It pins compatible C tensor sources and the Rust memory library by commit and SHA-256. Changes to licences, dependencies or the local graph ABI require review. MeshLit's multi-output graph adapter stays local. New source pins enter the next desktop build. Running applications do not replace executable files. Inspect the current pin with `python3 scripts/sync_hyperl.py`.
+
+The **HyperL desktop sync** workflow on main checks at 00:17 and 12:17 UTC. It runs native and desktop tests before updating `feature/live-desktop`. Manual dispatch also runs tests on unchanged pins. A rejected check leaves the previous revision in place.
 
 ### History and private sessions in this build
 

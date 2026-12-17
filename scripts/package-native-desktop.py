@@ -52,9 +52,15 @@ def package(target, runtime, out):
         shutil.copy2(ROOT / "crates/meshlit-desktop/target/release" / ("meshlit-desktop" + extension), binaries / launcher)
         for name in ("LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "core-hyperl/LICENSE"):
             shutil.copy2(ROOT / name, notices / ("HyperL-LICENSE" if "/" in name else name))
+        for name in ("NOTICE", "LICENSE_HISTORY.md", "Apache-2.0.txt", "REVISION"):
+            shutil.copy2(ROOT / "core-hyperl" / name, notices / ("HyperL-" + name))
         shutil.copy2(models / "bundled-model.json", resources)
         shutil.copy2(models / "THIRD_PARTY_NOTICES.txt", notices)
         shutil.copy2(ROOT / "docs/DESKTOP_RELEASE.md", resources / "START.md")
+        live = os.getenv("MESHLIT_LIVE_RUNTIME")
+        if live:
+            from embed_live import embed
+            embed(app, Path(live))
         if mac:
             shutil.copy2(ROOT / "desktopApp/distribution/icons/meshlit.icns", resources)
             with (app / "Contents/Info.plist").open("wb") as stream:
@@ -65,13 +71,21 @@ def package(target, runtime, out):
                 subprocess.run(["codesign", "--force", "--sign", "-", path], check=True)
             subprocess.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
         dest = out / f"MeshLit-Desktop-{target}.zip"
-        with zipfile.ZipFile(dest, "x", zipfile.ZIP_DEFLATED, compresslevel=1) as bundle:
-            for item in sorted(app.rglob("*")):
-                if item.is_file():
-                    bundle.write(item, item.relative_to(root))
         extracted = root / "fresh install"
-        with zipfile.ZipFile(dest) as bundle:
-            bundle.extractall(extracted)
+        if live and mac:
+            # Electron frameworks require symlinks, permissions and the nested signature.
+            if dest.exists():
+                raise FileExistsError(dest)
+            subprocess.run(["ditto", "-c", "-k", "--keepParent", "--norsrc", app, dest], check=True)
+            subprocess.run(["ditto", "-x", "-k", dest, extracted], check=True)
+            subprocess.run(["codesign","--verify","--strict","--deep",extracted / app.name], check=True)
+        else:
+            with zipfile.ZipFile(dest, "x", zipfile.ZIP_DEFLATED, compresslevel=1) as bundle:
+                for item in sorted(app.rglob("*")):
+                    if item.is_file():
+                        bundle.write(item, item.relative_to(root))
+            with zipfile.ZipFile(dest) as bundle:
+                bundle.extractall(extracted)
         for path in (binaries / launcher, resources / worker):
             (extracted / path.relative_to(root)).chmod(0o755)
         subprocess.run([extracted / (binaries / launcher).relative_to(root), "--local-check"], check=True, timeout=240)

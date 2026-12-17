@@ -10,6 +10,9 @@
 
 use std::os::raw::{c_char, c_float, c_int, c_void};
 
+pub use hyperl_memory as memory;
+pub const REVISION: &str = include_str!("../../../core-hyperl/REVISION");
+
 use crate::{cstr_to_string, CancelFn, HyperLStatus};
 
 #[allow(non_camel_case_types)]
@@ -159,12 +162,20 @@ pub fn execute(
         });
     }
 
+    // The C engine copies inputs and intermediates. The host retains outputs too.
+    let bytes = (retained as u64) * 2 * std::mem::size_of::<f32>() as u64;
+    let _claim = memory::reserve(bytes).map_err(|_| HyperLStatus::Memory)?;
     // The engine computes the whole graph in one pass and publishes every
     // step's value into a caller-owned buffer.
     let mut buffers: Vec<Vec<f32>> = lengths[inputs.len()..]
         .iter()
-        .map(|length| vec![0f32; *length])
-        .collect();
+        .map(|length| {
+            let mut output = Vec::new();
+            output.try_reserve_exact(*length).map_err(|_| HyperLStatus::Memory)?;
+            output.resize(*length, 0f32);
+            Ok(output)
+        })
+        .collect::<Result<_, HyperLStatus>>()?;
     let capacities: Vec<usize> = buffers.iter().map(|buffer| buffer.len()).collect();
     let mut output_lengths = vec![0usize; steps.len()];
 
