@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop chat integration · 17 December 2026
+
+The public and private desktop editions use the same native release revision for this feature branch. Each passed 20 Rust tests on Intel macOS. One packaged two-model test was skipped. The linked app has its own settings and permissions. Windows activation and Linux behavior still need device tests.
+
 ## Desktop packaging and assisted review · 16 December 2026
 
 The desktop router selects one resident model per prompt. Twelve checks passed on Intel Mac, including two real Qwen servers, role selection and switching back without restarting. The optional 0.6B Q4_K_M model passed two local adult romance prompts. This is a smoke test only.

@@ -160,6 +160,8 @@ pub struct Room {
     pub voice: crate::voice::Voice,
     pub large_text: bool,
     pub auto_model: bool,
+    #[cfg(not(target_os = "android"))]
+    pub live_app: String,
     pub mature_chat: bool,
     pub background: Backdrop,
     pub scene_prefs: ScenePrefs,
@@ -179,6 +181,8 @@ impl Default for Room {
             voice: Default::default(),
             large_text: false,
             auto_model: true,
+            #[cfg(not(target_os = "android"))]
+            live_app: String::new(),
             mature_chat: false,
             background: Backdrop::Studio,
             scene_prefs: ScenePrefs::default(),

@@ -7,6 +7,8 @@ mod artex;
 mod artex_view;
 #[cfg(not(target_os = "android"))]
 mod fleet;
+#[cfg(not(target_os = "android"))]
+mod live;
 mod model;
 mod room;
 #[cfg(not(target_os = "android"))]
@@ -44,6 +46,7 @@ type Turn = (String, String);
 const MAX_TRANSCRIPT: usize = 64;
 
 struct Pending {
+    since: std::time::Instant,
     process: Child,
     reply: Receiver<Result<String, String>>,
     prompt: String,
@@ -83,6 +86,8 @@ struct Desktop {
     readiness: Option<Receiver<bool>>,
     bundled: bool,
     port: String,
+    pins: Vec<usize>,
+    jump: Option<usize>,
     turns: VecDeque<Turn>,
     draft: String,
     error: Option<String>,
@@ -215,6 +220,7 @@ impl Desktop {
             context.request_repaint();
         });
         self.pending = Some(Pending {
+            since: std::time::Instant::now(),
             process,
             reply: rx,
             prompt,
@@ -346,6 +352,8 @@ fn run(
                 queued: false,
                 readiness: None,
                 bundled: model::files().is_some(),
+                pins: vec![],
+                jump: None,
                 turns: VecDeque::new(),
                 draft: String::new(),
                 error,

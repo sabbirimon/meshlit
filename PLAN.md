@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop chat integration · 17 December 2026
+
+Keep model routing, safety controls and local inference in MeshLit. Link the optional Puku Live desktop panels through fixed view identifiers. See the desktop guide for setup.
+
 ## Desktop packaging and assisted review · 16 December 2026
 
 The [desktop release guide](docs/DESKTOP_RELEASE.md) covers four portable targets. [ARTEX review](docs/ARTEX_REPORT_REVIEW.md) now has a local draft and an explicit counts-only HTTPS request. The standalone app supports memory-aware loading of additional GGUF workers and switching the active chat. Mobile and the earlier VSIX have separate capabilities.

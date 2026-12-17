@@ -3,7 +3,7 @@ use super::*;
 use scene::{Backdrop, Role, Scene};
 
 impl Desktop {
-    fn persist(&mut self) {
+    pub(super) fn persist(&mut self) {
         if let Err(e) = self.room.save(&self.path) {
             self.error = Some(format!("Could not save preferences: {e}"));
         }
@@ -51,6 +51,8 @@ impl Desktop {
 
     pub(super) fn record(&mut self, prompt: String, answer: String) {
         if self.turns.len() == MAX_TRANSCRIPT {
+            self.pins = self.pins.iter().filter_map(|x| x.checked_sub(1)).collect();
+            self.jump = self.jump.and_then(|x| x.checked_sub(1));
             self.turns.pop_front();
             self.names.pop_front();
         }
@@ -74,6 +76,8 @@ impl Desktop {
             self.scene = None;
             self.premise.clear();
             self.turns.clear();
+            self.pins.clear();
+            self.jump = None;
             self.names.clear();
         }
         if actions.iter().any(|a| matches!(a, Action::Spoken(false))) {
@@ -242,44 +246,56 @@ impl Desktop {
                     });
                 }
                 let busy = self.queued || self.pending.is_some() || self.approval.is_some();
-                let edit = ui.add_enabled(
-                    !busy,
-                    egui::TextEdit::multiline(&mut self.draft)
-                        .desired_width(f32::INFINITY)
-                        .desired_rows(2)
-                        .hint_text(format!("Message {name} or type a routine…")),
-                );
-                ui.horizontal_wrapped(|ui| {
-                    if self.pending.is_some() || self.queued {
-                        ui.spinner();
-                        if ui.button("Stop reply").clicked() {
-                            self.pending.take();
-                            self.queued = false;
-                            self.notice = "Reply stopped.".into();
-                        }
-                    } else if self.approval.is_none() {
-                        let send = ui
-                            .add_enabled(
-                                !self.draft.trim().is_empty(),
-                                egui::Button::new(
-                                    egui::RichText::new("Send").color(Color32::WHITE),
-                                )
-                                .fill(Color32::from_rgb(79, 91, 194)),
-                            )
-                            .clicked();
-                        let key = edit.has_focus()
-                            && ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Enter));
-                        if send || key {
-                            if let Err(e) = self.send(ctx) {
-                                self.error = Some(e.to_string())
+                egui::Frame::new()
+                    .fill(ui.visuals().extreme_bg_color)
+                    .stroke(ui.visuals().widgets.noninteractive.bg_stroke)
+                    .corner_radius(16)
+                    .inner_margin(10)
+                    .show(ui, |ui| {
+                        let edit = ui.add_enabled(
+                            !busy,
+                            egui::TextEdit::multiline(&mut self.draft)
+                                .frame(false)
+                                .desired_width(f32::INFINITY)
+                                .desired_rows(2)
+                                .hint_text(format!("Message {name} or type a routine…")),
+                        );
+                        ui.horizontal_wrapped(|ui| {
+                            if self.pending.is_some() || self.queued {
+                                ui.spinner();
+                                if ui.button("Stop reply").clicked() {
+                                    self.pending.take();
+                                    self.queued = false;
+                                    self.notice = "Reply stopped.".into();
+                                }
+                            } else if self.approval.is_none() {
+                                let send = ui
+                                    .add_enabled(
+                                        !self.draft.trim().is_empty(),
+                                        egui::Button::new(
+                                            egui::RichText::new("Send").color(Color32::WHITE),
+                                        )
+                                        .fill(Color32::from_rgb(79, 91, 194)),
+                                    )
+                                    .clicked();
+                                let key = edit.has_focus()
+                                    && ui.input(|i| {
+                                        i.modifiers.command && i.key_pressed(egui::Key::Enter)
+                                    });
+                                if send || key {
+                                    if let Err(e) = self.send(ctx) {
+                                        self.error = Some(e.to_string())
+                                    }
+                                }
                             }
-                        }
-                    }
-                    if ui.button("New chat").clicked() {
-                        self.end_scene();
-                        self.error = None;
-                    }
-                });
+                            #[cfg(not(target_os = "android"))]
+                            self.live_controls(ui, busy);
+                            if ui.button("New chat").clicked() {
+                                self.end_scene();
+                                self.error = None;
+                            }
+                        });
+                    });
                 ui.add_space(if cfg!(target_os = "android") { 18. } else { 4. });
             });
         }
@@ -385,18 +401,104 @@ impl Desktop {
                 }
             });
         }
-        for ((q, a), name) in self.turns.iter().zip(&self.names) {
-            ui.strong("You");
-            ui.label(q);
-            ui.add_space(2.);
-            ui.strong(name);
-            ui.label(a);
-            ui.separator();
+        if !self.pins.is_empty() {
+            ui.horizontal_wrapped(|ui| {
+                ui.strong("Pinned");
+                for &i in &self.pins {
+                    if let Some((q, _)) = self.turns.get(i) {
+                        if ui
+                            .small_button(q.chars().take(26).collect::<String>())
+                            .clicked()
+                        {
+                            self.jump = Some(i)
+                        }
+                    }
+                }
+            });
+        }
+        for (i, ((q, a), name)) in self.turns.iter().zip(&self.names).enumerate() {
+            for (own, label, text) in [(true, "You", q), (false, name.as_str(), a)] {
+                let color = match (own, self.room.light) {
+                    (true, true) => Color32::from_rgb(226, 239, 255),
+                    (true, false) => Color32::from_rgb(32, 63, 110),
+                    (false, true) => Color32::from_rgb(238, 239, 243),
+                    _ => Color32::from_rgb(40, 43, 51),
+                };
+                let layout = if own {
+                    egui::Layout::right_to_left(egui::Align::TOP)
+                } else {
+                    egui::Layout::left_to_right(egui::Align::TOP)
+                };
+                let bubble = ui.with_layout(layout, |ui| {
+                    let width = (ui.available_width() * 0.86 - 28.).max(92.);
+                    egui::Frame::new()
+                        .fill(color)
+                        .corner_radius(16)
+                        .inner_margin(12)
+                        .show(ui, |ui| {
+                            ui.vertical(|ui| {
+                                ui.set_max_width(width);
+                                ui.strong(label);
+                                ui.add(egui::Label::new(text).wrap().selectable(true));
+                                ui.horizontal_wrapped(|ui| {
+                                    if ui.small_button("Copy").clicked() {
+                                        ui.ctx().copy_text(text.clone())
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            self.pending.is_none()
+                                                && !self.queued
+                                                && self.approval.is_none(),
+                                            egui::Button::new("Reply").small(),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.draft = format!(
+                                            "> {} · {}\n{}",
+                                            label,
+                                            text.chars()
+                                                .take(600)
+                                                .collect::<String>()
+                                                .replace('\n', " "),
+                                            self.draft
+                                        )
+                                    }
+                                    if own {
+                                        let pinned = self.pins.contains(&i);
+                                        if ui
+                                            .small_button(if pinned { "Unpin" } else { "Pin" })
+                                            .clicked()
+                                        {
+                                            if pinned {
+                                                self.pins.retain(|&n| n != i)
+                                            } else {
+                                                self.pins.push(i)
+                                            }
+                                        }
+                                    }
+                                });
+                            });
+                        });
+                });
+                if own && self.jump == Some(i) {
+                    bubble.response.scroll_to_me(Some(egui::Align::Center));
+                    self.jump = None
+                }
+                ui.add_space(8.);
+            }
         }
         if let Some(pending) = &self.pending {
             ui.strong("You");
             ui.label(&pending.prompt);
-            ui.spinner();
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label(format!(
+                    "Local model · waiting for reply · {}s",
+                    pending.since.elapsed().as_secs()
+                ));
+            });
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(500));
         }
     }
     fn pet_room(&mut self, ui: &mut egui::Ui) {
@@ -571,6 +673,8 @@ impl Desktop {
     }
     fn settings(&mut self, ui: &mut egui::Ui) {
         ui.heading("Settings");
+        #[cfg(not(target_os = "android"))]
+        self.live_settings(ui);
         ui.add_space(6.);
         ui.strong("Appearance and sound");
         let changed = ui.checkbox(&mut self.room.light, "Light theme").changed()

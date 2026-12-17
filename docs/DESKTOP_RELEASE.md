@@ -3,6 +3,10 @@
 Tracking reconciled 2026-11-14: [Plan](../PLAN.md) · [Progress](../PROGRESS.md) · [Document status](DOCUMENTATION_STATUS.md).
 Scope: desktop/server; individual acceptance gates apply. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
+## Optional Puku Live integration in source
+
+The desktop chat now supports message actions, pinned exchanges and navigation within a chat. Use Settings → Puku Live to choose a trusted companion application. On macOS point to Puku Live.app and on Windows to Puku Live.exe. The composer menu opens companion panels without sending chat history. The explicit copy command replaces the system clipboard. Private companion files are excluded from MeshLit source and builds.
+
 ## MeshLit Desktop · 16 December 2026
 
 Download the ZIP for Windows x64, Linux x64 (Ubuntu 26.04, glibc 2.43+), Apple silicon (macOS 26+, ARM64) or Intel Mac. Extract the complete folder and launch **MeshLit.exe**, **./MeshLit** or **MeshLit.app**. These standalone packages contain Qwen, a local CPU inference server and twelve avatars. Check SHA256SUMS.txt before opening. The Windows and Linux builds are unsigned. The Mac app is ad hoc signed and unnotarized.

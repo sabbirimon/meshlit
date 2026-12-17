@@ -196,7 +196,7 @@ mod runtime_checks {
             queued: false,
             readiness: None,
             bundled: true,
-            turns: VecDeque::new(),
+            pins: vec![], jump: None, turns: VecDeque::new(),
             draft: String::new(),
             error: None,
             pending: None,

@@ -10,6 +10,14 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop chat and Puku Live integration
+
+This source branch adds copy, quoted replies, pins and in-chat history navigation to the native desktop chat. The existing local model selector, companion room, device routing and review controls stay in MeshLit. The published December 16 builds predate this change.
+
+Open **Settings → Puku Live · desktop integration** to point to an independently installed Puku Live 1.4.0 app. On macOS the default is /Applications/Puku Live.app. On Windows choose the full path to Puku Live.exe. Use **Puku Live** in the composer to open voice, browser, tasks, knowledge, connected apps or settings in a separate window. **Copy draft and open chat** copies text to the system clipboard. Paste it after checking your destination. Opening a shortcut does not automatically send a prompt, grant permissions or transfer chat history.
+
+The companion is optional and distributed separately. This unofficial integration is provided at your own risk. Review the companion's permissions before connecting accounts or allowing automation. Linux companion builds are unavailable.
+
 ## Download MeshLit Desktop · 16 December 2026
 
 **[Windows x64](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-Windows-X64.zip) · [Linux x64 (glibc 2.43+)](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-Linux-X64.zip) · [Mac · Apple silicon (macOS 26+)](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-macOS-ARM64.zip) · [Mac · Intel](https://github.com/sabbirimon/meshlit/releases/download/desktop-2026.12.16.1/MeshLit-Desktop-macOS-Intel.zip)**

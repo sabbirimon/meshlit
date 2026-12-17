@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop chat integration · 17 December 2026
+
+Native chat bubbles include copy, quote and pin actions. A companion menu links to separately installed Puku Live tools. Sharing a draft requires an explicit clipboard action.
+
 ## Companion room and mature scenes · 14 December 2026
 
 Cover the fox, frog, raven, cat, otter, robot, ghost, daemon, stylist, martial artist, beach athlete and Bangladeshi photographer. Each has a distinct voice, greeting and reactions. Adult human profiles can opt into fictional girlfriend, boyfriend or custom roleplay with illustrated settings. Keep character selection, start, stop and general chat accessible from the composer.

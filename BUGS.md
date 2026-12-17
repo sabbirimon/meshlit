@@ -4,6 +4,10 @@ Tracking reconciled 2026-11-14: [Plan](PLAN.md) · [Progress](PROGRESS.md) · [D
 Scope: cross-platform tracking; feature and device gates remain separate. Phase labels in older sections retain their original scope.
 <!-- meshlit-document-tracking:end -->
 
+## Desktop chat integration · 17 December 2026
+
+A missing Puku Live executable produces an explicit path error. Confirm window activation on Windows before distributing a combined installer. Pins currently last for the open chat.
+
 ## Native migration · 14 December 2026
 
 The Rust host used to allocate graph outputs before validating all operands and the graph retention limit. The new admission test covers invalid operand indices and the limit boundary. The richer historical Android chat remains a porting gap on this branch.
