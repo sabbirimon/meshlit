@@ -22,6 +22,8 @@ android-activity = {version="0.6",features=["native-activity"]}
 eframe = {version="=0.31.1",default-features=false,features=["android-native-activity","default_fonts","glow"]}
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
+ring = "0.17.14"
+zeroize = "1.9.2"
 sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 ureq = { version = "2.12", default-features = false, features = ["tls", "json"] }
 url = "2"

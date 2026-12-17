@@ -51,7 +51,9 @@ fn program(config: &str) -> Result<PathBuf, String> {
         "Puku Live"
     };
     if !p.is_absolute() || p.file_name() != Some(std::ffi::OsStr::new(expected)) || !p.is_file() {
-        return Err("Choose the full path to the trusted Puku Live application in Settings.".into());
+        return Err(
+            "Choose the full path to the trusted Puku Live application in Settings.".into(),
+        );
     }
     Ok(p)
 }
@@ -105,6 +107,17 @@ impl Desktop {
         });
     }
     pub(super) fn live_controls(&mut self, ui: &mut egui::Ui, busy: bool) {
+        if self.room.mature_chat {
+            return;
+        }
+        self.saved_chats(ui, busy);
+        if ui
+            .small_button("Previews")
+            .on_hover_text("Open browser and app previews in Puku Live")
+            .clicked()
+        {
+            self.open_live("browserToggle");
+        }
         ui.menu_button("Puku Live", |ui| {
             ui.set_max_width(320.);
             ui.strong("Open in Puku Live");
@@ -165,5 +178,177 @@ mod tests {
         assert!(VIEWS
             .iter()
             .all(|(_, v)| v.bytes().all(|x| x.is_ascii_alphabetic()) && seen.insert(v)));
+    }
+
+    #[test]
+    fn desktop_chat_buttons_and_pins() {
+        let ctx = egui::Context::default();
+        let room = Room::default();
+        let mut app = Desktop {
+            port: room.port.clone(),
+            room,
+            path: Default::default(),
+            tab: Tab::Chat,
+            artex: Default::default(),
+            fleet: Default::default(),
+            provider: Default::default(),
+            dressed: None,
+            portraits: stage::load(&ctx),
+            backdrops: stage::backgrounds(&ctx),
+            scene: None,
+            premise: String::new(),
+            animation: None,
+            approval: None,
+            names: VecDeque::new(),
+            notice: String::new(),
+            rename: String::new(),
+            prepare: None,
+            model: None,
+            model_ready: false,
+            queued: false,
+            readiness: None,
+            bundled: true,
+            pins: vec![],
+            jump: None,
+            history: Default::default(),
+            turns: VecDeque::new(),
+            draft: String::new(),
+            error: None,
+            pending: None,
+        };
+
+        let dir = tempfile::tempdir().unwrap();
+        app.path = dir.path().join("companions.json");
+        app.theme(&ctx);
+        app.record("A short question".into(), "A short answer".into());
+        let frame = |app: &mut Desktop, events, width| {
+            ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(width, 720.),
+                    )),
+                    events,
+                    ..Default::default()
+                },
+                |ctx| app.workspace(ctx),
+            )
+        };
+        let find = |out: &egui::FullOutput, label: &str| {
+            out.shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    egui::epaint::Shape::Text(t) if t.galley.text() == label => {
+                        Some(t.pos + t.galley.size() * 0.5)
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("missing {label}"))
+        };
+        for width in [1050., 480.] {
+            frame(&mut app, vec![], width);
+            let ui = frame(&mut app, vec![], width);
+            for label in [
+                "You",
+                "Copy",
+                "Reply",
+                "Pin",
+                "Puku Live",
+                "History",
+                "Send",
+            ] {
+                let pos = find(&ui, label);
+                assert!(
+                    pos.x > 0. && pos.x < width && pos.y > 0. && pos.y < 720.,
+                    "{label} off screen at {pos:?}"
+                );
+            }
+        }
+        let click = |app: &mut Desktop, label: &str| {
+            let pos = find(&frame(app, vec![], 480.), label);
+            for pressed in [true, false] {
+                frame(
+                    app,
+                    vec![
+                        egui::Event::PointerMoved(pos),
+                        egui::Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: Default::default(),
+                        },
+                    ],
+                    480.,
+                );
+            }
+        };
+        click(&mut app, "Pin");
+        assert_eq!(app.pins, vec![0]);
+        click(&mut app, "Reply");
+        assert!(app.draft.contains("A short question"));
+        click(&mut app, "New chat");
+        assert!(app.turns.is_empty() && app.pins.is_empty() && app.draft.is_empty());
+        let history_dir = dir.path().join("chat-history");
+        let history_path = std::fs::read_dir(&history_dir)
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        let normal = std::fs::read_to_string(&history_path).unwrap();
+        assert!(normal.contains("A short question") && normal.contains("\"pins\":[0]"));
+        app.history = history::History::load(&app.path);
+        assert!(app.begin_private().is_err());
+        app.room.execute(&[Action::Switch(8)]);
+        app.begin_private().unwrap();
+        app.record("PRIVATE-MARKER".into(), "PRIVATE-ANSWER".into());
+        assert!(app.turns.is_empty());
+        assert_eq!(
+            app.history.private_context().unwrap()[0].0,
+            "PRIVATE-MARKER"
+        );
+        app.draft = "secret draft".into();
+        frame(&mut app, vec![], 480.);
+        click(&mut app, "End & clear");
+        assert!(
+            !app.room.mature_chat && app.draft.is_empty() && app.history.private_context().is_err()
+        );
+        assert_eq!(normal, std::fs::read_to_string(&history_path).unwrap());
+        app.begin_private().unwrap();
+        app.record("CHECK".into(), "ok".into());
+        app.draft = "switch to robot".into();
+        assert!(app.send(&ctx).is_err());
+        assert!(app.room.adult_conversation());
+        let _ = ctx.run(
+            egui::RawInput {
+                focused: false,
+                ..Default::default()
+            },
+            |c| app.check_private(c),
+        );
+        assert!(
+            !app.room.mature_chat && app.draft.is_empty() && app.history.private_context().is_err()
+        );
+        assert_eq!(normal, std::fs::read_to_string(&history_path).unwrap());
+        assert_eq!(std::fs::read_dir(&history_dir).unwrap().count(), 1);
+        app.room.save_normal = false;
+        app.record("unsaved".into(), "unsaved".into());
+        assert_eq!(normal, std::fs::read_to_string(&history_path).unwrap());
+        app.end_scene();
+        app.room.save_normal = true;
+        for i in 0..66 {
+            app.record(format!("normal {i}"), "answer".into());
+        }
+        assert_eq!(std::fs::read_dir(&history_dir).unwrap().count(), 3);
+        let all: Vec<_> = std::fs::read_dir(&history_dir)
+            .unwrap()
+            .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
+            .collect();
+        for i in 0..66 {
+            assert!(all.iter().any(|s| s.contains(&format!("\"normal {i}\""))));
+        }
+        assert!(all
+            .iter()
+            .all(|s| !s.contains("PRIVATE-") && !s.contains("unsaved")));
     }
 }

@@ -6,7 +6,7 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 
 ## Desktop chat integration · 17 December 2026
 
-Verify the optional Puku Live handoff on Windows and test the packaged two-model scenario before publishing replacement desktop binaries.
+Verify the optional Puku Live handoff on Windows and check focus loss on the Studio extension before publishing replacement desktop binaries.
 
 ## Desktop packaging and assisted review · 16 December 2026
 

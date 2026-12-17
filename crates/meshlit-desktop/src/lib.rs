@@ -8,12 +8,16 @@ mod artex_view;
 #[cfg(not(target_os = "android"))]
 mod fleet;
 #[cfg(not(target_os = "android"))]
+mod history;
+#[cfg(not(target_os = "android"))]
 mod live;
 mod model;
 mod room;
 #[cfg(not(target_os = "android"))]
 mod router;
 mod scene;
+#[cfg(not(target_os = "android"))]
+mod sealed;
 mod sound;
 mod stage;
 mod voice;
@@ -88,6 +92,8 @@ struct Desktop {
     port: String,
     pins: Vec<usize>,
     jump: Option<usize>,
+    #[cfg(not(target_os = "android"))]
+    history: history::History,
     turns: VecDeque<Turn>,
     draft: String,
     error: Option<String>,
@@ -146,15 +152,24 @@ impl Desktop {
         if prompt.is_empty() || prompt.len() > 8192 {
             return Err("Enter 1 to 8192 UTF-8 bytes.".into());
         }
-        if let Some(actions) = Action::sequence(&prompt) {
-            match self.room.policy(&actions) {
-                Grant::Off => return Err("This routine is disabled in Settings.".into()),
-                Grant::Ask => self.approval = Some((prompt, actions)),
-                Grant::Auto => self.finish_routine(ctx, &prompt, &actions),
-            }
-            return Ok(());
+        if !cfg!(target_os = "android") && self.room.mature_chat && !self.room.adult_conversation()
+        {
+            return Err("Choose an adult companion.".into());
         }
-        if self.room.auto_model && self.model.is_none() && self.bundled {
+        if !self.room.mature_chat || cfg!(target_os = "android") {
+            if let Some(actions) = Action::sequence(&prompt) {
+                match self.room.policy(&actions) {
+                    Grant::Off => return Err("This routine is disabled in Settings.".into()),
+                    Grant::Ask => self.approval = Some((prompt, actions)),
+                    Grant::Auto => self.finish_routine(ctx, &prompt, &actions),
+                }
+                return Ok(());
+            }
+        }
+        if (self.room.auto_model || (self.room.mature_chat && !cfg!(target_os = "android")))
+            && self.model.is_none()
+            && self.bundled
+        {
             self.start_model(ctx)?;
         }
         if self.readiness.is_some() || (self.room.auto_model && self.prepare.is_some()) {
@@ -162,7 +177,16 @@ impl Desktop {
             return Ok(());
         }
         #[cfg(not(target_os = "android"))]
-        let (port, key) = self.destination(&prompt)?;
+        let (port, key) = if self.room.mature_chat {
+            let model = self
+                .model
+                .as_ref()
+                .filter(|_| self.model_ready)
+                .ok_or("A managed local model is required for private chat.")?;
+            (model.port.to_string(), Some(model.key.clone()))
+        } else {
+            self.destination(&prompt)?
+        };
         #[cfg(target_os = "android")]
         let (port, key) = (
             self.port.clone(),
@@ -174,6 +198,17 @@ impl Desktop {
             .iter()
             .skip(self.turns.len().saturating_sub(4))
             .collect();
+        #[cfg(not(target_os = "android"))]
+        let private_context = if self.room.mature_chat {
+            Some(self.history.private_context()?)
+        } else {
+            None
+        };
+        #[cfg(not(target_os = "android"))]
+        let history = match &private_context {
+            Some(turns) => turns.iter().collect(),
+            None => history,
+        };
         let mut voice = self.room.persona();
         if let Some(scene) = &self.scene {
             voice.push(' ');
@@ -219,6 +254,14 @@ impl Desktop {
             let _ = tx.send(reply.map_err(|e| e.to_string()));
             context.request_repaint();
         });
+        #[cfg(not(target_os = "android"))]
+        if self.room.mature_chat {
+            use zeroize::Zeroize;
+            self.draft.zeroize();
+            ctx.data_mut(|d| {
+                d.remove::<egui::text_edit::TextEditState>(egui::Id::new("private-editor"))
+            });
+        }
         self.pending = Some(Pending {
             since: std::time::Instant::now(),
             process,
@@ -243,13 +286,21 @@ impl Desktop {
                 self.notice = self.room.species().greeting.into();
                 self.draft.clear();
             }
-            Err(error) => self.error = Some(error),
+            Err(error) => {
+                self.error = Some(if self.room.mature_chat {
+                    "Local reply failed.".into()
+                } else {
+                    error
+                })
+            }
         }
     }
 }
 
 impl eframe::App for Desktop {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
+        #[cfg(not(target_os = "android"))]
+        self.check_private(ctx);
         self.update_reply();
         #[cfg(not(target_os = "android"))]
         self.fleet
@@ -329,6 +380,8 @@ fn run(
                 port: room.port.clone(),
                 notice: room.species().greeting.into(),
                 room,
+                #[cfg(not(target_os = "android"))]
+                history: history::History::load(&path),
                 path,
                 tab: Tab::Chat,
                 #[cfg(not(target_os = "android"))]

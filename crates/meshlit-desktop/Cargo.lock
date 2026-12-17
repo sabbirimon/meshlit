@@ -1345,6 +1345,7 @@ dependencies = [
  "image",
  "meshlit-native",
  "minreq",
+ "ring",
  "serde",
  "serde_json",
  "sha2",
@@ -1352,6 +1353,7 @@ dependencies = [
  "tempfile",
  "ureq",
  "url",
+ "zeroize",
 ]
 
 [[package]]

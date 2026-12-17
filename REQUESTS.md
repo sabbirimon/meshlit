@@ -6,7 +6,7 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 
 ## Desktop chat integration · 17 December 2026
 
-Native chat bubbles include copy, quote and pin actions. A companion menu links to separately installed Puku Live tools. Sharing a draft requires an explicit clipboard action.
+Native chat bubbles include copy, quote and pin actions. A companion menu links to separately installed Puku Live tools. Sharing a draft requires an explicit clipboard action. Normal desktop history defaults to local saving. The adult opt-in starts a separate encrypted memory session with local inference.
 
 ## Companion room and mature scenes · 14 December 2026
 

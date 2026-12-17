@@ -10,6 +10,8 @@ All twelve characters and six rooms are included. To chat offline, install MeshL
 
 **Appearance** controls the background and animation. **Chat and scenes** holds the adult opt-in, roles and romantic settings. **Permissions and automation** groups care, appearance routines, web search, device controls and named agents. Choose Ask, Remember approval or Off per category. The last three preferences belong to the current Studio workspace. Use a trusted workspace for agent and device actions.
 
+The desktop Studio add-on runs separately from native desktop chat. Select an adult companion before opting into private chat. Private messages use a managed local model and encrypted session memory. The panel shows the latest exchange. Slash commands, speech and external actions are disabled. Switching away or two idle minutes closes the panel. On-screen text and system captures can still reveal messages. The extension has no native saved-chat browser.
+
 | Composer input | Result |
 | --- | --- |
 | switch to robot and play with my pet | Switch to Relay and play in one routine |

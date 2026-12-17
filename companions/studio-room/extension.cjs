@@ -23,14 +23,30 @@ function activate(context) {
     const folder=context.extensionPath;
     const bridge=path.join(folder,'studio-room');
     const child=spawn(bridge,[],{stdio:['pipe','pipe','ignore']});
-    let busy=false, closed=false;
+    let busy=false, closed=false, confidential=false, idle;
+    const endPrivate=()=>{
+      if(confidential&&!closed)panel.dispose();
+    };
+    const touch=()=>{
+      clearTimeout(idle);
+      if(confidential)idle=setTimeout(endPrivate,120000);
+    };
+    panel.onDidChangeViewState(e=>{if(!e.webviewPanel.active)endPrivate();});
+    const focus=vscode.window.onDidChangeWindowState(e=>{if(!e.focused)endPrivate();});
     const controller=new AbortController();
     const fail=message=>{busy=false;void post({error:message});};
     child.on('error',()=>fail('The native room could not start. Install the Intel Mac Studio add-on on a supported Mac.'));
     child.stdin.on('error',()=>{if(!closed)fail('Reopen the companion room to reconnect.');});
     child.on('exit',()=>{if(!closed)fail('The companion host closed. Reopen the room.');});
     readline.createInterface({input:child.stdout}).on('line',line=>{
-      busy=false;try{void post({...JSON.parse(line),modes:readModes()});}catch{fail('Invalid companion response.');}
+      if(closed)return;
+      busy=false;try{
+        const data=JSON.parse(line);
+        if(confidential && data.error){endPrivate();return;}
+        confidential=!!data.private;
+        touch();
+        void post({...data,modes:readModes()});
+      }catch{fail('Invalid companion response.');}
     });
     const nonce=crypto.randomBytes(18).toString('hex');
     const asset=view.asWebviewUri(vscode.Uri.joinPath(root,'assets')).toString();
@@ -47,15 +63,19 @@ function activate(context) {
       return !!choice;
     }
     view.onDidReceiveMessage(async msg=>{
+      if(msg?.op==='clearPrivate'){endPrivate();return;}
       if(busy || closed || !msg || typeof msg.op!=='string')return;
       busy=true;
       try{
+        if(msg.op==='mature'&&msg.enabled)confidential=true;
+        if(confidential && !['mature','state','start','end','send'].includes(msg.op))throw Error('End private chat to use other controls.');
+        touch();
         if(msg.op==='access'){
           if(!categories.includes(msg.group)||!modes.includes(msg.value))throw Error('Unknown permission.');
           await context.workspaceState.update('room.'+msg.group,msg.value);
           busy=false;await post({modes:readModes(),notice:'Permission saved.'});return;
         }
-        if(msg.op==='send' && typeof msg.text==='string'){
+        if(!confidential && msg.op==='send' && typeof msg.text==='string'){
           if(msg.text.trim().toLowerCase()==='/artex'){await vscode.commands.executeCommand('meshlit.artex.review');busy=false;await post({notice:'ARTEX file selection closed.'});return;}
           const match=msg.text.trim().match(/^\/(web|agent|devices|control|settings)(?:\s+([\s\S]+))?$/i);
           if(match){
@@ -85,7 +105,7 @@ function activate(context) {
         child.stdin.write(JSON.stringify(msg)+'\n');
       }catch(e){fail(e.message);}
     });
-    panel.onDidDispose(()=>{closed=true;controller.abort();child.stdin.end();panel=undefined;});
+    panel.onDidDispose(()=>{closed=true;focus.dispose();clearTimeout(idle);controller.abort();child.stdin.end();panel=undefined;});
   }));
 }
 module.exports={activate};

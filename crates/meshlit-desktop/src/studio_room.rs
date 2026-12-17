@@ -8,6 +8,7 @@ mod model;
 mod room;
 #[path = "scene.rs"]
 mod scene;
+mod sealed;
 mod sound;
 mod voice;
 mod wardrobe;
@@ -76,9 +77,14 @@ struct Host {
     pending: Option<Vec<Action>>,
     active: String,
     last: String,
+    private: Option<sealed::Session>,
 }
 impl Host {
     fn reset(&mut self) {
+        if self.private.take().is_some() {
+            self.chat.take();
+            self.model.take();
+        }
         self.last.clear();
         voice::stop();
         self.scene = None;
@@ -89,13 +95,13 @@ impl Host {
     }
     fn reply(&mut self, room: &Room, prompt: &str) -> Result<String> {
         if self.model.is_none() {
-            if !room.auto_model {
+            if !room.auto_model && self.private.is_none() {
                 if self.chat.is_none() {
                     self.chat = Some(Chat::new(&room.port)?);
                 }
             } else {
                 let studio = PathBuf::from("/Applications/Meshlit Studio");
-                let pair=[(studio.join("inference/llama-server"), studio.join("models/qwen2.5-1.5b-instruct-q4_k_m.gguf")),
+                let pair=[(PathBuf::from("/Applications/MeshLit.app/Contents/Resources/llama-server"),PathBuf::from("/Applications/MeshLit.app/Contents/Resources/qwen2.5-0.5b-instruct-q4_k_m.gguf")),(studio.join("inference/llama-server"), studio.join("models/qwen2.5-1.5b-instruct-q4_k_m.gguf")),
                     (PathBuf::from("/Applications/MeshLit Native.app/Contents/Resources/llama-server"), PathBuf::from("/Applications/MeshLit Native.app/Contents/Resources/qwen2.5-0.5b-instruct-q4_k_m.gguf"))]
                     .into_iter().find(|(s,m)|s.is_file() && m.is_file()).ok_or("Install MeshLit Studio or MeshLit Native in Applications to use local chat.")?;
                 let mut m = model::Model::start_with_files(pair.0, pair.1)?;
@@ -125,6 +131,19 @@ impl Host {
             voice.push(' ');
             voice.push_str(&scene.instruction());
         }
+        if let Some(session) = &mut self.private {
+            let m = self
+                .model
+                .as_ref()
+                .ok_or("Private chat requires a local model.")?;
+            let mut chat = Chat::new(&m.port.to_string())?;
+            chat.restore(session.recent(4)?)?;
+            let reply = chat
+                .ask_authenticated(prompt, &voice, Some(&m.key))
+                .map_err(|_| "Local private reply failed.")?;
+            session.seal(prompt, &reply)?;
+            return Ok(reply);
+        }
         self.chat
             .as_mut()
             .ok_or("Chat is unavailable")?
@@ -132,8 +151,34 @@ impl Host {
     }
     fn handle(&mut self, req: Request) -> Result<Value> {
         let mut room = Room::load(&self.path)?;
-        if self.active != room.active || (self.scene.is_some() && !room.adult_conversation()) {
+        if self.active != room.active {
+            let was_private = self.private.is_some();
             self.reset();
+            if was_private {
+                return Err("Companion changed. Reopen the room.".into());
+            }
+        }
+        if self
+            .private
+            .as_ref()
+            .is_some_and(|s| s.last_input.elapsed() >= sealed::TIMEOUT)
+        {
+            self.reset();
+            return Err("Private session expired. Reopen the room.".into());
+        }
+        room.mature_chat = self.private.is_some();
+        if let Some(session) = &mut self.private {
+            session.last_input = Instant::now();
+            if !matches!(
+                &req,
+                Request::State
+                    | Request::Mature { .. }
+                    | Request::End
+                    | Request::Start { .. }
+                    | Request::Send { .. }
+            ) {
+                return Err("End private chat to use other controls.".into());
+            }
         }
         let mut changed = true;
         let mut message = String::new();
@@ -181,6 +226,13 @@ impl Host {
             Request::Mature { enabled } => {
                 self.reset();
                 room.mature_chat = enabled;
+                changed = false;
+                if enabled {
+                    if !room.adult_conversation() {
+                        return Err("Choose an adult companion first.".into());
+                    }
+                    self.private = Some(sealed::Session::new()?);
+                }
             }
             Request::Permission { appearance, value } => {
                 self.pending = None;
@@ -199,6 +251,8 @@ impl Host {
                     return Err("Choose an adult companion and enable mature chat first.".into());
                 }
                 self.reset();
+                self.private = Some(sealed::Session::new()?);
+                changed = false;
                 room.scene_prefs = scene::ScenePrefs { role, backdrop };
                 self.scene = Scene::start(true, room.scene_prefs, &premise);
                 message = format!("{} at {}.", role.name(), backdrop.name());
@@ -206,6 +260,7 @@ impl Host {
             Request::End => {
                 self.reset();
                 changed = false;
+                room.mature_chat = false;
                 message = "Scene ended. Chat cleared.".into();
             }
             Request::Cancel => {
@@ -224,7 +279,10 @@ impl Host {
                     return Err("Enter up to 8192 bytes.".into());
                 }
                 self.pending = None;
-                if let Some(actions) = Action::sequence(&text) {
+                if self.private.is_some() {
+                    changed = false;
+                    message = self.reply(&room, &text)?;
+                } else if let Some(actions) = Action::sequence(&text) {
                     match room.policy(&actions) {
                         Grant::Auto => message = room.execute(&actions),
                         Grant::Ask => {
@@ -253,7 +311,7 @@ impl Host {
             self.reset();
         }
         self.active = room.active.clone();
-        if is_send && !message.is_empty() && self.pending.is_none() {
+        if self.private.is_none() && is_send && !message.is_empty() && self.pending.is_none() {
             self.last = message.clone();
             if room.spoken {
                 voice::speak(room.voice, &message)?;
@@ -262,7 +320,7 @@ impl Host {
             }
         }
         Ok(
-            json!({"room":room,"name":room.name(),"role":room.species().role,"message":message,"pending":self.pending.is_some(),
+            json!({"private":self.private.is_some(),"room":room,"name":room.name(),"role":room.species().role,"message":message,"pending":self.pending.is_some(),
             "adult":room.adult_conversation(),"scene":self.scene.as_ref().map(|s|s.prefs),"catalog":SPECIES.iter().map(|s|json!([s.kind,s.name,s.role])).collect::<Vec<_>>(),
             "backgrounds":Backdrop::ALL.map(|b|json!([b,b.name()])), "roles":Role::ALL.map(|r|json!([r,r.name()]))}),
         )
@@ -286,6 +344,7 @@ fn main() -> Result<()> {
         pending: None,
         active: String::new(),
         last: String::new(),
+        private: None,
     };
     for line in io::stdin().lock().lines() {
         let line = line?;

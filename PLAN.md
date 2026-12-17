@@ -6,7 +6,7 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 
 ## Desktop chat integration · 17 December 2026
 
-Keep model routing, safety controls and local inference in MeshLit. Link the optional Puku Live desktop panels through fixed view identifiers. See the desktop guide for setup.
+Keep model routing, safety controls and local inference in MeshLit. Link the optional Puku Live desktop panels through fixed view identifiers. Keep private mode separate from saved chats, voice, system actions and companion handoffs. See the desktop guide for setup.
 
 ## Desktop packaging and assisted review · 16 December 2026
 

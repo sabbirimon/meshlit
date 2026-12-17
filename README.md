@@ -14,7 +14,13 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 
 This source branch adds copy, quoted replies, pins and in-chat history navigation to the native desktop chat. The existing local model selector, companion room, device routing and review controls stay in MeshLit. The published December 16 builds predate this change.
 
-Open **Settings → Puku Live · desktop integration** to point to an independently installed Puku Live 1.4.0 app. On macOS the default is /Applications/Puku Live.app. On Windows choose the full path to Puku Live.exe. Use **Puku Live** in the composer to open voice, browser, tasks, knowledge, connected apps or settings in a separate window. **Copy draft and open chat** copies text to the system clipboard. Paste it after checking your destination. Opening a shortcut does not automatically send a prompt, grant permissions or transfer chat history.
+Open **Settings → Puku Live · desktop integration** to point to an independently installed Puku Live 1.4.1 app. On macOS the default is /Applications/Puku Live.app. On Windows choose the full path to Puku Live.exe. Use **Puku Live** in the composer to open voice, browser, tasks, knowledge, connected apps or settings in a separate window. **Copy draft and open chat** copies text to the system clipboard. Paste it after checking your destination. Opening a shortcut does not automatically send a prompt, grant permissions or transfer chat history.
+
+**Normal conversations.** Completed exchanges and pins save in local plaintext by default. Use **Saved chats** to reopen or delete a section. **History** jumps within the current chat. Hover the marks on the left for a quick preview on wider windows. Change **Settings → Save normal chat history on this device** to start a fresh chat with a different saving choice.
+
+**Private conversations.** Select Sable, Rook, Marina or Nila in **Companions**, then choose **Settings → I’m 18+ · Start private chat**. The selected local model handles text only. Voice, routines, saved history and the Puku Live handoff are unavailable during a private session. Use **Show earlier turns** to recall messages, or **End & clear** to discard them. Leaving the window or two idle minutes also ends the chat.
+
+**Previews** opens the companion’s browser and app preview rail. Expand a preview there or select another window to watch. Select **Puku Live → Chat** for Plan, Autopilot and permission choices. Use **Tasks**, **Team** and **Decide** for activity and routing.
 
 The companion is optional and distributed separately. This unofficial integration is provided at your own risk. Review the companion's permissions before connecting accounts or allowing automation. Linux companion builds are unavailable.
 

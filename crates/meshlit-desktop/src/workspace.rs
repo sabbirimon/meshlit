@@ -50,6 +50,28 @@ impl Desktop {
     }
 
     pub(super) fn record(&mut self, prompt: String, answer: String) {
+        #[cfg(not(target_os = "android"))]
+        if self.room.mature_chat {
+            self.seal_reply(prompt, answer);
+            return;
+        }
+        #[cfg(not(target_os = "android"))]
+        if self.turns.len() == MAX_TRANSCRIPT
+            && self.room.save_normal
+            && self.history.active.is_some()
+        {
+            // Keep the previous file intact. Carry only the model’s four context turns.
+            self.history.active = None;
+            let drop_count = MAX_TRANSCRIPT - 4;
+            self.turns.drain(..drop_count);
+            self.names.drain(..drop_count);
+            self.pins = self
+                .pins
+                .iter()
+                .filter_map(|i| i.checked_sub(drop_count))
+                .collect();
+            self.jump = None;
+        }
         if self.turns.len() == MAX_TRANSCRIPT {
             self.pins = self.pins.iter().filter_map(|x| x.checked_sub(1)).collect();
             self.jump = self.jump.and_then(|x| x.checked_sub(1));
@@ -63,6 +85,8 @@ impl Desktop {
         }
         self.turns.push_back((prompt, answer));
         self.names.push_back(self.room.name());
+        #[cfg(not(target_os = "android"))]
+        self.save_normal();
     }
 
     fn apply(&mut self, ctx: &egui::Context, actions: &[Action]) -> String {
@@ -181,6 +205,11 @@ impl Desktop {
         }
     }
     pub(super) fn workspace(&mut self, ctx: &egui::Context) {
+        #[cfg(not(target_os = "android"))]
+        if self.room.mature_chat {
+            self.private_view(ctx);
+            return;
+        }
         let compact = ctx.screen_rect().width() < 660.;
         if compact {
             egui::TopBottomPanel::top("tabs").show(ctx, |ui| {
@@ -202,6 +231,40 @@ impl Desktop {
                     ui.strong(self.room.name());
                     ui.label(self.room.species().role);
                     ui.weak(self.activity(ctx).0.label());
+                });
+        }
+        #[cfg(not(target_os = "android"))]
+        if self.tab == Tab::Chat && !compact && !self.turns.is_empty() {
+            egui::SidePanel::left("anchors")
+                .exact_width(24.)
+                .resizable(false)
+                .show(ctx, |ui| {
+                    let count = self.turns.len();
+                    let step = (ui.available_height() / count as f32).min(15.);
+                    ui.add_space((ui.available_height() - step * count as f32) / 2.);
+                    ui.spacing_mut().item_spacing.y = 0.;
+                    for (i, (text, _)) in self.turns.iter().enumerate() {
+                        let (r, response) =
+                            ui.allocate_exact_size(egui::vec2(22., step), egui::Sense::click());
+                        let active = response.hovered() || self.pins.contains(&i);
+                        let color = if active {
+                            ui.visuals().hyperlink_color
+                        } else {
+                            ui.visuals().weak_text_color()
+                        };
+                        let w = if active { 16. } else { 9. };
+                        ui.painter().hline(
+                            r.center().x - w / 2. ..=r.center().x + w / 2.,
+                            r.center().y,
+                            egui::Stroke::new(2_f32, color),
+                        );
+                        if response
+                            .on_hover_text(text.chars().take(100).collect::<String>())
+                            .clicked()
+                        {
+                            self.jump = Some(i);
+                        }
+                    }
                 });
         }
         if self.tab == Tab::Chat {
@@ -416,6 +479,8 @@ impl Desktop {
                 }
             });
         }
+        #[cfg(not(target_os = "android"))]
+        let old_pins = self.pins.clone();
         for (i, ((q, a), name)) in self.turns.iter().zip(&self.names).enumerate() {
             for (own, label, text) in [(true, "You", q), (false, name.as_str(), a)] {
                 let color = match (own, self.room.light) {
@@ -486,6 +551,10 @@ impl Desktop {
                 }
                 ui.add_space(8.);
             }
+        }
+        #[cfg(not(target_os = "android"))]
+        if self.pins != old_pins && self.history.active.is_some() {
+            self.save_normal();
         }
         if let Some(pending) = &self.pending {
             ui.strong("You");
@@ -602,7 +671,10 @@ impl Desktop {
     }
     pub(super) fn end_scene(&mut self) {
         #[cfg(not(target_os = "android"))]
-        self.fleet.router.status.clear();
+        {
+            self.fleet.router.status.clear();
+            self.history.reset();
+        }
         voice::stop();
         self.pending.take();
         self.queued = false;
@@ -610,6 +682,8 @@ impl Desktop {
         self.scene = None;
         self.premise.clear();
         self.turns.clear();
+        self.pins.clear();
+        self.jump = None;
         self.names.clear();
         self.draft.clear();
         self.notice = self.room.species().greeting.into();
@@ -732,15 +806,20 @@ impl Desktop {
                 }
             });
         });
-        ui.strong("Conversation tone");
-        if ui
-            .checkbox(&mut self.room.mature_chat, "I am 18+ and want mature chat")
-            .changed()
+        #[cfg(not(target_os = "android"))]
+        self.history_settings(ui);
+        #[cfg(target_os = "android")]
         {
-            self.end_scene();
-            self.persist();
+            ui.strong("Conversation tone");
+            if ui
+                .checkbox(&mut self.room.mature_chat, "I am 18+ and want mature chat")
+                .changed()
+            {
+                self.end_scene();
+                self.persist();
+            }
+            ui.label("Available with Sable, Rook, Marina and Nila. Your local model determines its replies. Changing this setting starts a fresh chat.");
         }
-        ui.label("Available with Sable, Rook, Marina and Nila. Your local model determines its replies. Changing this setting starts a fresh chat.");
         ui.separator();
         ui.strong("Composer permissions");
         ui.label("Choose how your companion handles routines you type.");

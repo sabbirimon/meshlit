@@ -162,6 +162,9 @@ pub struct Room {
     pub auto_model: bool,
     #[cfg(not(target_os = "android"))]
     pub live_app: String,
+    #[cfg(not(target_os = "android"))]
+    pub save_normal: bool,
+    #[cfg_attr(not(target_os = "android"), serde(skip))]
     pub mature_chat: bool,
     pub background: Backdrop,
     pub scene_prefs: ScenePrefs,
@@ -183,6 +186,8 @@ impl Default for Room {
             auto_model: true,
             #[cfg(not(target_os = "android"))]
             live_app: String::new(),
+            #[cfg(not(target_os = "android"))]
+            save_normal: true,
             mature_chat: false,
             background: Backdrop::Studio,
             scene_prefs: ScenePrefs::default(),

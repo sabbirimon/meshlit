@@ -6,7 +6,7 @@ Scope: cross-platform tracking; feature and device gates remain separate. Phase 
 
 ## Desktop chat integration · 17 December 2026
 
-The public and private desktop editions use the same native release revision for this feature branch. Each passed 20 Rust tests on Intel macOS. One packaged two-model test was skipped. The linked app has its own settings and permissions. Windows activation and Linux behavior still need device tests.
+The public and private desktop editions use the same native release revision for this feature branch. Each passed 23 default Rust tests on Intel macOS. The additional two-model test passed on both checkouts with local Qwen 0.5B and 1.5B files after pausing an idle VM to free memory. Checks covered pins, plain history, 66 exchanges, encrypted sessions, tamper rejection, focus loss and chat reset. The Studio extension is separate and needs a full Studio host test. The shared Intel Mac archive passed extraction and real local inference. Its SHA-256 is `2bd7bf45854e386e2e27e725ca993a84779ad4a1a5b544b1c5289e1315545cfe`. The linked app has its own settings and permissions. Windows activation and Linux behavior still need device tests.
 
 ## Desktop packaging and assisted review · 16 December 2026
 
