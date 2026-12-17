@@ -36,7 +36,8 @@ def embed(app: Path, source: Path):
     if mac:
         info = dest / 'Contents/Info.plist'
         data = plistlib.loads(info.read_bytes())
-        data.update(CFBundleIdentifier='bd.com.imon.meshlit.live', CFBundleName='MeshLit Live',
+        # Electron locates its helper executables using the original CFBundleName.
+        data.update(CFBundleIdentifier='bd.com.imon.meshlit.live',
                     CFBundleDisplayName='MeshLit Live', LSUIElement=True)
         info.write_bytes(plistlib.dumps(data))
     replace(root / 'main.cjs', "minHeight: 520,\n    title: 'Puku Live',", "minHeight: 520,\n    title: 'MeshLit Live',")
